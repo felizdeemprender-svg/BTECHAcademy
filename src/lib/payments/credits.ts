@@ -88,20 +88,30 @@ export async function calculateVideoCost(durationSeconds: number, engine: 'ffmpe
 /**
  * Calcula el costo de TTS por caracteres.
  */
-export async function calculateTTSCost(characters: number, voiceId: string = 'mateo'): Promise<CostBreakdown> {
+export async function calculateTTSCost(characters: number, voiceId: string = 'mateo', provider: string = 'edge-tts'): Promise<CostBreakdown> {
   const pricingSnap = await adminDb.collection('config').doc('ai_pricing').get();
   const pricing = pricingSnap.data() || {};
   
-  // Voces gratuitas (Edge TTS)
-  const freeVoices = ['mateo', 'elena', 'carlos'];
-  const isFree = freeVoices.includes(voiceId.toLowerCase());
+  // Voces de Edge TTS (Microsoft Edge Neural: protocolo libre de API, con tarifa proporcional de infraestructura/cómputo)
+  const isEdgeTts = provider === 'edge-tts' || 
+    voiceId.includes('Neural') || 
+    voiceId.includes('-') || 
+    ['mateo', 'elena', 'carlos', 'tomas', 'diego', 'dalia', 'sofia', 'jorge', 'alvaro', 'elvira', 'ximena', 'paloma', 'alonso', 'gonzalo', 'salome'].includes(voiceId.toLowerCase());
 
-  if (isFree) {
-    // Es gratuito, el proveedor no nos cobra y no le cobramos al tutor.
-    return { providerCost: 0, billedCost: 0 };
+  if (isEdgeTts) {
+    // Proporcional de cómputo, servidor y ancho de banda (análogo a FFmpeg)
+    const edgeBasePrice = pricing.edgeTtsPricePerMillionChars ?? 2.00; // $2.00 USD base por millón de caracteres
+    const edgeMarkup = 1 + (pricing.edgeTtsMarkupPercentage ?? 50) / 100; // 50% de markup
+    const rawProviderCost = (characters / 1000000) * edgeBasePrice;
+    const rawBilledCost = rawProviderCost * edgeMarkup;
+
+    return {
+      providerCost: Number(rawProviderCost.toFixed(5)),
+      billedCost: Number(rawBilledCost.toFixed(5))
+    };
   }
 
-  // Voces pagas (Google/ElevenLabs)
+  // Voces pagas externas (Google Cloud / ElevenLabs de pago)
   const baseCost = pricing.ttsPricePerMillionChars || 15;
   const markup = pricing.ttsMarkupPercentage || 40;
 
@@ -197,7 +207,7 @@ export async function deductCredits(
     } else {
       if (actionLower.includes('image')) category = 'image';
       else if (actionLower.includes('video')) category = 'video';
-      else if (actionLower.includes('audio')) category = 'audio';
+      else if (actionLower.includes('audio') || actionLower.includes('tts') || actionLower.includes('voice')) category = 'audio';
     }
 
     batch.set(dailyRef, {
@@ -272,7 +282,7 @@ export async function checkSufficientCredits(uid: string, requiredAmount: number
     // 2. Saldo de Recargas (Pay-As-You-Go)
     const extraBalance = userData?.credits?.balance || 0;
 
-    const totalBalance = subBalance + extraBalance;
+    const totalBalance = Number((subBalance + extraBalance).toFixed(4));
 
     console.log(`>>> [DEBUG BILLING] Verificando Saldo para UID: ${uid}`);
     console.log(`>>> [DEBUG BILLING] Saldo Sub: ${subBalance} | Saldo Extra: ${extraBalance}`);

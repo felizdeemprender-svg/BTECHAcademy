@@ -194,6 +194,7 @@ export async function runDueBilling(
       'billingCycle.currentCycleEnd': nextCycleEnd,
       'billingCycle.promotionalCycleIndex': promoIndex + 1,
       'billingCycle.monthlySalesAmount': 0,
+      'subscription.aiQuotas.usedCredits': 0,
     });
 
     results.push({ userId: billable.id, success: true, charged: totalToCharge });

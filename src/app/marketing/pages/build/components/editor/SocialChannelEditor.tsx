@@ -228,26 +228,40 @@ export function SocialChannelEditor({
   return (
     <div className="space-y-6">
       {hasPendingPieces && (
-        <div className="p-4 rounded-xl border border-amber-300 bg-amber-50/70 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xs">
+        <div className="p-4 rounded-xl border border-amber-300 bg-amber-50/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xs">
           <div className="flex items-center gap-3">
             <AlertTriangle className="h-5 w-5 text-amber-700 shrink-0" />
             <div>
               <p className="text-sm font-black text-amber-950 uppercase tracking-wide">
-                Generación en Pausa: {completedCount} de {rawSocials.length} piezas listas
+                {coordinationPlan?.campaignStatus === 'paused_insufficient_credits' 
+                  ? `Pausado por Saldo: ${completedCount} de ${rawSocials.length} piezas listas`
+                  : `Generación en Pausa: ${completedCount} de ${rawSocials.length} piezas listas`}
               </p>
               <p className="text-xs text-amber-800 font-medium">
-                Hay {pendingCount} pieza{pendingCount === 1 ? '' : 's'} pendiente{pendingCount === 1 ? '' : 's'}. Puedes reanudar para completar el embudo sin perder lo generado.
+                {coordinationPlan?.statusMessage || `Hay ${pendingCount} pieza${pendingCount === 1 ? '' : 's'} pendiente${pendingCount === 1 ? '' : 's'}. Puedes reanudar para completar el embudo sin perder lo generado.`}
               </p>
             </div>
           </div>
-          <Button
-            onClick={handleResumeGeneration}
-            disabled={isResuming}
-            className="bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs uppercase tracking-wider px-5 h-10 rounded-lg shrink-0 gap-2 transition-all hover:scale-102"
-          >
-            {isResuming ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4 fill-white" />}
-            Reanudar Generación ({pendingCount} pendientes)
-          </Button>
+          <div className="flex items-center gap-2 shrink-0">
+            {coordinationPlan?.campaignStatus === 'paused_insufficient_credits' && (
+              <a
+                href="/settings/plan"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center justify-center border border-amber-400 bg-white hover:bg-amber-100 text-amber-900 font-bold text-xs uppercase tracking-wider px-4 h-10 rounded-lg transition-all"
+              >
+                Recargar Saldo
+              </a>
+            )}
+            <Button
+              onClick={handleResumeGeneration}
+              disabled={isResuming}
+              className="bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs uppercase tracking-wider px-5 h-10 rounded-lg gap-2 transition-all hover:scale-102"
+            >
+              {isResuming ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4 fill-white" />}
+              Reanudar Generación ({pendingCount} pendientes)
+            </Button>
+          </div>
         </div>
       )}
 

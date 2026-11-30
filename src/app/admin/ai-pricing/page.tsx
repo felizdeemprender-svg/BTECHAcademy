@@ -16,6 +16,20 @@ import { getAiConsumptionData, getAiConsumption24h } from './actions';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, Legend, ResponsiveContainer } from 'recharts';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
+interface AiPricingConfigState {
+  geminiPricePerMillionTokens: number;
+  geminiMarkupPercentage: number;
+  edgeTtsPricePerMillionChars: number;
+  edgeTtsMarkupPercentage: number;
+  imagePricePerHundred: number;
+  imageMarkupPercentage: number;
+  videoPricePerMinute: number;
+  videoMarkupPercentage: number;
+  omniPricePerMinute: number;
+  omniMarkupPercentage: number;
+  [key: string]: number;
+}
+
 export default function AiPricingAdminPage() {
   const { profile } = useAuth();
   const db = useFirestore();
@@ -24,9 +38,11 @@ export default function AiPricingAdminPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   
-  const [config, setConfig] = useState({
+  const [config, setConfig] = useState<AiPricingConfigState>({
     geminiPricePerMillionTokens: 0.30,
     geminiMarkupPercentage: 30,
+    edgeTtsPricePerMillionChars: 2.00,
+    edgeTtsMarkupPercentage: 50,
     imagePricePerHundred: 3.00,
     imageMarkupPercentage: 50,
     videoPricePerMinute: 0.60,
@@ -130,6 +146,7 @@ export default function AiPricingAdminPage() {
           day: dayStr,
           Total: 0,
           'Texto (Gemini)': 0,
+          'Audio (TTS)': 0,
           'Video (Omni)': 0,
           'Video (FFmpeg)': 0,
           'Imágenes': 0,
@@ -197,21 +214,43 @@ export default function AiPricingAdminPage() {
                     Audio y Voces (Text-to-Speech)
                   </td>
                 </tr>
-                {/* TTS Edge (Gratuito) */}
+                {/* TTS Edge Neural (Cómputo proporcional) */}
                 <tr className="hover:bg-muted/30 transition-colors">
                   <td className="px-6 py-5">
                     <div className="flex items-center gap-3">
-                      <div className="p-2.5 bg-success/15 rounded-xl text-success"><Mic className="w-5 h-5" /></div>
+                      <div className="p-2.5 bg-amber-100 rounded-xl text-amber-600"><Mic className="w-5 h-5" /></div>
                       <div>
-                        <span className="font-bold text-foreground text-base block">Voces Estándar (Edge)</span>
-                        <span className="text-[10px] text-muted-foreground">Mateo, Elena, Carlos</span>
+                        <span className="font-bold text-foreground text-base block">Voces Neuronales (Edge TTS)</span>
+                        <span className="text-[10px] text-muted-foreground">Catálogo completo (Mateo, Elena, Tomás, etc.)</span>
                       </div>
                     </div>
                   </td>
-                  <td className="px-6 py-5 font-medium text-muted-foreground">Cualquier uso</td>
-                  <td className="px-6 py-5"><span className="text-muted-foreground font-bold pl-4">$0.00</span></td>
-                  <td className="px-6 py-5"><span className="text-muted-foreground font-bold pl-4">0%</span></td>
-                  <td className="px-6 py-5"><span className="font-black text-xl text-success">$0.00</span></td>
+                  <td className="px-6 py-5 font-medium text-muted-foreground">Por 1 Millón caracteres</td>
+                  <td className="px-6 py-5">
+                    <Input 
+                      type="number" 
+                      step="0.10" 
+                      value={config.edgeTtsPricePerMillionChars ?? 2.00} 
+                      onChange={e => handleNumChange('edgeTtsPricePerMillionChars', e.target.value)} 
+                      className="w-28 font-bold h-10 border-muted focus:border-amber-500" 
+                    />
+                  </td>
+                  <td className="px-6 py-5">
+                    <div className="relative w-28">
+                      <Input 
+                        type="number" 
+                        value={config.edgeTtsMarkupPercentage ?? 50} 
+                        onChange={e => handleNumChange('edgeTtsMarkupPercentage', e.target.value)} 
+                        className="pl-8 font-bold h-10 border-muted focus:border-amber-500" 
+                      />
+                      <span className="absolute left-3 top-3 text-muted-foreground font-black text-xs">%</span>
+                    </div>
+                  </td>
+                  <td className="px-6 py-5">
+                    <span className="font-black text-xl text-amber-600">
+                      ${(((config.edgeTtsPricePerMillionChars ?? 2.00)) * (1 + (config.edgeTtsMarkupPercentage ?? 50) / 100)).toFixed(4)}
+                    </span>
+                  </td>
                 </tr>
 
 
