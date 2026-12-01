@@ -11,6 +11,8 @@ export const GatewayPricingItemSchema = z.object({
   amount: z.number().min(0, 'El monto no puede ser negativo'),
   currency: z.string().min(1).default('ARS'),
   isActive: z.boolean().default(true),
+  paymentUrl: z.string().url('URL de pago inválida').optional(),
+  providerLabel: z.string().optional(),
 });
 export type GatewayPricingItem = z.infer<typeof GatewayPricingItemSchema>;
 

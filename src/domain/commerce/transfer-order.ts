@@ -9,6 +9,9 @@ import { EmailSchema } from './email';
 export const TransferStatusSchema = z.enum(['pending', 'approved', 'rejected']);
 export type TransferStatus = z.infer<typeof TransferStatusSchema>;
 
+export const ManualPaymentMethodSchema = z.enum(['transfer', 'payment_link']);
+export type ManualPaymentMethod = z.infer<typeof ManualPaymentMethodSchema>;
+
 export const BankDetailsSchema = z.object({
   alias: z.string().default(''),
   cbu: z.string().default(''),
@@ -26,6 +29,12 @@ export const TransferOrderSchema = z.object({
   studentEmail: EmailSchema,
   studentName: z.string().min(1, 'nombre vacío'),
   amount: z.number().min(0),
+  currency: z.string().default('ARS').optional(),
+  paymentMethod: ManualPaymentMethodSchema.default('transfer').optional(),
+  paymentUrl: z.string().optional(),
+  providerLabel: z.string().optional(),
+  transactionNumber: z.string().optional(),
+  normalizedOperationNumber: z.string().optional(),
   bankDetails: BankDetailsSchema,
   referenceCode: z.string().min(1, 'código vacío'),
   referidoId: z.string().nullable().optional(),

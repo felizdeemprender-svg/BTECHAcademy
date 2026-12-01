@@ -123,7 +123,8 @@ export async function processEnrollment(
   const results: string[] = [];
   let totalRevenue = 0;
 
-  for (const item of validItems) {
+  for (let itemIndex = 0; itemIndex < validItems.length; itemIndex++) {
+    const item = validItems[itemIndex];
     const pId = item.productId;
     const pType = item.productType;
 
@@ -133,7 +134,15 @@ export async function processEnrollment(
     
     if (!exists) {
       const detectedGateway = (refData.gateway as string | undefined) ||
-        (paymentId.startsWith('txfr_') ? 'transfer' : paymentId.startsWith('cs_') || paymentId.startsWith('pi_') ? 'stripe' : paymentId.startsWith('gn_') ? 'getnet' : 'mercadopago');
+        (paymentId.startsWith('plnk_')
+          ? 'payment_link'
+          : paymentId.startsWith('txfr_')
+            ? 'transfer'
+            : paymentId.startsWith('cs_') || paymentId.startsWith('pi_')
+              ? 'stripe'
+              : paymentId.startsWith('gn_')
+                ? 'getnet'
+                : 'mercadopago');
 
       // 4. Create Enrollment
       const enrollmentData = {
@@ -169,13 +178,25 @@ export async function processEnrollment(
         if (deps.gateway.recordOrder) {
           try {
             const pricingConfig = (page.pricing as any)?.pricesByGateway?.[detectedGateway];
-            const chargedAmount = typeof pricingConfig?.amount === 'number'
+            const isBundleOrder = validItems.length > 1;
+            const totalOrderAmount = typeof pricingConfig?.amount === 'number'
               ? pricingConfig.amount
-              : (productInfo?.price || page.price || 0);
+              : (isBundleOrder ? (page.price || 0) : (productInfo?.price || page.price || 0));
+            const baseShare = isBundleOrder
+              ? Math.floor((totalOrderAmount / validItems.length) * 100) / 100
+              : totalOrderAmount;
+            const chargedAmount = isBundleOrder && itemIndex === validItems.length - 1
+              ? Math.round((totalOrderAmount - baseShare * (validItems.length - 1)) * 100) / 100
+              : baseShare;
             const chargedCurrency = pricingConfig?.currency ||
               (detectedGateway === 'stripe' ? 'USD' : (page.currency || 'ARS'));
 
-            const feeRate = detectedGateway === 'transfer' ? 0 : detectedGateway === 'stripe' ? 0.045 : 0.06;
+            const feeRate =
+              detectedGateway === 'transfer'
+                ? 0
+                : detectedGateway === 'stripe' || detectedGateway === 'payment_link'
+                  ? 0.045
+                  : 0.06;
             const gatewayFee = Math.round(chargedAmount * feeRate * 100) / 100;
 
             const orderEntry = createOrderLedgerEntry({

@@ -36,6 +36,7 @@ export interface MentorPaymentProfile {
   readonly mercadopagoConfig?: Record<string, unknown>;
   readonly homeCountry?: unknown;
   readonly homeCurrency?: unknown;
+  readonly whatsapp?: unknown;
 }
 
 export interface PaymentMethodRepository {

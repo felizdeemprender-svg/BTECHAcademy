@@ -28,6 +28,8 @@ import {
   AlertTriangle,
   CreditCard,
   Info,
+  Link2,
+  ExternalLink,
 } from 'lucide-react';
 import Image from 'next/image';
 import { QRCodeSVG } from 'qrcode.react';
@@ -53,6 +55,7 @@ import {
 } from '@/lib/currency/types';
 import { convertAmount, convertUsdAmount } from '@/lib/currency/rates-service';
 import { resolveEffectivePricing } from '@/domain/commerce/pricing-model';
+import { hasValidTutorWhatsapp } from '@/domain/commerce/adapters/payment-link-adapter';
 
 const TikTokIcon = ({ className }: { className?: string }) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
@@ -145,6 +148,15 @@ export function PublicSalesPageView({
   const [selectedCountry, setSelectedCountry] = useState<CountryInfo>(SUPPORTED_COUNTRIES[0]);
   const [paymentInitPoint, setPaymentInitPoint] = useState<string | null>(null);
   const [transferResult, setTransferResult] = useState<{ referenceCode: string; bankDetails: any; amount: number } | null>(null);
+  const [paymentLinkResult, setPaymentLinkResult] = useState<{
+    paymentUrl: string;
+    providerLabel: string;
+    instructions: string;
+    amount: number;
+    currency: string;
+    tutorWhatsapp: string;
+    whatsappReceiptUrl: string;
+  } | null>(null);
   const [isExpired, setIsExpired] = useState(false);
   const [activeReferidoId, setActiveReferidoId] = useState<string | null>(null);
 
@@ -176,12 +188,26 @@ export function PublicSalesPageView({
     } catch {}
   };
 
-  // Filtrar métodos de cobro según el país seleccionado
+  // Filtrar métodos de cobro según el país seleccionado (y URL de landing + WhatsApp del tutor para payment_link)
   const filteredPaymentMethods = useMemo(() => {
+    const landingLinkCfg = page?.pricing?.pricesByGateway?.payment_link;
+    const landingLinkUrl = typeof landingLinkCfg?.paymentUrl === 'string'
+      ? landingLinkCfg.paymentUrl.trim()
+      : (typeof page?.paymentLinkUrl === 'string' ? page.paymentLinkUrl.trim() : '');
+    const hasValidLandingLink = landingLinkUrl.startsWith('https://');
+    const landingLinkCurrency = String(landingLinkCfg?.currency || 'ARS').toUpperCase();
+    const tutorHasWhatsapp = hasValidTutorWhatsapp(mentorProfile);
+
     return mentorPaymentMethods.filter((method: any) => {
+      if (method.type === 'payment_link') {
+        if (!hasValidLandingLink || !tutorHasWhatsapp) return false;
+        const linkScope = String(method.config?.scope || (landingLinkCurrency === 'USD' ? 'GLOBAL' : 'LOCAL')).toUpperCase();
+        if (linkScope === 'GLOBAL' || landingLinkCurrency === 'USD') return true;
+        return selectedCountry.isDomesticArgentina;
+      }
       return selectedCountry.allowedGateways.includes(method.type);
     });
-  }, [mentorPaymentMethods, selectedCountry]);
+  }, [mentorPaymentMethods, selectedCountry, page, mentorProfile]);
 
   useEffect(() => {
     if (filteredPaymentMethods.length === 1) {
@@ -298,6 +324,7 @@ export function PublicSalesPageView({
     setIsPurchaseDialogOpen(true);
     setPaymentInitPoint(null);
     setTransferResult(null);
+    setPaymentLinkResult(null);
     if (mentorPaymentMethods.length !== 1) setSelectedPaymentType(null);
   };
 
@@ -390,6 +417,47 @@ export function PublicSalesPageView({
           amount: data.amount,
         });
         toast({ title: 'Datos de transferencia enviados', description: 'Revisa tu correo con las instrucciones.' });
+        setLoading(false);
+        return;
+      }
+
+      if (selectedPaymentType === 'payment_link') {
+        if (!studentName.trim()) {
+          toast({
+            variant: 'destructive',
+            title: 'Nombre y apellido requeridos',
+            description: 'Ingresa tu nombre y apellido para que el tutor pueda identificar tu comprobante de pago.',
+          });
+          setLoading(false);
+          return;
+        }
+
+        const response = await fetch('/api/payments/link/initiate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ pageId: id, studentEmail, studentName, referidoId: leadReferidoId || null }),
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Error al preparar el link de pago');
+
+        try {
+          await fetch(`/api/sales-pages/${id}/track-conversion`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ source, channel }),
+          });
+        } catch {}
+
+        // Mostrar primero el aviso de envío de comprobante por WhatsApp ANTES de abrir el link externo
+        setPaymentLinkResult({
+          paymentUrl: data.paymentUrl,
+          providerLabel: data.providerLabel || 'Link de Pago',
+          instructions: data.instructions || '',
+          amount: data.amount,
+          currency: data.currency || 'ARS',
+          tutorWhatsapp: data.tutorWhatsapp || '',
+          whatsappReceiptUrl: data.whatsappReceiptUrl || '',
+        });
         setLoading(false);
         return;
       }
@@ -887,6 +955,7 @@ export function PublicSalesPageView({
                       filteredPaymentMethods.map((m: any) => {
                         const isSelected = selectedPaymentType === m.type;
                         const isTransfer = m.type === 'transfer';
+                        const isLink = m.type === 'payment_link';
                         const gwPricing = effectivePricing.pricesByGateway[m.type];
                         const gwAmount = gwPricing?.amount ?? (
                           m.type === 'stripe'
@@ -894,6 +963,7 @@ export function PublicSalesPageView({
                             : (baseCurrency === 'ARS' ? price : convertUsdAmount(price, 'ARS', rates))
                         );
                         const gwCurrency = gwPricing?.currency ?? (m.type === 'stripe' ? 'USD' : 'ARS');
+                        const linkLabel = (gwPricing as any)?.providerLabel || m.config?.providerLabel || m.name || 'Link de Pago';
 
                         return (
                           <div
@@ -905,13 +975,29 @@ export function PublicSalesPageView({
                             )}
                           >
                             <div className="flex items-center gap-3">
-                              <CreditCard className={cn("h-5 w-5", isSelected ? "text-primary" : "text-muted-foreground")} />
+                              {isLink ? (
+                                <Link2 className={cn("h-5 w-5", isSelected ? "text-primary" : "text-muted-foreground")} />
+                              ) : (
+                                <CreditCard className={cn("h-5 w-5", isSelected ? "text-primary" : "text-muted-foreground")} />
+                              )}
                               <div>
-                                <p className="font-bold text-sm text-foreground capitalize">
-                                  {m.type === 'mercadopago' ? 'MercadoPago (Tarjetas / Saldo)' : m.type === 'getnet' ? 'Getnet (Santander)' : m.type === 'stripe' ? 'Tarjeta Internacional (Stripe)' : 'Transferencia Bancaria'}
+                                <p className="font-bold text-sm text-foreground">
+                                  {m.type === 'mercadopago'
+                                    ? 'MercadoPago (Tarjetas / Saldo)'
+                                    : m.type === 'getnet'
+                                      ? 'Getnet (Santander)'
+                                      : m.type === 'stripe'
+                                        ? 'Tarjeta Internacional (Stripe)'
+                                        : isLink
+                                          ? linkLabel
+                                          : 'Transferencia Bancaria'}
                                 </p>
                                 <p className="text-[11px] text-muted-foreground">
-                                  {isTransfer ? 'Acreditación manual tras confirmar comprobante' : 'Aprobación automática inmediata'}
+                                  {isTransfer
+                                    ? 'Acreditación manual tras confirmar comprobante'
+                                    : isLink
+                                      ? 'Pago con link externo + envío de comprobante por WhatsApp al tutor'
+                                      : 'Aprobación automática inmediata'}
                                 </p>
                               </div>
                             </div>
@@ -993,10 +1079,54 @@ export function PublicSalesPageView({
                 </p>
               </div>
             )}
+
+            {/* Aviso previo antes de abrir el Link de Pago Externo */}
+            {paymentLinkResult && (
+              <div className="p-5 bg-amber-50/70 border border-amber-300 rounded-2xl space-y-4 text-left">
+                <div className="flex items-start gap-3">
+                  <MessageCircle className="h-5 w-5 text-amber-700 shrink-0 mt-0.5" />
+                  <div className="space-y-1">
+                    <p className="text-sm font-black text-amber-950">
+                      Importante antes de abrir el Link de Pago
+                    </p>
+                    <p className="text-xs text-amber-900 leading-relaxed">
+                      Al finalizar el pago en <strong>{paymentLinkResult.providerLabel}</strong>, debes enviar el <strong>comprobante de pago al WhatsApp del tutor</strong> indicando tu <strong>Nombre y Apellido</strong> y tu <strong>Correo Electrónico</strong> para activar tu acceso.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="bg-white p-3.5 rounded-xl border border-amber-200 space-y-1.5 text-xs">
+                  <div className="flex justify-between gap-2">
+                    <span className="text-muted-foreground font-semibold">Monto a abonar</span>
+                    <span className="font-black text-foreground">
+                      {paymentLinkResult.currency} ${paymentLinkResult.amount.toLocaleString('es-AR')}
+                    </span>
+                  </div>
+                  <div className="flex justify-between gap-2">
+                    <span className="text-muted-foreground font-semibold">Nombre y Apellido</span>
+                    <span className="font-bold text-foreground">{studentName}</span>
+                  </div>
+                  <div className="flex justify-between gap-2">
+                    <span className="text-muted-foreground font-semibold">Correo electrónico</span>
+                    <span className="font-bold text-foreground">{studentEmail}</span>
+                  </div>
+                  <div className="flex justify-between gap-2 pt-1 border-t border-border">
+                    <span className="text-muted-foreground font-semibold">WhatsApp del tutor</span>
+                    <span className="font-mono font-bold text-foreground">+{paymentLinkResult.tutorWhatsapp}</span>
+                  </div>
+                </div>
+
+                {paymentLinkResult.instructions && (
+                  <p className="text-[11px] text-amber-950/80 leading-relaxed">
+                    {paymentLinkResult.instructions}
+                  </p>
+                )}
+              </div>
+            )}
           </div>
 
           <DialogFooter>
-            {!paymentInitPoint && !transferResult && (
+            {!paymentInitPoint && !transferResult && !paymentLinkResult && (
               <Button
                 onClick={executePurchase}
                 disabled={
@@ -1022,6 +1152,9 @@ export function PublicSalesPageView({
                   const selCurrency = selGwPricing?.currency ?? (selectedPaymentType === 'stripe' ? 'USD' : 'ARS');
                   if (selectedPaymentType === 'transfer') {
                     return `Confirmar Transferencia (${selCurrency} $${selAmount.toLocaleString('es-AR')})`;
+                  }
+                  if (selectedPaymentType === 'payment_link') {
+                    return `Ir a Link de Pago (${selCurrency} $${selAmount.toLocaleString('es-AR')})`;
                   }
                   return `Pagar ${selCurrency} $${selAmount.toLocaleString('es-AR')}`;
                 })() : selectedCountry.isDomesticArgentina ? (
@@ -1057,6 +1190,37 @@ export function PublicSalesPageView({
               >
                 Entendido, cerrar
               </Button>
+            )}
+            {paymentLinkResult && (
+              <div className="flex flex-col gap-2.5 w-full">
+                <Button
+                  type="button"
+                  onClick={() => window.open(paymentLinkResult.paymentUrl, '_blank', 'noopener,noreferrer')}
+                  className="w-full h-13 text-base font-bold rounded-2xl gap-2"
+                  style={{ backgroundColor: primaryColor }}
+                >
+                  Entendido, abrir Link de Pago <ExternalLink className="h-4 w-4" />
+                </Button>
+                {paymentLinkResult.whatsappReceiptUrl && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => window.open(paymentLinkResult.whatsappReceiptUrl, '_blank', 'noopener,noreferrer')}
+                    className="w-full h-12 text-sm font-bold rounded-2xl gap-2 border-emerald-300 text-emerald-800 hover:bg-emerald-50"
+                  >
+                    <MessageCircle className="h-4 w-4" />
+                    Enviar comprobante por WhatsApp al tutor
+                  </Button>
+                )}
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => setPaymentLinkResult(null)}
+                  className="text-xs text-muted-foreground font-semibold"
+                >
+                  Volver / Corregir mis datos
+                </Button>
+              </div>
             )}
           </DialogFooter>
         </DialogContent>

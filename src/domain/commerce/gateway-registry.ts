@@ -5,6 +5,7 @@ import {
   BankTransferAdapter,
   StripeAdapter,
   PayPalAdapter,
+  PaymentLinkAdapter,
 } from './adapters';
 
 export interface FilterEligibleParams {
@@ -106,6 +107,7 @@ export function createDefaultGatewayRegistry(): PaymentGatewayRegistry {
   registry.register(new MercadoPagoAdapter(), ['mp']);
   registry.register(new GetnetAdapter());
   registry.register(new BankTransferAdapter('transfer'), ['bank_transfer', 'transferencia']);
+  registry.register(new PaymentLinkAdapter(), ['payment-link', 'link_de_pago', 'getnet_link']);
   registry.register(new StripeAdapter());
   registry.register(new PayPalAdapter());
   return registry;

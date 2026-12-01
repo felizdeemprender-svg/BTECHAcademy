@@ -57,6 +57,13 @@ function sanitizeConfig(type: unknown, config: Record<string, unknown> | undefin
       titularName: str(cfg.titularName),
     };
   }
+  if (type === 'payment_link') {
+    return {
+      providerLabel: str(cfg.providerLabel),
+      instructions: str(cfg.instructions),
+      scope: str(cfg.scope || 'LOCAL'),
+    };
+  }
   return {};
 }
 

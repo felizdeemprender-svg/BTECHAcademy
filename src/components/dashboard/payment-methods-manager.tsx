@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 import { DashboardLayout } from '@/components/dashboard/dashboard-layout';
+import { useAuth } from '@/components/auth-context';
+import { hasValidTutorWhatsapp } from '@/domain/commerce/adapters/payment-link-adapter';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, doc, setDoc, deleteDoc, serverTimestamp, query, orderBy } from 'firebase/firestore';
 import { Card, CardContent } from '@/components/ui/card';
@@ -23,7 +25,8 @@ import {
   EyeOff,
   Info,
   KeyRound,
-  ExternalLink
+  ExternalLink,
+  Link2
 } from 'lucide-react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
@@ -53,7 +56,9 @@ interface PaymentMethodsManagerProps {
 
 export function PaymentMethodsManager({ title, description, collectionPath, infoCards }: PaymentMethodsManagerProps) {
   const db = useFirestore();
+  const { profile } = useAuth();
   const { toast } = useToast();
+  const tutorHasWhatsapp = hasValidTutorWhatsapp(profile);
   const [loading, setLoading] = useState(false);
   const [showSecret, setShowSecret] = useState(false);
   
@@ -88,7 +93,10 @@ export function PaymentMethodsManager({ title, description, collectionPath, info
       alias: '',
       cbu: '',
       bankName: '',
-      titularName: ''
+      titularName: '',
+      providerLabel: '',
+      instructions: '',
+      scope: 'LOCAL'
     }
   });
 
@@ -115,7 +123,10 @@ export function PaymentMethodsManager({ title, description, collectionPath, info
           alias: method.config?.alias || '',
           cbu: method.config?.cbu || '',
           bankName: method.config?.bankName || '',
-          titularName: method.config?.titularName || ''
+          titularName: method.config?.titularName || '',
+          providerLabel: method.config?.providerLabel || '',
+          instructions: method.config?.instructions || '',
+          scope: method.config?.scope || 'LOCAL'
         }
       });
     } else {
@@ -125,7 +136,7 @@ export function PaymentMethodsManager({ title, description, collectionPath, info
         type: 'mercadopago', 
         isActive: true,
         capabilities: { directPayment: true, subscription: false },
-        config: { publicKey: '', accessToken: '', clientId: '', clientSecret: '', secretKey: '', webhookSecret: '', currency: 'usd', sellerId: '', alias: '', cbu: '', bankName: '', titularName: '' } 
+        config: { publicKey: '', accessToken: '', clientId: '', clientSecret: '', secretKey: '', webhookSecret: '', currency: 'usd', sellerId: '', alias: '', cbu: '', bankName: '', titularName: '', providerLabel: '', instructions: '', scope: 'LOCAL' } 
       });
     }
     setIsDialogOpen(true);
@@ -149,6 +160,15 @@ export function PaymentMethodsManager({ title, description, collectionPath, info
 
     if (formData.type === 'stripe' && (!formData.config.secretKey)) {
       toast({ variant: 'destructive', title: 'Credenciales incompletas', description: 'Secret Key es obligatoria para Stripe.' });
+      return;
+    }
+
+    if (formData.type === 'payment_link' && !tutorHasWhatsapp) {
+      toast({
+        variant: 'destructive',
+        title: 'WhatsApp requerido',
+        description: 'Debes configurar tu número de WhatsApp en tu Perfil (/settings) antes de habilitar un Link de Pago.',
+      });
       return;
     }
 
@@ -270,15 +290,15 @@ export function PaymentMethodsManager({ title, description, collectionPath, info
                         "w-14 h-14 rounded-2xl flex items-center justify-center transition-colors",
                         method.isActive ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"
                       )}>
-                        {method.type === 'mercadopago' ? <Wallet className="h-7 w-7" /> : <CreditCard className="h-7 w-7" />}
+                        {method.type === 'mercadopago' ? <Wallet className="h-7 w-7" /> : method.type === 'payment_link' ? <Link2 className="h-7 w-7" /> : <CreditCard className="h-7 w-7" />}
                       </div>
                       <div>
                         <p className="font-black text-lg text-foreground">{method.name}</p>
                         <div className="flex flex-wrap gap-1 mt-1">
                           <Badge variant="outline" className="text-[9px] uppercase font-black text-muted-foreground border-border">
-                            {method.type === 'mercadopago' ? 'Mercado Pago' : method.type === 'getnet' ? 'Getnet' : method.type === 'stripe' ? 'Stripe' : 'Transferencia'}
+                            {method.type === 'mercadopago' ? 'Mercado Pago' : method.type === 'getnet' ? 'Getnet' : method.type === 'stripe' ? 'Stripe' : method.type === 'payment_link' ? 'Link de Pago' : 'Transferencia'}
                           </Badge>
-                          {method.type === 'stripe' ? (
+                          {method.type === 'stripe' || (method.type === 'payment_link' && method.config?.scope === 'GLOBAL') ? (
                             <Badge variant="outline" className="text-[9px] uppercase font-black text-violet-600 border-violet-200 bg-violet-50">
                               Internacional (LATAM / Global)
                             </Badge>
@@ -320,6 +340,8 @@ export function PaymentMethodsManager({ title, description, collectionPath, info
                       <div className="flex flex-col gap-1">
                         <span className="flex items-center gap-1"><KeyRound className="h-3 w-3" /> {method.config?.publicKey?.substring(0, 15)}...</span>
                       </div>
+                    ) : method.type === 'payment_link' ? (
+                      <span>{method.config?.providerLabel || 'URL configurable en cada Landing'}</span>
                     ) : (
                       <span>{method.config?.alias || method.config?.cbu || 'Sin datos'}</span>
                     )}
@@ -384,6 +406,7 @@ export function PaymentMethodsManager({ title, description, collectionPath, info
                     <SelectItem value="mercadopago" className="font-bold py-3">Mercado Pago (Argentina - ARS)</SelectItem>
                     <SelectItem value="getnet" className="font-bold py-3">Getnet Santander (Argentina - ARS)</SelectItem>
                     <SelectItem value="transfer" className="font-bold py-3">Transferencia CBU/CVU (Argentina - ARS)</SelectItem>
+                    <SelectItem value="payment_link" className="font-bold py-3">Link de Pago Externo (Getnet Link & Pay, Nave, Ualá, MP Link)</SelectItem>
                     <SelectItem value="stripe" className="font-bold py-3">Stripe (Internacional - México, Colombia, Chile, Perú, Global)</SelectItem>
                   </SelectContent>
                 </Select>
@@ -397,6 +420,21 @@ export function PaymentMethodsManager({ title, description, collectionPath, info
                 <p className="leading-relaxed">
                   <strong>Cobros Internacionales:</strong> Stripe te permite recibir pagos con tarjeta de crédito y débito de alumnos en México, Colombia, Chile, Perú, EE.UU. y todo el mundo, cobrando en USD. Si no configuras Stripe, los visitantes internacionales verán tu curso pero el checkout les indicará que coordinen directamente contigo por WhatsApp.
                 </p>
+              </div>
+            ) : formData.type === 'payment_link' ? (
+              <div className="p-4 bg-amber-50 border border-amber-200 rounded-2xl text-xs text-amber-950 flex items-start gap-3">
+                <Info className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                <div className="space-y-2 leading-relaxed">
+                  <p>
+                    <strong>Link de Pago por Landing:</strong> No requiere claves de API. Al activar este medio aquí, podrás pegar el enlace específico (ej. Getnet Link &amp; Pay, Nave, Ualá Bis o MP) dentro de cada Landing Page. El alumno verá el aviso de enviar su comprobante a tu WhatsApp con Nombre y Correo, y podrás darle acceso en 1 clic desde Transferencias &gt; Link de Pago.
+                  </p>
+                  {!tutorHasWhatsapp && (
+                    <p className="text-danger font-bold">
+                      Requisito obligatorio faltante: no tienes un número de WhatsApp cargado en tu perfil. Configúralo primero en{' '}
+                      <a href="/settings" className="underline">Configuración de Perfil</a> para poder habilitar un Link de Pago.
+                    </p>
+                  )}
+                </div>
               </div>
             ) : (
               <div className="p-4 bg-sky-50 border border-sky-200 rounded-2xl text-xs text-sky-900 flex items-start gap-3">
@@ -628,6 +666,55 @@ export function PaymentMethodsManager({ title, description, collectionPath, info
                     </AccordionContent>
                   </AccordionItem>
                 </Accordion>
+              </div>
+            ) : formData.type === 'payment_link' ? (
+              <div className="p-8 bg-amber-50/40 rounded-lg border border-amber-200/80 space-y-6">
+                <div className="flex items-center gap-3 mb-2">
+                  <Link2 className="h-5 w-5 text-amber-700" />
+                  <span className="text-xs font-black uppercase tracking-widest text-amber-800">Configuración General de Link de Pago</span>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="space-y-3">
+                    <Label className="text-[10px] font-black uppercase text-muted-foreground ml-1">Etiqueta visible al alumno (opcional)</Label>
+                    <Input
+                      value={formData.config.providerLabel}
+                      onChange={e => setFormData({ ...formData, config: { ...formData.config, providerLabel: e.target.value } })}
+                      placeholder="Ej: Getnet Link & Pay (Tarjeta / Cuotas)"
+                      className="bg-white border-none px-6 font-bold shadow-sm"
+                      size="xl"
+                    />
+                  </div>
+                  <div className="space-y-3">
+                    <Label className="text-[10px] font-black uppercase text-muted-foreground ml-1">Alcance Geográfico</Label>
+                    <Select
+                      value={formData.config.scope || 'LOCAL'}
+                      onValueChange={(val) => setFormData({ ...formData, config: { ...formData.config, scope: val } })}
+                    >
+                      <SelectTrigger className="bg-white border-none px-6 font-bold text-foreground shadow-sm h-12">
+                        <SelectValue placeholder="LOCAL" />
+                      </SelectTrigger>
+                      <SelectContent className="border-none">
+                        <SelectItem value="LOCAL" className="font-bold py-3">Nacional (Argentina - ARS)</SelectItem>
+                        <SelectItem value="GLOBAL" className="font-bold py-3">Internacional / Global (USD o ARS)</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+
+                <div className="space-y-3">
+                  <Label className="text-[10px] font-black uppercase text-muted-foreground ml-1">Instrucciones para el comprador (opcional)</Label>
+                  <Input
+                    value={formData.config.instructions}
+                    onChange={e => setFormData({ ...formData, config: { ...formData.config, instructions: e.target.value } })}
+                    placeholder="Ej: Al terminar el pago en Getnet, vuelve aquí e informa tu número de cupón o comprobante."
+                    className="bg-white border-none px-6 font-medium shadow-sm"
+                    size="xl"
+                  />
+                  <p className="text-[10px] text-muted-foreground font-medium ml-1">
+                    La URL concreta del link de pago (ej. https://www.globalgetnet.com/get-link-and-pay/...) se carga en cada Landing Page.
+                  </p>
+                </div>
               </div>
             ) : (
               <div className="p-8 bg-success/10/50 rounded-lg border border-success/15 space-y-6">
