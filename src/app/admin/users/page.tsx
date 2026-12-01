@@ -738,7 +738,7 @@ export default function AdminUsersPage() {
 
               <div className="flex gap-3 flex-wrap">
                 <div className="flex items-center gap-2 px-3 py-1.5 bg-muted rounded-xl border border-border">
-                  <span className="text-[10px] font-bold uppercase text-muted-foreground">Rol</span>
+                  <span className="text-[11px] font-bold uppercase text-muted-foreground">Rol</span>
                   {['alumno', 'mentor', 'empresa', 'marketing', 'admin'].map(role => (
                     <button
                       key={role}
@@ -748,7 +748,7 @@ export default function AdminUsersPage() {
                         );
                       }}
                       className={cn(
-                        "text-[10px] font-bold uppercase px-2 py-0.5 rounded-lg border transition-all",
+                        "text-[11px] font-bold uppercase px-2 py-0.5 rounded-lg border transition-[color,background-color,border-color,transform] duration-150 ease-out",
                         roleFilter.includes(role)
                           ? "bg-primary text-white border-primary"
                           : "bg-white text-muted-foreground border-border hover:border-border"
@@ -760,7 +760,7 @@ export default function AdminUsersPage() {
                   {roleFilter.length > 0 && (
                     <button
                       onClick={() => setRoleFilter([])}
-                      className="text-[9px] text-danger font-bold hover:underline ml-1"
+                      className="text-[11px] text-danger font-bold hover:underline ml-1"
                     >
                       Limpiar
                     </button>
@@ -841,22 +841,22 @@ export default function AdminUsersPage() {
                               </span>
                             )}
                             {isSuperAdminAccount ? (
-                              <Badge className="bg-primary text-[7px] text-white h-4 px-1.5 border-none font-bold uppercase tracking-wider">SUPER ADMIN</Badge>
+                              <Badge className="bg-primary text-[11px] text-white h-4 px-1.5 border-none font-bold uppercase tracking-wider">SUPER ADMIN</Badge>
                             ) : user.roles?.includes('admin') ? (
-                              <Badge className="bg-foreground text-[7px] text-white h-4 px-1.5 border-none uppercase tracking-wider">ADMIN</Badge>
+                              <Badge className="bg-foreground text-[11px] text-white h-4 px-1.5 border-none uppercase tracking-wider">ADMIN</Badge>
                             ) : null}
-                            {isInvitation && <Badge className="bg-warn/15 text-warn text-[7px] h-4 px-1.5 border-none font-black uppercase tracking-tighter">Invitación</Badge>}
+                            {isInvitation && <Badge className="bg-warn/15 text-warn text-[11px] h-4 px-1.5 border-none font-black uppercase tracking-tighter">Invitación</Badge>}
                           </div>
                             <div className="flex items-center gap-2">
                             <p className="text-xs text-muted-foreground font-medium">{user.email}</p>
                             <div className="flex items-center gap-1 opacity-20 hover:opacity-100 transition-opacity" title={`Internal ID: ${user.id}`}>
                               <Fingerprint className="h-2.5 w-2.5" />
-                              <span className="text-[8px] font-mono">{user.id.substring(0, 8)}...</span>
+                              <span className="text-[11px] font-mono">{user.id.substring(0, 8)}...</span>
                             </div>
                           </div>
                           {user.companyId && !user.roles?.includes('empresa') && (
                             <div className="mt-1">
-                              <Badge variant="outline" className="text-[9px] font-bold uppercase tracking-wider text-primary border-primary/25 bg-primary/5 flex items-center gap-1 px-2 py-0.5 w-fit">
+                              <Badge variant="outline" className="text-[11px] font-bold uppercase tracking-wider text-primary border-primary/25 bg-primary/5 flex items-center gap-1 px-2 py-0.5 w-fit">
                                 <Building2 className="h-3 w-3 text-primary shrink-0" />
                                 <span>Empresa: {companiesMap.get(user.companyId) || user.companyName || 'Empresa Adscrita'}</span>
                               </Badge>
@@ -864,7 +864,7 @@ export default function AdminUsersPage() {
                           )}
                           {user.roles?.includes('empresa') && (
                             <div className="mt-1">
-                              <Badge variant="outline" className="text-[9px] font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300 border-indigo-300 bg-indigo-50 dark:bg-indigo-950/40 flex items-center gap-1 px-2 py-0.5 w-fit">
+                              <Badge variant="outline" className="text-[11px] font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300 border-indigo-300 bg-indigo-50 dark:bg-indigo-950/40 flex items-center gap-1 px-2 py-0.5 w-fit">
                                 <Building2 className="h-3 w-3 text-indigo-600 shrink-0" />
                                 <span>Titular Empresa: {user.companyName || companiesMap.get(user.id) || companiesMap.get(user.companyId) || user.displayName}</span>
                               </Badge>
@@ -888,7 +888,7 @@ export default function AdminUsersPage() {
                             key={role} 
                             variant="outline" 
                             className={cn(
-                              "text-[9px] uppercase font-bold px-2 py-0 h-5 border-border",
+                              "text-[11px] uppercase font-bold px-2 py-0 h-5 border-border",
                               role === 'admin' ? "bg-red-50 text-red-700 border-red-200" :
                               role === 'empresa' ? "bg-primary/10 text-primary border-primary/20" :
                               role === 'mentor' ? "bg-amber-50 text-amber-700 border-amber-200" :
@@ -900,19 +900,19 @@ export default function AdminUsersPage() {
                         ))}
                       </div>
                       {user.roles?.includes('mentor') && (
-                        <p className="text-[8px] font-bold text-primary uppercase mt-1">
+                        <p className="text-[11px] font-bold text-primary uppercase mt-1">
                           Mentor: {(user.mentorPermissions || []).length}/{MENTOR_SUB_PERMISSIONS.length}
                           {user.subscription?.limits?.maxStudents && ` | Alum: ${user.subscription.limits.maxStudents === -1 ? '∞' : user.subscription.limits.maxStudents}`}
                         </p>
                       )}
                       {user.roles?.includes('empresa') && (
-                        <p className="text-[8px] font-bold text-primary uppercase mt-1">
+                        <p className="text-[11px] font-bold text-primary uppercase mt-1">
                           Empresa {user.subscription?.limits?.maxTutors ? `| Tutores: ${user.subscription.limits.maxTutors === -1 ? '∞' : user.subscription.limits.maxTutors}` : ''}
                           {user.subscription?.limits?.maxStudents ? ` | Alum: ${user.subscription.limits.maxStudents === -1 ? '∞' : user.subscription.limits.maxStudents}` : ''}
                         </p>
                       )}
                       {user.companyId && !user.roles?.includes('empresa') && (
-                        <p className="text-[8px] font-bold text-muted-foreground uppercase mt-0.5 flex items-center gap-1">
+                        <p className="text-[11px] font-bold text-muted-foreground uppercase mt-0.5 flex items-center gap-1">
                           <Building2 className="h-2.5 w-2.5" />
                           Docente de {companiesMap.get(user.companyId) || user.companyName || 'Empresa'}
                         </p>
@@ -930,7 +930,7 @@ export default function AdminUsersPage() {
                         (user.roles?.includes('mentor') || user.roles?.includes('empresa') || user.isEnterprise) && user.subscription ? (
                           <div className="flex flex-col items-center gap-0.5">
                             <Badge className={cn(
-                              "text-[8px] uppercase font-bold px-2 h-4 border-none",
+                              "text-[11px] uppercase font-bold px-2 h-4 border-none",
                               user.subscription.type === 'free' ? "bg-muted text-muted-foreground" :
                               user.subscription.type === 'fixed' ? "bg-success/15 text-success" :
                               "bg-blue-100 text-blue-700"
@@ -942,7 +942,7 @@ export default function AdminUsersPage() {
                               )}
                             </Badge>
                             <span className={cn(
-                              "text-[7px] font-bold uppercase",
+                              "text-[11px] font-bold uppercase",
                               user.subscription.status === 'active' ? "text-success" :
                               user.subscription.status === 'trial' ? "text-blue-500" : "text-muted-foreground"
                             )}>
@@ -950,7 +950,7 @@ export default function AdminUsersPage() {
                             </span>
                           </div>
                         ) : (
-                          <span className="text-[10px] text-border">—</span>
+                          <span className="text-[11px] text-border">—</span>
                         )
                       ),
                     }]
@@ -963,9 +963,9 @@ export default function AdminUsersPage() {
                       hideOnMobile: true,
                       cell: (user: any) => (
                         user.roles?.includes('alumno') && !user.roles?.includes('mentor') && !user.roles?.includes('empresa') ? (
-                          <span className="text-[10px] text-muted-foreground italic">—</span>
+                          <span className="text-[11px] text-muted-foreground italic">—</span>
                         ) : (
-                          <span className="text-[10px] text-border">—</span>
+                          <span className="text-[11px] text-border">—</span>
                         )
                       ),
                     }]
@@ -983,7 +983,7 @@ export default function AdminUsersPage() {
                     return (
                       <div className="flex items-center justify-center gap-3">
                         <Badge className={cn(
-                          "text-[9px] uppercase tracking-widest px-2 h-5 border-none",
+                          "text-[11px] uppercase tracking-[0.08em] px-2 h-5 border-none",
                           user.isActive !== false ? "bg-success/15 text-success" : "bg-muted text-muted-foreground"
                         )}>
                           {user.isActive !== false ? 'Activo' : 'Suspendido'}
@@ -1067,7 +1067,7 @@ export default function AdminUsersPage() {
                         <p className="text-xs text-muted-foreground font-medium mt-0.5">{user.email}</p>
                         {user.companyId && !user.roles?.includes('empresa') && (
                           <div className="mt-1">
-                            <Badge variant="outline" className="text-[8px] font-bold uppercase tracking-wider text-primary border-primary/25 bg-primary/5 flex items-center gap-1 px-1.5 py-0.5 w-fit">
+                            <Badge variant="outline" className="text-[11px] font-bold uppercase tracking-wider text-primary border-primary/25 bg-primary/5 flex items-center gap-1 px-1.5 py-0.5 w-fit">
                               <Building2 className="h-2.5 w-2.5 text-primary shrink-0" />
                               <span>Empresa: {companiesMap.get(user.companyId) || user.companyName || 'Empresa Adscrita'}</span>
                             </Badge>
@@ -1075,7 +1075,7 @@ export default function AdminUsersPage() {
                         )}
                         {user.roles?.includes('empresa') && (
                           <div className="mt-1">
-                            <Badge variant="outline" className="text-[8px] font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300 border-indigo-300 bg-indigo-50 dark:bg-indigo-950/40 flex items-center gap-1 px-1.5 py-0.5 w-fit">
+                            <Badge variant="outline" className="text-[11px] font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300 border-indigo-300 bg-indigo-50 dark:bg-indigo-950/40 flex items-center gap-1 px-1.5 py-0.5 w-fit">
                               <Building2 className="h-2.5 w-2.5 text-indigo-600 shrink-0" />
                               <span>Titular: {user.companyName || companiesMap.get(user.id) || companiesMap.get(user.companyId) || user.displayName}</span>
                             </Badge>
@@ -1085,17 +1085,17 @@ export default function AdminUsersPage() {
                     </div>
                     <div className="flex flex-col items-end gap-1 shrink-0">
                       <Badge className={cn(
-                        "text-[8px] uppercase tracking-widest px-2 h-5 border-none",
+                        "text-[11px] uppercase tracking-[0.08em] px-2 h-5 border-none",
                         user.isActive !== false ? "bg-success/15 text-success" : "bg-muted text-muted-foreground"
                       )}>
                         {user.isActive !== false ? 'Activo' : 'Suspendido'}
                       </Badge>
                       {isSuperAdminAccount ? (
-                        <Badge className="bg-primary text-[7px] text-white h-4 px-1.5 border-none font-bold uppercase tracking-wider">SUPER ADMIN</Badge>
+                        <Badge className="bg-primary text-[11px] text-white h-4 px-1.5 border-none font-bold uppercase tracking-wider">SUPER ADMIN</Badge>
                       ) : user.roles?.includes('admin') ? (
-                        <Badge className="bg-foreground text-[7px] text-white h-4 px-1.5 border-none uppercase tracking-wider">ADMIN</Badge>
+                        <Badge className="bg-foreground text-[11px] text-white h-4 px-1.5 border-none uppercase tracking-wider">ADMIN</Badge>
                       ) : null}
-                      {isInvitation && <Badge className="bg-warn/15 text-warn text-[7px] h-4 px-1.5 border-none font-black uppercase tracking-tighter">Invitación</Badge>}
+                      {isInvitation && <Badge className="bg-warn/15 text-warn text-[11px] h-4 px-1.5 border-none font-black uppercase tracking-tighter">Invitación</Badge>}
                     </div>
                   </div>
                 );
@@ -1144,22 +1144,22 @@ export default function AdminUsersPage() {
           <DialogContent className="max-w-xl">
             <div className="px-8 pt-8">
               <DialogTitle className="text-xl font-bold flex items-center gap-3"><UserPlus className="h-6 w-6 text-accent" /> Alta Institucional</DialogTitle>
-              <DialogDescription className="text-muted-foreground text-xs mt-2 uppercase tracking-widest font-bold">Pre-registro de identidad y capacidades</DialogDescription>
+              <DialogDescription className="text-muted-foreground text-xs mt-2 uppercase tracking-[0.08em] font-bold">Pre-registro de identidad y capacidades</DialogDescription>
             </div>
             <ScrollArea className="max-h-[75vh]">
               <div className="px-8 pb-8 space-y-8">
                 <div className="grid gap-6">
                   <div className="space-y-2">
-                    <Label htmlFor="new-user-email" className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground ml-1">Correo Electrónico</Label>
+                    <Label htmlFor="new-user-email" className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground ml-1">Correo Electrónico</Label>
                     <Input id="new-user-email" name="email" type="email" value={newUserData.email} onChange={e => setNewUserData({...newUserData, email: e.target.value})} placeholder="ejemplo@correo.com" className="border-border"  size="lg" />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="new-user-name" className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground ml-1">Nombre (Opcional)</Label>
+                    <Label htmlFor="new-user-name" className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground ml-1">Nombre (Opcional)</Label>
                     <Input id="new-user-name" name="displayName" value={newUserData.displayName} onChange={e => setNewUserData({...newUserData, displayName: e.target.value})} placeholder="Nombre del usuario" className="border-border"  size="lg" />
                   </div>
                   
                   <div className="space-y-4">
-                    <Label className="text-[10px] font-bold uppercase text-muted-foreground ml-1">Roles Principales</Label>
+                    <Label className="text-[11px] font-bold uppercase text-muted-foreground ml-1">Roles Principales</Label>
                     <div className="flex flex-wrap gap-4 p-4 bg-muted rounded-xl border border-muted">
                       {(isEmpresaCaller && !isSuperAdminCaller ? ['mentor', 'marketing'] : ['alumno', 'mentor', 'empresa', 'marketing', 'admin']).map(role => {
                         const isAdminRole = role === 'admin';
@@ -1191,13 +1191,13 @@ export default function AdminUsersPage() {
                             <Label 
                               htmlFor={`new-role-${role}`} 
                               className={cn(
-                                "text-[10px] font-bold uppercase cursor-pointer",
+                                "text-[11px] font-bold uppercase cursor-pointer",
                                 isDisabled ? "text-muted-foreground/50 cursor-not-allowed" : "text-muted-foreground"
                               )}
                               title={isDisabled ? "Solo el Super Admin puede otorgar el rol de Administrador" : undefined}
                             >
                               {role}
-                              {isDisabled && <span className="text-[8px] text-warn ml-1 lowercase font-normal">(solo super admin)</span>}
+                              {isDisabled && <span className="text-[11px] text-warn ml-1 lowercase font-normal">(solo super admin)</span>}
                             </Label>
                           </div>
                         );
@@ -1209,14 +1209,14 @@ export default function AdminUsersPage() {
                   {newUserData.roles.includes('mentor') && (
                     <div className="space-y-4 animate-in slide-in-from-top-4 duration-500">
                       <div className="flex items-center justify-between px-1">
-                        <Label className="text-[10px] font-black uppercase tracking-[0.2em] text-primary">Capacidades Académicas (Mentor)</Label>
+                        <Label className="text-[11px] font-black uppercase tracking-[0.1em] text-primary">Capacidades Académicas (Mentor)</Label>
                         <button 
                           onClick={() => {
                             const academicIds = MENTOR_ACADEMIC_SUB_PERMISSIONS.map(p => p.id);
                             const perms = Array.from(new Set([...newUserData.mentorPermissions, ...academicIds]));
                             setNewUserData({...newUserData, mentorPermissions: perms});
                           }}
-                          className="text-[8px] font-bold text-accent uppercase hover:underline"
+                          className="text-[11px] font-bold text-accent uppercase hover:underline"
                         >
                           Marcar Todas
                         </button>
@@ -1224,7 +1224,7 @@ export default function AdminUsersPage() {
                       <div className="grid sm:grid-cols-2 gap-3">
                         {MENTOR_ACADEMIC_SUB_PERMISSIONS.map((perm) => (
                           <div key={perm.id} className={cn(
-                            "flex items-center justify-between p-3 rounded-xl border transition-all cursor-pointer",
+                            "flex items-center justify-between p-3 rounded-xl border transition-[color,background-color,border-color,transform] duration-150 ease-out cursor-pointer",
                             newUserData.mentorPermissions.includes(perm.id) ? "bg-primary/5 border-primary/20 shadow-sm" : "bg-white border-muted hover:border-border"
                           )} onClick={() => {
                             const isIncluded = newUserData.mentorPermissions.includes(perm.id);
@@ -1240,11 +1240,11 @@ export default function AdminUsersPage() {
                               </div>
                               <div className="min-w-0">
                                 <p className="text-xs font-bold leading-none">{perm.label}</p>
-                                <p className="text-[8px] text-muted-foreground mt-1">{perm.desc}</p>
+                                <p className="text-[11px] text-muted-foreground mt-1">{perm.desc}</p>
                               </div>
                             </div>
                             <div className={cn(
-                              "w-4 h-4 rounded-full border-2 flex items-center justify-center transition-all",
+                              "w-4 h-4 rounded-full border-2 flex items-center justify-center transition-[color,background-color,border-color,transform] duration-150 ease-out",
                               newUserData.mentorPermissions.includes(perm.id) ? "bg-primary border-primary" : "border-border"
                             )}>
                               {newUserData.mentorPermissions.includes(perm.id) && <Check className="h-2.5 w-2.5 text-white" strokeWidth={4} />}
@@ -1259,14 +1259,14 @@ export default function AdminUsersPage() {
                   {newUserData.roles.includes('marketing') && (
                     <div className="space-y-4 animate-in slide-in-from-top-4 duration-500">
                       <div className="flex items-center justify-between px-1">
-                        <Label className="text-[10px] font-black uppercase tracking-[0.2em] text-primary">Capacidades de Crecimiento (Marketing)</Label>
+                        <Label className="text-[11px] font-black uppercase tracking-[0.1em] text-primary">Capacidades de Crecimiento (Marketing)</Label>
                         <button 
                           onClick={() => {
                             const marketingIds = MARKETING_SUB_PERMISSIONS.map(p => p.id);
                             const perms = Array.from(new Set([...newUserData.mentorPermissions, ...marketingIds]));
                             setNewUserData({...newUserData, mentorPermissions: perms});
                           }}
-                          className="text-[8px] font-bold text-accent uppercase hover:underline"
+                          className="text-[11px] font-bold text-accent uppercase hover:underline"
                         >
                           Marcar Todas
                         </button>
@@ -1274,7 +1274,7 @@ export default function AdminUsersPage() {
                       <div className="grid sm:grid-cols-2 gap-3">
                         {MARKETING_SUB_PERMISSIONS.map((perm) => (
                           <div key={perm.id} className={cn(
-                            "flex items-center justify-between p-3 rounded-xl border transition-all cursor-pointer",
+                            "flex items-center justify-between p-3 rounded-xl border transition-[color,background-color,border-color,transform] duration-150 ease-out cursor-pointer",
                             newUserData.mentorPermissions.includes(perm.id) ? "bg-primary/5 border-primary/20 shadow-sm" : "bg-white border-muted hover:border-border"
                           )} onClick={() => {
                             const isIncluded = newUserData.mentorPermissions.includes(perm.id);
@@ -1290,11 +1290,11 @@ export default function AdminUsersPage() {
                               </div>
                               <div className="min-w-0">
                                 <p className="text-xs font-bold leading-none">{perm.label}</p>
-                                <p className="text-[8px] text-muted-foreground mt-1">{perm.desc}</p>
+                                <p className="text-[11px] text-muted-foreground mt-1">{perm.desc}</p>
                               </div>
                             </div>
                             <div className={cn(
-                              "w-4 h-4 rounded-full border-2 flex items-center justify-center transition-all",
+                              "w-4 h-4 rounded-full border-2 flex items-center justify-center transition-[color,background-color,border-color,transform] duration-150 ease-out",
                               newUserData.mentorPermissions.includes(perm.id) ? "bg-primary border-primary" : "border-border"
                             )}>
                               {newUserData.mentorPermissions.includes(perm.id) && <Check className="h-2.5 w-2.5 text-white" strokeWidth={4} />}
@@ -1319,13 +1319,13 @@ export default function AdminUsersPage() {
             <div className="px-10 pt-10 relative overflow-hidden">
               <Shield className="absolute -right-4 -top-4 h-32 w-32 opacity-10" />
               <DialogTitle className="text-2xl font-bold flex items-center gap-3 relative z-10"><Shield className="h-7 w-7 text-accent" /> Gestionar Permisos</DialogTitle>
-              <DialogDescription className="text-muted-foreground text-xs mt-2 uppercase tracking-widest font-black relative z-10">Ajuste de roles institucionales y sub-capacidades</DialogDescription>
+              <DialogDescription className="text-muted-foreground text-xs mt-2 uppercase tracking-[0.08em] font-black relative z-10">Ajuste de roles institucionales y sub-capacidades</DialogDescription>
             </div>
             
             <ScrollArea className="max-h-[70vh]">
               <div className="px-10 pb-10 space-y-8">
                 {/* IDENTIDAD DEL USUARIO */}
-                <div className="flex items-center gap-6 p-6 bg-secondary/10 rounded-3xl border border-primary/5">
+                <div className="flex items-center gap-6 p-6 bg-secondary/10 rounded-xl border border-primary/5">
                   <Avatar className="h-16 w-16 border-4 border-white shadow-sm">
                     <AvatarImage src={pendingUser?.photoURL || undefined} />
                     <AvatarFallback className="bg-muted text-muted-foreground font-bold uppercase text-xl">
@@ -1347,18 +1347,18 @@ export default function AdminUsersPage() {
                   return (
                     <div className="space-y-6">
                       <div className="flex items-center justify-between px-1">
-                        <Label className="text-[10px] font-black uppercase tracking-[0.2em] text-primary">
+                        <Label className="text-[11px] font-black uppercase tracking-[0.1em] text-primary">
                           {isUserEnterprise ? 'Plan de Suscripción (Empresa)' : 'Plan de Suscripción (Abono)'}
                         </Label>
-                        <Badge className="bg-primary/5 text-primary border-none text-[8px] font-black uppercase px-2 h-4">
+                        <Badge className="bg-primary/5 text-primary border-none text-[11px] font-black uppercase px-2 h-4">
                           {isUserEnterprise ? 'Control B2B Multi-Tenant' : 'Control de Límites'}
                         </Badge>
                       </div>
                       
-                      <div className="p-6 bg-muted/40 rounded-3xl border border-border space-y-5">
+                      <div className="p-6 bg-muted/40 rounded-xl border border-border space-y-5">
                         {/* Selector de Plan */}
                         <div className="space-y-2">
-                          <Label className="text-[10px] font-bold uppercase text-muted-foreground">
+                          <Label className="text-[11px] font-bold uppercase text-muted-foreground">
                             {isUserEnterprise ? 'Seleccionar Plan Corporativo / Empresa' : 'Seleccionar Plan para el Mentor'}
                           </Label>
                           <Select 
@@ -1380,9 +1380,9 @@ export default function AdminUsersPage() {
                                       <span className="font-bold">{plan.name}</span>
                                       <div className="flex items-center gap-1.5">
                                         {isEnterprisePlan && (
-                                          <Badge className="bg-primary/10 text-primary border-none text-[8px] h-4 font-bold">Empresa</Badge>
+                                          <Badge className="bg-primary/10 text-primary border-none text-[11px] h-4 font-bold">Empresa</Badge>
                                         )}
-                                        <Badge variant="outline" className="text-[9px] h-4 font-bold">
+                                        <Badge variant="outline" className="text-[11px] h-4 font-bold">
                                           {getPlanDisplayPrice(plan)}
                                         </Badge>
                                       </div>
@@ -1397,14 +1397,14 @@ export default function AdminUsersPage() {
                         {/* Tipo de Perfil Institucional - SOLO INFORMATIVO */}
                         <div className="space-y-2.5 p-4 bg-white rounded-2xl border border-border">
                           <div className="flex items-center justify-between">
-                            <Label className="text-[10px] font-bold uppercase text-muted-foreground">Tipo de Perfil Institucional</Label>
-                            <span className="text-[9px] font-bold text-muted-foreground bg-muted px-2 py-0.5 rounded-md">
+                            <Label className="text-[11px] font-bold uppercase text-muted-foreground">Tipo de Perfil Institucional</Label>
+                            <span className="text-[11px] font-bold text-muted-foreground bg-muted px-2 py-0.5 rounded-md">
                               Informativo (Definido por el Plan)
                             </span>
                           </div>
                           <div className="grid grid-cols-2 gap-3 mt-1">
                             <div className={cn(
-                              "p-3 rounded-xl border flex items-center justify-between transition-all",
+                              "p-3 rounded-xl border flex items-center justify-between transition-[color,background-color,border-color,transform] duration-150 ease-out",
                               !isUserEnterprise 
                                 ? "bg-primary/5 border-primary/30 shadow-sm" 
                                 : "bg-muted/40 border-muted text-muted-foreground opacity-60"
@@ -1416,12 +1416,12 @@ export default function AdminUsersPage() {
                                 </span>
                               </div>
                               {!isUserEnterprise && (
-                                <Badge className="bg-primary text-[8px] text-white h-4 px-1.5 border-none font-bold">Activo</Badge>
+                                <Badge className="bg-primary text-[11px] text-white h-4 px-1.5 border-none font-bold">Activo</Badge>
                               )}
                             </div>
 
                             <div className={cn(
-                              "p-3 rounded-xl border flex items-center justify-between transition-all",
+                              "p-3 rounded-xl border flex items-center justify-between transition-[color,background-color,border-color,transform] duration-150 ease-out",
                               isUserEnterprise 
                                 ? "bg-primary/5 border-primary/30 shadow-sm" 
                                 : "bg-muted/40 border-muted text-muted-foreground opacity-60"
@@ -1433,11 +1433,11 @@ export default function AdminUsersPage() {
                                 </span>
                               </div>
                               {isUserEnterprise && (
-                                <Badge className="bg-primary text-[8px] text-white h-4 px-1.5 border-none font-bold">Activo</Badge>
+                                <Badge className="bg-primary text-[11px] text-white h-4 px-1.5 border-none font-bold">Activo</Badge>
                               )}
                             </div>
                           </div>
-                          <p className="text-[9px] text-muted-foreground italic mt-1">
+                          <p className="text-[11px] text-muted-foreground italic mt-1">
                             * Los perfiles de Empresa no se muestran en el catálogo público general y pueden vincular y gestionar múltiples tutores asociados.
                           </p>
                         </div>
@@ -1449,7 +1449,7 @@ export default function AdminUsersPage() {
                         )}>
                           {/* 1. IA Premium */}
                           <div className="space-y-1.5 p-3.5 bg-warn/10 rounded-2xl border border-warn/20 shadow-sm flex flex-col justify-between items-center text-center">
-                            <Label htmlFor="limit-ai" className="text-[9px] font-black uppercase text-warn">IA Premium</Label>
+                            <Label htmlFor="limit-ai" className="text-[11px] font-black uppercase text-warn">IA Premium</Label>
                             <Switch 
                               id="limit-ai"
                               checked={pendingUser?.subscription?.hasPremiumAI === true}
@@ -1467,13 +1467,13 @@ export default function AdminUsersPage() {
                               }}
                               className="data-[state=checked]:bg-warn scale-90 my-1"
                             />
-                            <p className="text-[7px] text-warn/80 font-bold uppercase leading-tight">Motor Imagen 3</p>
+                            <p className="text-[11px] text-warn/80 font-bold uppercase leading-tight">Motor Imagen 3</p>
                           </div>
 
                           {/* 2. Máx. Tutores (Si es Empresa) */}
                           {isUserEnterprise && (
                             <div className="space-y-1.5 p-3.5 bg-primary/5 rounded-2xl border border-primary/20 shadow-sm flex flex-col justify-between">
-                              <Label htmlFor="limit-tutors" className="text-[9px] font-black uppercase text-primary text-center">Máx. Tutores</Label>
+                              <Label htmlFor="limit-tutors" className="text-[11px] font-black uppercase text-primary text-center">Máx. Tutores</Label>
                               <Input 
                                 id="limit-tutors"
                                 name="limit-tutors"
@@ -1491,13 +1491,13 @@ export default function AdminUsersPage() {
                                 }}
                                 className="h-8 font-black text-primary border-none bg-white focus-visible:ring-1 text-center"
                               />
-                              <p className="text-[7px] text-muted-foreground font-bold uppercase text-center">Límite de tutores</p>
+                              <p className="text-[11px] text-muted-foreground font-bold uppercase text-center">Límite de tutores</p>
                             </div>
                           )}
 
                           {/* 3. Máx. Publicados */}
                           <div className="space-y-1.5 p-3.5 bg-white rounded-2xl border border-border shadow-sm flex flex-col justify-between">
-                            <Label htmlFor="limit-courses" className="text-[9px] font-black uppercase text-muted-foreground text-center">Máx. Publicados</Label>
+                            <Label htmlFor="limit-courses" className="text-[11px] font-black uppercase text-muted-foreground text-center">Máx. Publicados</Label>
                             <Input 
                               id="limit-courses"
                               name="limit-courses"
@@ -1515,12 +1515,12 @@ export default function AdminUsersPage() {
                               }}
                               className="h-8 font-black text-primary border-none bg-muted/50 focus-visible:ring-1 text-center"
                             />
-                            <p className="text-[7px] text-muted-foreground font-bold uppercase text-center">Cursos Activos</p>
+                            <p className="text-[11px] text-muted-foreground font-bold uppercase text-center">Cursos Activos</p>
                           </div>
 
                           {/* 4. Máx. Estudiantes */}
                           <div className="space-y-1.5 p-3.5 bg-white rounded-2xl border border-border shadow-sm flex flex-col justify-between">
-                            <Label htmlFor="limit-students" className="text-[9px] font-black uppercase text-muted-foreground text-center">Máx. Estudiantes</Label>
+                            <Label htmlFor="limit-students" className="text-[11px] font-black uppercase text-muted-foreground text-center">Máx. Estudiantes</Label>
                             <Input 
                               id="limit-students"
                               name="limit-students"
@@ -1538,12 +1538,12 @@ export default function AdminUsersPage() {
                               }}
                               className="h-8 font-black text-primary border-none bg-muted/50 focus-visible:ring-1 text-center"
                             />
-                            <p className="text-[7px] text-muted-foreground font-bold uppercase text-center">Límite de alumnos</p>
+                            <p className="text-[11px] text-muted-foreground font-bold uppercase text-center">Límite de alumnos</p>
                           </div>
 
                           {/* 5. Créditos IA */}
                           <div className="space-y-1.5 p-3.5 bg-white rounded-2xl border border-border shadow-sm flex flex-col justify-between">
-                            <Label htmlFor="limit-credits" className="text-[9px] font-black uppercase text-muted-foreground text-center">Créditos IA</Label>
+                            <Label htmlFor="limit-credits" className="text-[11px] font-black uppercase text-muted-foreground text-center">Créditos IA</Label>
                             <Input 
                               id="limit-credits"
                               name="limit-credits"
@@ -1564,12 +1564,12 @@ export default function AdminUsersPage() {
                               }}
                               className="h-8 font-black text-primary border-none bg-muted/50 focus-visible:ring-1 text-center"
                             />
-                            <p className="text-[7px] text-muted-foreground font-bold uppercase text-center">Saldo del abono</p>
+                            <p className="text-[11px] text-muted-foreground font-bold uppercase text-center">Saldo del abono</p>
                           </div>
 
                           {/* 6. Invitaciones */}
                           <div className="space-y-1.5 p-3.5 bg-white rounded-2xl border border-border shadow-sm flex flex-col justify-between">
-                            <Label htmlFor="limit-invitations" className="text-[9px] font-black uppercase text-muted-foreground text-center">Invitaciones</Label>
+                            <Label htmlFor="limit-invitations" className="text-[11px] font-black uppercase text-muted-foreground text-center">Invitaciones</Label>
                             <Input 
                               id="limit-invitations"
                               name="limit-invitations"
@@ -1587,7 +1587,7 @@ export default function AdminUsersPage() {
                               }}
                               className="h-8 font-black text-primary border-none bg-muted/50 focus-visible:ring-1 text-center"
                             />
-                            <p className="text-[7px] text-muted-foreground font-bold uppercase text-center">Por cada curso</p>
+                            <p className="text-[11px] text-muted-foreground font-bold uppercase text-center">Por cada curso</p>
                           </div>
                         </div>
                       </div>
@@ -1599,15 +1599,15 @@ export default function AdminUsersPage() {
                 <div className="space-y-6">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <Label className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground ml-1">Roles Principales</Label>
-                      <Badge variant="outline" className="text-[8px] font-bold h-4">Propuestos por el Plan</Badge>
+                      <Label className="text-[11px] font-black uppercase tracking-[0.1em] text-muted-foreground ml-1">Roles Principales</Label>
+                      <Badge variant="outline" className="text-[11px] font-bold h-4">Propuestos por el Plan</Badge>
                     </div>
                     {isEmpresaCaller && !isSuperAdminCaller ? (
-                      <span className="text-[9px] font-bold text-muted-foreground italic">
+                      <span className="text-[11px] font-bold text-muted-foreground italic">
                         * La potestad institucional de la empresa está restringida a los roles Mentor y Marketing.
                       </span>
                     ) : !isSuperAdminCaller ? (
-                      <span className="text-[9px] font-bold text-muted-foreground italic">
+                      <span className="text-[11px] font-bold text-muted-foreground italic">
                         * Solo el Super Admin ({SUPER_ADMIN_EMAIL}) puede otorgar el rol de Administrador.
                       </span>
                     ) : null}
@@ -1629,7 +1629,7 @@ export default function AdminUsersPage() {
                       
                       return (
                         <div key={role.id} className={cn(
-                          "flex items-center justify-between p-4 rounded-2xl border transition-all group",
+                          "flex items-center justify-between p-4 rounded-2xl border transition-[color,background-color,border-color,transform] duration-150 ease-out group",
                           isProtectedRole ? "bg-muted border-muted opacity-75" : "bg-white border-border hover:border-primary/20 hover:shadow-sm"
                         )}>
                           <div className="flex items-center gap-4">
@@ -1645,21 +1645,21 @@ export default function AdminUsersPage() {
                               <div className="flex items-center gap-2">
                                 <p className="text-sm font-bold text-foreground">{role.label}</p>
                                 {isAdminRole && isSuperAdminAccount && (
-                                  <Badge className="bg-primary text-[8px] text-white h-4 px-1.5 border-none font-bold">SUPER ADMIN</Badge>
+                                  <Badge className="bg-primary text-[11px] text-white h-4 px-1.5 border-none font-bold">SUPER ADMIN</Badge>
                                 )}
                                 {isAdminRole && !isSuperAdminCaller && (
-                                  <Badge variant="outline" className="text-[8px] text-warn border-warn/30 h-4 px-1.5 font-bold">Bloqueado</Badge>
+                                  <Badge variant="outline" className="text-[11px] text-warn border-warn/30 h-4 px-1.5 font-bold">Bloqueado</Badge>
                                 )}
                                 {role.id === 'empresa' && (
-                                  <Badge className="bg-primary/10 text-primary text-[8px] h-4 px-1.5 border-none font-bold">Multi-Tenant</Badge>
+                                  <Badge className="bg-primary/10 text-primary text-[11px] h-4 px-1.5 border-none font-bold">Multi-Tenant</Badge>
                                 )}
                               </div>
-                              <p className="text-[10px] text-muted-foreground font-semibold leading-tight mt-0.5">{role.desc}</p>
+                              <p className="text-[11px] text-muted-foreground font-semibold leading-tight mt-0.5">{role.desc}</p>
                             </div>
                           </div>
                           <div className="flex items-center gap-3">
                             {isAdminRole && !isSuperAdminCaller && (
-                              <span className="text-[8px] text-muted-foreground italic hidden sm:inline">Requiere Super Admin</span>
+                              <span className="text-[11px] text-muted-foreground italic hidden sm:inline">Requiere Super Admin</span>
                             )}
                             <Switch 
                               disabled={isProtectedRole}
@@ -1679,8 +1679,8 @@ export default function AdminUsersPage() {
                     <div className="flex items-center justify-between px-1">
                       <div className="flex items-center gap-2">
                         <GraduationCap className="h-4 w-4 text-primary" />
-                        <Label className="text-[10px] font-black uppercase tracking-[0.2em] text-primary">Capacidades Académicas (Mentor)</Label>
-                        <Badge variant="outline" className="text-[8px] font-bold h-4">Gestión Formativa</Badge>
+                        <Label className="text-[11px] font-black uppercase tracking-[0.1em] text-primary">Capacidades Académicas (Mentor)</Label>
+                        <Badge variant="outline" className="text-[11px] font-bold h-4">Gestión Formativa</Badge>
                       </div>
                       <Button
                         type="button"
@@ -1695,14 +1695,14 @@ export default function AdminUsersPage() {
                             : Array.from(new Set([...currentPerms, ...academicIds]));
                           setPendingUser({ ...pendingUser, mentorPermissions: newPerms });
                         }}
-                        className="text-[9px] font-bold h-6 text-primary hover:text-primary/80"
+                        className="text-[11px] font-bold h-6 text-primary hover:text-primary/80"
                       >
                         {MENTOR_ACADEMIC_SUB_PERMISSIONS.every(p => (pendingUser?.mentorPermissions || []).includes(p.id)) ? 'Desmarcar Todas' : 'Marcar Todas'}
                       </Button>
                     </div>
                     <div className="grid sm:grid-cols-2 gap-3.5">
                       {MENTOR_ACADEMIC_SUB_PERMISSIONS.map((perm) => (
-                        <div key={perm.id} className="flex items-center justify-between p-4 rounded-2xl border border-border bg-white group/perm hover:border-primary/20 transition-all shadow-sm">
+                        <div key={perm.id} className="flex items-center justify-between p-4 rounded-2xl border border-border bg-white group/perm hover:border-primary/20 transition-[color,background-color,border-color,transform] duration-150 ease-out shadow-sm">
                           <div className="flex items-center gap-3">
                             <div className={cn(
                               "w-8 h-8 rounded-lg flex items-center justify-center border shadow-sm transition-colors",
@@ -1712,7 +1712,7 @@ export default function AdminUsersPage() {
                             </div>
                             <div className="min-w-0">
                               <p className="text-xs font-bold text-foreground truncate">{perm.label}</p>
-                              <p className="text-[9px] text-muted-foreground font-medium leading-none mt-0.5">{perm.desc}</p>
+                              <p className="text-[11px] text-muted-foreground font-medium leading-none mt-0.5">{perm.desc}</p>
                             </div>
                           </div>
                           <Switch 
@@ -1732,8 +1732,8 @@ export default function AdminUsersPage() {
                     <div className="flex items-center justify-between px-1">
                       <div className="flex items-center gap-2">
                         <Megaphone className="h-4 w-4 text-primary" />
-                        <Label className="text-[10px] font-black uppercase tracking-[0.2em] text-primary">Capacidades de Crecimiento (Marketing)</Label>
-                        <Badge variant="outline" className="text-[8px] font-bold h-4">Campañas & Contenidos</Badge>
+                        <Label className="text-[11px] font-black uppercase tracking-[0.1em] text-primary">Capacidades de Crecimiento (Marketing)</Label>
+                        <Badge variant="outline" className="text-[11px] font-bold h-4">Campañas & Contenidos</Badge>
                       </div>
                       <Button
                         type="button"
@@ -1748,14 +1748,14 @@ export default function AdminUsersPage() {
                             : Array.from(new Set([...currentPerms, ...marketingIds]));
                           setPendingUser({ ...pendingUser, mentorPermissions: newPerms });
                         }}
-                        className="text-[9px] font-bold h-6 text-primary hover:text-primary/80"
+                        className="text-[11px] font-bold h-6 text-primary hover:text-primary/80"
                       >
                         {MARKETING_SUB_PERMISSIONS.every(p => (pendingUser?.mentorPermissions || []).includes(p.id)) ? 'Desmarcar Todas' : 'Marcar Todas'}
                       </Button>
                     </div>
                     <div className="grid sm:grid-cols-2 gap-3.5">
                       {MARKETING_SUB_PERMISSIONS.map((perm) => (
-                        <div key={perm.id} className="flex items-center justify-between p-4 rounded-2xl border border-border bg-white group/perm hover:border-primary/20 transition-all shadow-sm">
+                        <div key={perm.id} className="flex items-center justify-between p-4 rounded-2xl border border-border bg-white group/perm hover:border-primary/20 transition-[color,background-color,border-color,transform] duration-150 ease-out shadow-sm">
                           <div className="flex items-center gap-3">
                             <div className={cn(
                               "w-8 h-8 rounded-lg flex items-center justify-center border shadow-sm transition-colors",
@@ -1765,7 +1765,7 @@ export default function AdminUsersPage() {
                             </div>
                             <div className="min-w-0">
                               <p className="text-xs font-bold text-foreground truncate">{perm.label}</p>
-                              <p className="text-[9px] text-muted-foreground font-medium leading-none mt-0.5">{perm.desc}</p>
+                              <p className="text-[11px] text-muted-foreground font-medium leading-none mt-0.5">{perm.desc}</p>
                             </div>
                           </div>
                           <Switch 
@@ -1811,7 +1811,7 @@ export default function AdminUsersPage() {
                   .then(() => toast({ title: 'Perfil eliminado' }))
                   .catch(e => errorEmitter.emit('permission-error', new FirestorePermissionError({ path: userRef.path, operation: 'delete' })));
                 setIsDeleteDialogOpen(false);
-              }} className="flex-1 h-11 bg-danger hover:bg-danger rounded-xl font-bold text-white shadow-lg">Confirmar</AlertDialogAction>
+              }} className="flex-1 h-11 bg-danger hover:bg-danger rounded-xl font-bold text-white ">Confirmar</AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>

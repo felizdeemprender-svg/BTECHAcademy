@@ -26,20 +26,20 @@ export function StudentStatCard({
   };
 
   return (
-    <Card className="border-none shadow-sm rounded-2xl bg-white overflow-hidden group transition-all hover:shadow-md">
-      <CardContent className="p-4 md:p-6">
-        <div className="flex items-center justify-between mb-3 md:mb-4">
+    <Card className="bg-card overflow-hidden group transition-[border-color,background-color] duration-150 ease-out hover:border-foreground/20">
+      <CardContent className="p-4 md:p-5">
+        <div className="flex items-center justify-between gap-3 mb-3">
           <div className={cn(
-            "p-2.5 md:p-3 rounded-xl transition-transform duration-500 group-hover:rotate-6",
+            "p-2.5 rounded-sm transition-colors duration-150",
             colors[color]
           )}>
-            <Icon className="h-5 w-5 md:h-6 md:w-6" />
+            <Icon className="h-5 w-5" />
           </div>
-          <span className="text-2xl md:text-3xl font-headline font-bold text-foreground tracking-tighter">
+          <span className="text-2xl md:text-3xl font-headline font-bold text-foreground tracking-tight tabular-nums">
             {value}
           </span>
         </div>
-        <p className="text-[9px] md:text-[10px] font-bold uppercase tracking-widest text-muted-foreground leading-tight">
+        <p className="text-xs font-medium text-muted-foreground leading-snug">
           {label}
         </p>
       </CardContent>

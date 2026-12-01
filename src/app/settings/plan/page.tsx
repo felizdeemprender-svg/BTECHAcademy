@@ -56,6 +56,7 @@ import { differenceInDays, format } from 'date-fns';
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { isCompanyTutorProfile } from '@/domain/company';
+import { buildTutorPublicUrl } from '@/lib/tutor-url';
 import { CorporateRestrictionNotice } from '@/components/company/corporate-restriction-notice';
 import { BillingCycleFinancialReport } from '@/components/finance/billing-cycle-financial-report';
 import type { TutorFinancialStatement } from '@/domain/commerce/use-cases/build-tutor-financial-statement';
@@ -524,24 +525,7 @@ function PlanContentInner() {
   const endD = sub?.endDate?.toDate ? sub.endDate.toDate() : (sub?.endDate ? new Date(sub.endDate) : null);
   const daysLeft = endD ? differenceInDays(endD, new Date()) : 0;
 
-  const getSubdomainUrl = () => {
-    const previewUsername = profile?.username || '';
-    if (typeof window === 'undefined') return '';
-    const parts = window.location.origin.split('://');
-    if (parts.length < 2) return '';
-    const protocol = parts[0];
-    const fullHost = parts[1];
-    let baseHost = fullHost;
-    if (fullHost.includes('localhost')) {
-      baseHost = fullHost.includes('.') ? fullHost.split('.').slice(-1)[0] : fullHost;
-    } else {
-      const hostParts = fullHost.split('.');
-      if (hostParts.length > 2) baseHost = hostParts.slice(-2).join('.');
-    }
-    return `${protocol}://${previewUsername.toLowerCase()}.${baseHost}`;
-  };
-
-  const tutorProfileUrl = getSubdomainUrl();
+  const tutorProfileUrl = buildTutorPublicUrl(profile?.username || '') || '';
 
   if (isCompanyTutorProfile(profile)) {
     return (
@@ -559,7 +543,7 @@ function PlanContentInner() {
       <DashboardLayout>
         <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-4">
           <Loader2 className="h-12 w-12 animate-spin text-primary/20" />
-          <p className="text-sm font-bold text-muted-foreground uppercase tracking-widest">Cargando tu ecosistema...</p>
+          <p className="text-sm font-medium text-muted-foreground">Cargando tu ecosistema...</p>
         </div>
       </DashboardLayout>
     );
@@ -567,47 +551,47 @@ function PlanContentInner() {
 
   return (
     <DashboardLayout>
-      <div className="max-w-6xl mx-auto space-y-12 pb-20">
+      <div className="max-w-6xl mx-auto space-y-10 pb-16">
         {/* Header con Estatus */}
-        <section className="space-y-8">
-          <div>
-            <h1 className="text-4xl font-black text-foreground tracking-tight">Suscripción y Capacidad</h1>
-            <p className="text-muted-foreground font-medium">Gestiona los límites, recursos y facturación de tu academia.</p>
+        <section className="space-y-6">
+          <div className="border-b border-border pb-5 space-y-1">
+            <h1 className="text-2xl sm:text-3xl font-headline font-bold text-foreground tracking-tight">Suscripción y Capacidad</h1>
+            <p className="text-sm md:text-base text-muted-foreground">Gestiona los límites, recursos y facturación de tu academia.</p>
           </div>
 
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-            <TabsList className="bg-secondary/10 p-1.5 rounded-none border-b h-16 w-full justify-start gap-2 px-6 mb-8">
-              <TabsTrigger value="capacidad" className="rounded-xl gap-2 font-bold px-6 h-11"><Layers className="h-4 w-4" /> Capacidad</TabsTrigger>
-              <TabsTrigger value="facturacion" className="rounded-xl gap-2 font-bold px-6 h-11 text-warn bg-warn/10/50 border-warn/15"><CreditCard className="h-4 w-4" /> Facturación</TabsTrigger>
-              <TabsTrigger value="reporte" className="rounded-xl gap-2 font-bold px-6 h-11"><Receipt className="h-4 w-4" /> Reporte Financiero (Ciclos)</TabsTrigger>
+            <TabsList className="h-auto flex-wrap justify-start gap-1 p-1 mb-6 w-full sm:w-auto">
+              <TabsTrigger value="capacidad" className="gap-2 font-semibold px-4 h-9"><Layers className="h-4 w-4" /> Capacidad</TabsTrigger>
+              <TabsTrigger value="facturacion" className="gap-2 font-semibold px-4 h-9"><CreditCard className="h-4 w-4" /> Facturación</TabsTrigger>
+              <TabsTrigger value="reporte" className="gap-2 font-semibold px-4 h-9"><Receipt className="h-4 w-4" /> Reporte Financiero (Ciclos)</TabsTrigger>
             </TabsList>
 
-            <TabsContent value="capacidad" className="m-0 space-y-12">
-              <div className="grid md:grid-cols-3 gap-6">
+            <TabsContent value="capacidad" className="m-0 space-y-8">
+              <div className="grid md:grid-cols-3 gap-5">
             {/* Tarjeta de Plan Actual */}
-            <Card className="md:col-span-1 bg-primary text-white relative group">
-              <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:scale-110 transition-transform">
-                <Package className="w-32 h-32" />
+            <Card className="md:col-span-1 bg-primary text-white relative overflow-hidden">
+              <div className="absolute top-0 right-0 p-6 opacity-10 pointer-events-none">
+                <Package className="w-28 h-28" />
               </div>
-              <CardContent className="p-8 space-y-6 relative z-10">
-                <Badge className="bg-white/20 text-white border-none px-3 py-1 text-[10px] uppercase font-black tracking-widest">
+              <CardContent className="p-6 space-y-5 relative z-10">
+                <Badge className="bg-white/20 text-white border-transparent px-2.5 py-0.5 text-[11px] font-semibold">
                   Plan Activo
                 </Badge>
-                <div>
-                  <h2 className="text-3xl font-black">{sub?.planName || sub?.name || 'Sin Plan'}</h2>
-                  <p className="text-primary/15/70 text-sm font-bold uppercase tracking-tighter">
+                <div className="space-y-1">
+                  <h2 className="text-2xl font-headline font-bold text-white">{sub?.planName || sub?.name || 'Sin Plan'}</h2>
+                  <p className="text-white/80 text-xs font-medium tabular-nums">
                     {daysLeft > 0 ? `Vence en ${daysLeft} días` : 'Expirado o sin vigencia'}
                   </p>
                 </div>
-                <div className="pt-4 flex items-center gap-2">
-                  <div className="h-2 w-2 rounded-full bg-success animate-pulse" />
-                  <span className="text-xs font-bold text-primary/15">Sincronizado con Producción</span>
+                <div className="pt-2 flex items-center gap-2">
+                  <span className="h-2 w-2 rounded-full bg-success shrink-0" />
+                  <span className="text-xs font-medium text-white/85">Sincronizado con Producción</span>
                 </div>
-                <div className="pt-6 border-t border-white/10 mt-6 flex flex-col sm:flex-row gap-3">
+                <div className="pt-5 border-t border-white/15 flex flex-col sm:flex-row gap-2.5">
                   {(sub?.status === 'active' || sub?.status === 'trialing' || sub?.status === 'past_due') ? (
                     <Button 
                       variant="outline" 
-                      className="bg-white/10 text-white border-white/20 hover:bg-white hover:text-primary rounded-xl font-bold transition-colors w-full sm:w-auto"
+                      className="bg-white/10 text-white border-white/25 hover:bg-white hover:text-primary font-semibold w-full sm:w-auto"
                       onClick={handlePauseSubscription}
                     >
                       Pausar Suscripción
@@ -616,7 +600,7 @@ function PlanContentInner() {
 
                   {(!sub?.status || sub?.status === 'canceled' || sub?.status === 'suspended') ? (
                     <Button 
-                      className="rounded-xl font-bold w-full sm:w-auto bg-white text-primary hover:bg-white/90"
+                      className="font-semibold w-full sm:w-auto bg-white text-primary hover:bg-white/90"
                       onClick={() => document.getElementById('credits-section')?.scrollIntoView({ behavior: 'smooth' })}
                     >
                       Renovar Suscripción
@@ -627,90 +611,90 @@ function PlanContentInner() {
             </Card>
 
             {/* Tarjeta de Métricas */}
-            <div className="md:col-span-2 grid sm:grid-cols-2 gap-6">
-              <Card className="p-8 space-y-6">
-                <div className="flex justify-between items-start">
+            <div className="md:col-span-2 grid sm:grid-cols-2 gap-5">
+              <Card className="p-6 space-y-5">
+                <div className="flex justify-between items-start gap-3">
                   <div className="space-y-1">
-                    <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Cursos Activos</p>
-                    <h3 className="text-3xl font-black text-foreground">{courseCount} <span className="text-sm text-muted-foreground font-bold">/ {limits.maxCourses === -1 ? '∞' : limits.maxCourses}</span></h3>
+                    <p className="text-xs font-medium text-muted-foreground">Cursos Activos</p>
+                    <h3 className="text-3xl font-headline font-bold text-foreground tabular-nums">{courseCount} <span className="text-sm text-muted-foreground font-medium">/ {limits.maxCourses === -1 ? '∞' : limits.maxCourses}</span></h3>
                   </div>
-                  <div className="p-3 bg-primary/10 rounded-2xl text-primary">
-                    <Layers className="h-6 w-6" />
+                  <div className="p-2.5 bg-primary/10 rounded-sm text-primary">
+                    <Layers className="h-5 w-5" />
                   </div>
                 </div>
-                <div className="space-y-2">
+                <div className="space-y-1.5">
                   <Progress value={courseProgress} className="h-2 bg-muted" indicatorClassName="bg-primary" />
-                  <p className="text-[10px] font-bold text-right text-muted-foreground uppercase tracking-widest">
-                    {courseProgress.toFixed(0)}% Utilizado
+                  <p className="text-xs font-medium text-right text-muted-foreground tabular-nums">
+                    {courseProgress.toFixed(0)}% utilizado
                   </p>
                 </div>
               </Card>
 
-              <Card className="p-8 space-y-6">
-                <div className="flex justify-between items-start">
+              <Card className="p-6 space-y-5">
+                <div className="flex justify-between items-start gap-3">
                   <div className="space-y-1">
-                    <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Estudiantes</p>
-                    <h3 className="text-3xl font-black text-foreground">{studentCount} <span className="text-sm text-muted-foreground font-bold">/ {limits.maxStudents === -1 ? '∞' : limits.maxStudents}</span></h3>
+                    <p className="text-xs font-medium text-muted-foreground">Estudiantes</p>
+                    <h3 className="text-3xl font-headline font-bold text-foreground tabular-nums">{studentCount} <span className="text-sm text-muted-foreground font-medium">/ {limits.maxStudents === -1 ? '∞' : limits.maxStudents}</span></h3>
                   </div>
-                  <div className="p-3 bg-success/10 rounded-2xl text-success">
-                    <Users className="h-6 w-6" />
+                  <div className="p-2.5 bg-success/10 rounded-sm text-success">
+                    <Users className="h-5 w-5" />
                   </div>
                 </div>
-                <div className="space-y-2">
+                <div className="space-y-1.5">
                   <Progress value={studentProgress} className="h-2 bg-muted" indicatorClassName="bg-success" />
-                  <p className="text-[10px] font-bold text-right text-muted-foreground uppercase tracking-widest">
-                    {studentProgress.toFixed(0)}% Utilizado
+                  <p className="text-xs font-medium text-right text-muted-foreground tabular-nums">
+                    {studentProgress.toFixed(0)}% utilizado
                   </p>
                 </div>
               </Card>
             </div>
 
             {/* Nueva Tarjeta de Créditos IA */}
-            <Card className="md:col-span-3 rounded-lg bg-white p-10 overflow-hidden relative">
-              <div className="absolute top-0 right-0 p-10 opacity-5">
-                <Sparkles className="w-40 h-40" />
+            <Card className="md:col-span-3 bg-card p-6 md:p-8 overflow-hidden relative">
+              <div className="absolute top-0 right-0 p-8 opacity-5 pointer-events-none">
+                <Sparkles className="w-32 h-32" />
               </div>
-              <div className="grid md:grid-cols-4 gap-10 items-center relative z-10">
-                <div className="md:col-span-1 space-y-4">
-                  <Badge className="bg-warn/15 text-warn border-none px-3 py-1 text-[9px] uppercase font-black tracking-widest">
+              <div className="grid md:grid-cols-4 gap-8 items-center relative z-10">
+                <div className="md:col-span-1 space-y-2.5">
+                  <Badge className="bg-warn/15 text-warn border-transparent px-2.5 py-0.5 text-[11px] font-semibold">
                     Fastoria AI Engine
                   </Badge>
-                  <h3 className="text-2xl font-black text-foreground leading-tight">Créditos de Generación</h3>
-                  <p className="text-sm text-muted-foreground font-medium">Consumo de tokens para creación de contenidos, imágenes y videos.</p>
+                  <h3 className="text-xl font-headline font-bold text-foreground leading-snug">Créditos de Generación</h3>
+                  <p className="text-sm text-muted-foreground leading-relaxed">Consumo de tokens para creación de contenidos, imágenes y videos.</p>
                 </div>
 
                 <div className="md:col-span-2 grid grid-cols-2 gap-4 md:gap-8 items-center">
-                  <div className="text-center space-y-3">
-                    <p className="text-[10px] font-black text-primary uppercase tracking-widest">Saldo Abono (Suscripción)</p>
-                    <p className="text-4xl md:text-5xl font-black text-foreground">
+                  <div className="text-center space-y-2">
+                    <p className="text-xs font-semibold text-primary">Saldo Abono (Suscripción)</p>
+                    <p className="text-3xl md:text-4xl font-headline font-bold text-foreground tabular-nums">
                       {((sub?.aiQuotas?.totalCredits || 0) - (sub?.aiQuotas?.usedCredits || 0)).toFixed(5)}
                     </p>
-                    <div className="space-y-1 w-full max-w-[180px] mx-auto pt-2">
-                      <div className="flex justify-between text-[9px] font-black uppercase tracking-widest text-muted-foreground">
+                    <div className="space-y-1 w-full max-w-[180px] mx-auto pt-1">
+                      <div className="flex justify-between text-[11px] font-medium text-muted-foreground tabular-nums">
                         <span>Progreso</span>
                         <span>Total: {sub?.aiQuotas?.totalCredits || 0}</span>
                       </div>
                       <Progress 
                         value={sub?.aiQuotas?.totalCredits > 0 ? ((sub?.aiQuotas?.usedCredits || 0) / sub?.aiQuotas?.totalCredits) * 100 : 0} 
-                        className="h-2 bg-muted" 
+                        className="h-1.5 bg-muted" 
                         indicatorClassName="bg-primary" 
                       />
                     </div>
                   </div>
                   
-                  <div className="text-center space-y-3 border-l border-muted pl-4 md:pl-8">
-                    <p className="text-[10px] font-black text-success uppercase tracking-widest">Saldo Extra (Recargas)</p>
-                    <p className="text-4xl md:text-5xl font-black text-foreground">
+                  <div className="text-center space-y-2 border-l border-border pl-4 md:pl-8">
+                    <p className="text-xs font-semibold text-success">Saldo Extra (Recargas)</p>
+                    <p className="text-3xl md:text-4xl font-headline font-bold text-foreground tabular-nums">
                       {(profile?.credits?.balance || 0).toFixed(5)}
                     </p>
-                    <div className="space-y-1 w-full max-w-[180px] mx-auto pt-2">
-                      <div className="flex justify-between text-[9px] font-black uppercase tracking-widest text-muted-foreground">
+                    <div className="space-y-1 w-full max-w-[180px] mx-auto pt-1">
+                      <div className="flex justify-between text-[11px] font-medium text-muted-foreground">
                         <span>Estado</span>
                         <span>Ilimitado</span>
                       </div>
                       <Progress 
                         value={100} 
-                        className="h-2 bg-muted" 
+                        className="h-1.5 bg-muted" 
                         indicatorClassName="bg-success" 
                       />
                     </div>
@@ -718,15 +702,15 @@ function PlanContentInner() {
                 </div>
 
                 {dailyUsage.length > 0 && (
-                  <div className="md:col-span-4 mt-6 pt-6 border-t border-muted">
-                    <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
-                      <h4 className="text-sm font-bold opacity-70">Consumo Diario del Ciclo</h4>
+                  <div className="md:col-span-4 mt-4 pt-6 border-t border-border">
+                    <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-5 gap-4">
+                      <h4 className="text-sm font-semibold text-foreground">Consumo Diario del Ciclo</h4>
                       <Select value={selectedUsageCycleId} onValueChange={setSelectedUsageCycleId}>
-                        <SelectTrigger className="w-full sm:w-[220px] bg-white border-muted">
+                        <SelectTrigger className="w-full sm:w-[220px]">
                           <SelectValue placeholder="Ciclo actual" />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="current" className="font-bold text-primary">Ciclo actual</SelectItem>
+                          <SelectItem value="current" className="font-semibold text-primary">Ciclo actual</SelectItem>
                           {invoices.map((inv) => (
                             <SelectItem key={inv.id} value={inv.id}>
                               {format(new Date(inv.cycleStart?.seconds ? inv.cycleStart.seconds * 1000 : (inv.cycleStart?.toDate ? inv.cycleStart.toDate() : inv.cycleStart)), 'MMM d, yyyy')} - {format(new Date(inv.cycleEnd?.seconds ? inv.cycleEnd.seconds * 1000 : (inv.cycleEnd?.toDate ? inv.cycleEnd.toDate() : inv.cycleEnd)), 'MMM d, yyyy')}
@@ -738,24 +722,24 @@ function PlanContentInner() {
                     <div className="h-64 w-full">
                       {loadingDailyUsage ? (
                         <div className="w-full h-full flex items-center justify-center">
-                          <Loader2 className="h-8 w-8 animate-spin text-primary/20" />
+                          <Loader2 className="h-7 w-7 animate-spin text-primary/40" />
                         </div>
                       ) : (
                         <ResponsiveContainer width="100%" height="100%">
                           <LineChart data={dailyUsage} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                            <XAxis dataKey="name" fontSize={10} axisLine={false} tickLine={false} opacity={0.5} />
-                            <YAxis fontSize={10} axisLine={false} tickLine={false} opacity={0.5} />
+                            <XAxis dataKey="name" fontSize={11} axisLine={false} tickLine={false} opacity={0.65} />
+                            <YAxis fontSize={11} axisLine={false} tickLine={false} opacity={0.65} />
                             <Tooltip 
-                              contentStyle={{ borderRadius: '1rem', border: 'none', boxShadow: '0 10px 25px rgba(0,0,0,0.1)' }}
-                              itemStyle={{ fontSize: '12px', fontWeight: 'bold' }}
-                              labelStyle={{ color: '#888', marginBottom: '8px' }}
+                              contentStyle={{ borderRadius: '0.5rem', border: '1px solid hsl(var(--border))', boxShadow: 'var(--shadow-popover)' }}
+                              itemStyle={{ fontSize: '12px', fontWeight: '600' }}
+                              labelStyle={{ color: '#64748b', marginBottom: '6px' }}
                             />
-                            <Legend wrapperStyle={{ fontSize: '11px', fontWeight: 'bold', paddingTop: '10px' }} iconType="circle" />
-                            <Line type="monotone" dataKey="text" name="Texto (Tutor)" stroke="#3b82f6" strokeWidth={3} dot={{ r: 4, strokeWidth: 0 }} activeDot={{ r: 6 }} />
-                            <Line type="monotone" dataKey="image" name="Imágenes (Tutor)" stroke="#10b981" strokeWidth={3} dot={{ r: 4, strokeWidth: 0 }} activeDot={{ r: 6 }} />
-                            <Line type="monotone" dataKey="video" name="Videos (Tutor)" stroke="#f59e0b" strokeWidth={3} dot={{ r: 4, strokeWidth: 0 }} activeDot={{ r: 6 }} />
-                            <Line type="monotone" dataKey="audio" name="Audios (Tutor)" stroke="#8b5cf6" strokeWidth={3} dot={{ r: 4, strokeWidth: 0 }} activeDot={{ r: 6 }} />
-                            <Line type="monotone" dataKey="alumnos" name="Alumnos" stroke="#ef4444" strokeWidth={3} dot={{ r: 4, strokeWidth: 0 }} activeDot={{ r: 6 }} />
+                            <Legend wrapperStyle={{ fontSize: '12px', fontWeight: '500', paddingTop: '10px' }} iconType="circle" />
+                            <Line type="monotone" dataKey="text" name="Texto (Tutor)" stroke="#3b82f6" strokeWidth={2.5} dot={{ r: 3.5, strokeWidth: 0 }} activeDot={{ r: 5 }} />
+                            <Line type="monotone" dataKey="image" name="Imágenes (Tutor)" stroke="#10b981" strokeWidth={2.5} dot={{ r: 3.5, strokeWidth: 0 }} activeDot={{ r: 5 }} />
+                            <Line type="monotone" dataKey="video" name="Videos (Tutor)" stroke="#f59e0b" strokeWidth={2.5} dot={{ r: 3.5, strokeWidth: 0 }} activeDot={{ r: 5 }} />
+                            <Line type="monotone" dataKey="audio" name="Audios (Tutor)" stroke="#8b5cf6" strokeWidth={2.5} dot={{ r: 3.5, strokeWidth: 0 }} activeDot={{ r: 5 }} />
+                            <Line type="monotone" dataKey="alumnos" name="Alumnos" stroke="#ef4444" strokeWidth={2.5} dot={{ r: 3.5, strokeWidth: 0 }} activeDot={{ r: 5 }} />
                           </LineChart>
                         </ResponsiveContainer>
                       )}
@@ -767,7 +751,7 @@ function PlanContentInner() {
                   {currentPlan?.rechargeOptions?.some((opt: any) => opt.credits > 0 && opt.price > 0) && (
                     <Button 
                       onClick={() => document.getElementById('credits-section')?.scrollIntoView({ behavior: 'smooth' })}
-                      className="h-14 px-8 rounded-2xl font-bold bg-foreground text-white hover:scale-105 transition-all"
+                      className="h-11 px-6 font-semibold bg-foreground hover:bg-foreground/90 text-white"
                     >
                       Comprar Créditos
                     </Button>
@@ -777,44 +761,44 @@ function PlanContentInner() {
             </Card>
 
             {/* Capacidades Extra */}
-            <div className="md:col-span-3 grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              <div className="bg-white p-6 rounded-3xl shadow-sm border border-muted flex items-center gap-4">
-                <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+            <div className="md:col-span-3 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="bg-card p-5 rounded-xl border border-border flex items-center gap-3.5">
+                <div className="w-10 h-10 rounded-sm bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
                   <Mail className="h-5 w-5" />
                 </div>
                 <div>
-                  <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest leading-none mb-1">Invitaciones</p>
-                  <p className="text-lg font-black text-foreground">{sub?.invitationsPerCourse || 0} <span className="text-[10px] text-muted-foreground">/ curso</span></p>
+                  <p className="text-xs font-medium text-muted-foreground mb-0.5">Invitaciones</p>
+                  <p className="text-lg font-bold text-foreground tabular-nums">{sub?.invitationsPerCourse || 0} <span className="text-xs font-medium text-muted-foreground">/ curso</span></p>
                 </div>
               </div>
 
-              <div className="bg-white p-6 rounded-3xl shadow-sm border border-muted flex items-center gap-4">
-                <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
+              <div className="bg-card p-5 rounded-xl border border-border flex items-center gap-3.5">
+                <div className="w-10 h-10 rounded-sm bg-primary/10 text-primary flex items-center justify-center shrink-0">
                   <Palette className="h-5 w-5" />
                 </div>
                 <div>
-                  <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest leading-none mb-1">Branding</p>
-                  <p className="text-lg font-black text-foreground">{sub?.limits?.hasCustomBranding ? 'Habilitado' : 'Estándar'}</p>
+                  <p className="text-xs font-medium text-muted-foreground mb-0.5">Branding</p>
+                  <p className="text-lg font-bold text-foreground">{sub?.limits?.hasCustomBranding ? 'Habilitado' : 'Estándar'}</p>
                 </div>
               </div>
 
-              <div className="bg-white p-6 rounded-3xl shadow-sm border border-muted flex items-center gap-4">
-                <div className="w-10 h-10 rounded-xl bg-danger/10 text-danger flex items-center justify-center">
+              <div className="bg-card p-5 rounded-xl border border-border flex items-center gap-3.5">
+                <div className="w-10 h-10 rounded-sm bg-danger/10 text-danger flex items-center justify-center shrink-0">
                   <ShieldCheck className="h-5 w-5" />
                 </div>
                 <div>
-                  <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest leading-none mb-1">IA Premium</p>
-                  <p className="text-lg font-black text-foreground">{sub?.hasPremiumAI ? 'Activa' : 'No'}</p>
+                  <p className="text-xs font-medium text-muted-foreground mb-0.5">IA Premium</p>
+                  <p className="text-lg font-bold text-foreground">{sub?.hasPremiumAI ? 'Activa' : 'No'}</p>
                 </div>
               </div>
 
-              <div className="bg-white p-6 rounded-3xl shadow-sm border border-muted flex items-center gap-4">
-                <div className="w-10 h-10 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center">
+              <div className="bg-card p-5 rounded-xl border border-border flex items-center gap-3.5">
+                <div className="w-10 h-10 rounded-sm bg-orange-50 text-orange-600 flex items-center justify-center shrink-0">
                   <Calendar className="h-5 w-5" />
                 </div>
                 <div>
-                  <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest leading-none mb-1">Fin de Abono</p>
-                  <p className="text-lg font-black text-foreground">{endD ? format(endD, 'dd/MM/yy') : '---'}</p>
+                  <p className="text-xs font-medium text-muted-foreground mb-0.5">Fin de Abono</p>
+                  <p className="text-lg font-bold text-foreground tabular-nums">{endD ? format(endD, 'dd/MM/yy') : '---'}</p>
                 </div>
               </div>
             </div>
@@ -883,79 +867,80 @@ function PlanContentInner() {
 
               return (
                 <>
-                <div className="grid md:grid-cols-3 gap-8">
+                <div className="grid md:grid-cols-3 gap-6">
                   {/* Panel Izquierdo: Resumen y Deuda */}
-                  <div className="md:col-span-2 space-y-8">
-                    <Card className="p-8 border-none bg-primary text-white shadow-xl">
-                      <div className="flex justify-between items-start mb-8">
+                  <div className="md:col-span-2 space-y-6">
+                    <Card className="p-6 md:p-8 bg-primary text-white">
+                      <div className="flex justify-between items-start mb-6">
                         <div>
-                          <p className="text-primary/40 font-bold uppercase tracking-widest text-xs mb-1">Total a Pagar (Estimado)</p>
-                          <h2 className="text-6xl font-black">${estimatedTotal.toFixed(2)}</h2>
+                          <p className="text-white/75 font-semibold text-xs mb-1">Total a Pagar (Estimado)</p>
+                          <h2 className="text-4xl md:text-5xl font-headline font-bold tabular-nums text-white">${estimatedTotal.toFixed(2)}</h2>
                         </div>
                         <div className="text-right">
-                          <Badge className="bg-white/20 text-white border-none uppercase tracking-widest text-[10px]">Ciclo Actual</Badge>
-                          <p className="text-xs font-bold mt-2 opacity-80">{format(cStart, 'dd/MM/yy')} al {format(cEnd, 'dd/MM/yy')}</p>
+                          <Badge className="bg-white/20 text-white border-transparent text-[11px] font-semibold">Ciclo Actual</Badge>
+                          <p className="text-xs font-medium mt-2 text-white/80 tabular-nums">{format(cStart, 'dd/MM/yy')} al {format(cEnd, 'dd/MM/yy')}</p>
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-2 gap-4 pt-6 border-t border-white/20">
+                      <div className="grid grid-cols-2 gap-4 pt-5 border-t border-white/20">
                         <div>
-                          <p className="text-[10px] uppercase tracking-widest font-bold opacity-60">Abono Fijo</p>
-                          <p className="text-xl font-bold">${discountedFixedAmount.toFixed(2)}</p>
+                          <p className="text-xs font-medium text-white/75">Abono Fijo</p>
+                          <p className="text-xl font-bold tabular-nums mt-0.5">${discountedFixedAmount.toFixed(2)}</p>
                           {discountPercent > 0 && (
-                            <p className="text-xs text-success-foreground bg-success/20 inline-block px-2 rounded-full mt-1">Descuento {discountPercent}%</p>
+                            <p className="text-xs text-white bg-success/30 inline-block px-2 py-0.5 rounded-full mt-1 tabular-nums">Descuento {discountPercent}%</p>
                           )}
                         </div>
                         <div>
-                          <p className="text-[10px] uppercase tracking-widest font-bold opacity-60">Regalías ({currentPercentage}%)</p>
-                          <p className="text-xl font-bold">${royaltiesAmount.toFixed(2)}</p>
-                          <p className="text-xs opacity-60 mt-1">Base: ${sales.toFixed(2)} vendidas</p>
+                          <p className="text-xs font-medium text-white/75 tabular-nums">Regalías ({currentPercentage}%)</p>
+                          <p className="text-xl font-bold tabular-nums mt-0.5">${royaltiesAmount.toFixed(2)}</p>
+                          <p className="text-xs text-white/70 mt-1 tabular-nums">Base: ${sales.toFixed(2)} vendidas</p>
                         </div>
                       </div>
                     </Card>
 
-                    <Card className="p-8 space-y-6 bg-white border-muted">
-                      <h3 className="text-xl font-black border-b pb-4">Detalle de Regalías</h3>
+                    <Card className="p-6 space-y-5 bg-card">
+                      <h3 className="text-lg font-headline font-bold border-b border-border pb-3">Detalle de Regalías</h3>
                       <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-4">
-                          <div className="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
-                            <Users className="h-6 w-6" />
+                        <div className="flex items-center gap-3.5">
+                          <div className="w-10 h-10 rounded-sm bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                            <Users className="h-5 w-5" />
                           </div>
                           <div>
-                            <p className="font-bold">Total Alumnos Activos</p>
-                            <p className="text-sm text-muted-foreground">Tu comisión depende de este número.</p>
+                            <p className="font-semibold text-sm text-foreground">Total Alumnos Activos</p>
+                            <p className="text-xs text-muted-foreground">Tu comisión depende de este número.</p>
                           </div>
                         </div>
-                        <p className="text-3xl font-black">{studentCount}</p>
+                        <p className="text-2xl font-headline font-bold tabular-nums">{studentCount}</p>
                       </div>
 
                       {currentPlan?.pricing?.revenueShare?.freeStudentsIncluded > 0 && (
-                        <div className="flex items-center justify-between opacity-70">
-                          <p className="text-sm font-bold">Alumnos de Gracia (Excluidos de regalía)</p>
-                          <p className="text-sm font-bold">-{currentPlan.pricing.revenueShare.freeStudentsIncluded}</p>
+                        <div className="flex items-center justify-between text-muted-foreground">
+                          <p className="text-sm font-medium">Alumnos de Gracia (Excluidos de regalía)</p>
+                          <p className="text-sm font-semibold tabular-nums">-{currentPlan.pricing.revenueShare.freeStudentsIncluded}</p>
                         </div>
                       )}
                       
-                      <div className="bg-muted p-4 rounded-xl flex items-center justify-between">
-                        <p className="text-sm font-bold uppercase tracking-widest">Regalía Aplicada</p>
-                        <Badge className="bg-warn text-white border-none">{currentPercentage}%</Badge>
+                      <div className="bg-muted/60 p-3.5 rounded-sm border border-border flex items-center justify-between">
+                        <p className="text-xs font-semibold uppercase tracking-[0.06em] text-foreground">Regalía Aplicada</p>
+                        <Badge className="bg-warn text-white border-transparent tabular-nums">{currentPercentage}%</Badge>
                       </div>
                     </Card>
                   </div>
 
                   {/* Panel Derecho: Método de Pago */}
                   <div className="md:col-span-1 space-y-6">
-                    <Card className="p-6 border-muted bg-white text-center">
-                      <div className="mx-auto w-16 h-16 rounded-full bg-success/10 text-success flex items-center justify-center mb-4">
-                        {hasCard ? <Check className="h-8 w-8" /> : <CreditCard className="h-8 w-8" />}
+                    <Card className="p-6 bg-card text-center">
+                      <div className="mx-auto w-12 h-12 rounded-sm bg-success/10 text-success flex items-center justify-center mb-4">
+                        {hasCard ? <Check className="h-6 w-6" /> : <CreditCard className="h-6 w-6" />}
                       </div>
-                      <h3 className="text-xl font-black mb-2">{hasCard ? 'Medio de Pago Guardado' : 'Sin medio de pago'}</h3>
-                      <p className="text-sm text-muted-foreground mb-6">
+                      <h3 className="text-lg font-headline font-bold mb-1.5">{hasCard ? 'Medio de Pago Guardado' : 'Sin medio de pago'}</h3>
+                      <p className="text-xs text-muted-foreground leading-relaxed mb-5">
                         {hasCard 
                           ? 'Los cobros se realizarán automáticamente a tu medio de pago al finalizar tu ciclo.' 
                           : 'Debes configurar un medio de pago para que el sistema pueda cobrar tu abono a fin de mes.'}
                       </p>
                       <Button 
+                        variant={hasCard ? "outline" : "default"}
                         onClick={async () => {
                           const res = await fetch('/api/payments/setup-billing', { 
                             method: 'POST',
@@ -966,7 +951,7 @@ function PlanContentInner() {
                           if (data.url) window.location.href = data.url;
                           else toast({ variant: 'destructive', title: 'Error', description: 'No se pudo generar enlace de configuración.' });
                         }}
-                        className={cn("w-full h-12 rounded-xl font-bold", hasCard ? "bg-muted text-foreground" : "bg-primary text-white")}
+                        className="w-full h-10 font-semibold"
                       >
                         {hasCard ? 'Cambiar Medio de Pago' : 'Configurar Medio de Pago'}
                       </Button>
@@ -975,12 +960,12 @@ function PlanContentInner() {
                 </div>
 
                 {/* Historial de Ciclos (Lista) */}
-                <div className="space-y-6 mt-12 pt-8 border-t border-muted">
-                  <h2 className="text-2xl font-black text-foreground flex items-center gap-2">
-                    <Receipt className="h-6 w-6 text-primary" /> Historial de Ciclos
+                <div className="space-y-4 mt-8 pt-6 border-t border-border">
+                  <h2 className="text-xl font-headline font-bold text-foreground flex items-center gap-2">
+                    <Receipt className="h-5 w-5 text-primary" /> Historial de Ciclos
                   </h2>
 
-                  <div className="bg-white rounded-3xl border-2 shadow-sm overflow-hidden flex flex-col">
+                  <div className="bg-card rounded-xl border border-border overflow-hidden flex flex-col">
                     {/* Fila: Ciclo en Curso */}
                     <div 
                       onClick={() => openCycleModal({ 
@@ -995,40 +980,40 @@ function PlanContentInner() {
                         royaltiesAmount: royaltiesAmount,
                         royaltiesPercentage: currentPercentage
                       }, true)}
-                      className="flex items-center justify-between p-6 border-b hover:bg-muted/30 cursor-pointer transition-colors group"
+                      className="flex items-center justify-between p-5 border-b border-border hover:bg-muted/40 cursor-pointer transition-colors duration-150 group"
                     >
-                      <div className="flex flex-col gap-1">
+                      <div className="flex flex-col gap-0.5">
                         <div className="flex items-center gap-2">
-                          <span className="font-black text-lg">Ciclo en Curso</span>
-                          <Badge variant="outline" className="text-[10px] uppercase tracking-widest text-primary border-primary/20 bg-primary/5">Estimado</Badge>
+                          <span className="font-semibold text-base text-foreground">Ciclo en Curso</span>
+                          <Badge variant="outline" className="text-[11px] font-semibold text-primary border-primary/20 bg-primary/5">Estimado</Badge>
                         </div>
-                        <span className="text-sm text-muted-foreground font-medium">
+                        <span className="text-xs text-muted-foreground tabular-nums">
                           {format(cStart, 'dd MMM yyyy')} - {format(cEnd, 'dd MMM yyyy')}
                         </span>
                       </div>
 
-                      <div className="flex items-center gap-8">
+                      <div className="flex items-center gap-6">
                         <div className="hidden md:block text-right">
-                          <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-1">Abono Base</p>
-                          <p className="font-bold">${discountedFixedAmount.toFixed(2)}</p>
+                          <p className="text-xs font-medium text-muted-foreground mb-0.5">Abono Base</p>
+                          <p className="font-semibold text-sm tabular-nums">${discountedFixedAmount.toFixed(2)}</p>
                         </div>
                         {sub?.type === 'mixed' && (
                           <div className="hidden md:block text-right">
-                            <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-1">Regalías Prov.</p>
-                            <p className="font-bold text-muted-foreground">Variable</p>
+                            <p className="text-xs font-medium text-muted-foreground mb-0.5">Regalías Prov.</p>
+                            <p className="font-medium text-sm text-muted-foreground">Variable</p>
                           </div>
                         )}
                         <div className="text-right">
-                          <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-1">A Pagar (Aprox)</p>
-                          <p className="font-black text-xl text-primary">${estimatedTotal.toFixed(2)}</p>
+                          <p className="text-xs font-medium text-muted-foreground mb-0.5">A Pagar (Aprox)</p>
+                          <p className="font-bold text-lg text-primary tabular-nums">${estimatedTotal.toFixed(2)}</p>
                         </div>
-                        <ChevronRight className="h-5 w-5 text-muted-foreground group-hover:text-primary transition-colors" />
+                        <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition-colors" />
                       </div>
                     </div>
 
                     {loadingInvoices && (
-                      <div className="py-12 flex justify-center">
-                        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground/30" />
+                      <div className="py-10 flex justify-center">
+                        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground/50" />
                       </div>
                     )}
 
@@ -1041,42 +1026,42 @@ function PlanContentInner() {
                         <div 
                           key={inv.id}
                           onClick={() => openCycleModal(inv, false)}
-                          className="flex items-center justify-between p-6 border-b hover:bg-muted/30 cursor-pointer transition-colors group last:border-b-0"
+                          className="flex items-center justify-between p-5 border-b border-border hover:bg-muted/40 cursor-pointer transition-colors duration-150 group last:border-b-0"
                         >
-                          <div className="flex flex-col gap-1">
+                          <div className="flex flex-col gap-0.5">
                             <div className="flex items-center gap-2">
-                              <span className="font-black text-lg">{format(sStart, 'MMMM yyyy')}</span>
+                              <span className="font-semibold text-base capitalize">{format(sStart, 'MMMM yyyy')}</span>
                               {getInvoiceStatus(inv.status)}
                             </div>
-                            <span className="text-sm text-muted-foreground font-medium">
+                            <span className="text-xs text-muted-foreground tabular-nums">
                               {format(sStart, 'dd MMM yyyy')} - {format(sEnd, 'dd MMM yyyy')}
                             </span>
                           </div>
 
-                          <div className="flex items-center gap-8">
+                          <div className="flex items-center gap-6">
                             <div className="hidden md:block text-right">
-                              <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-1">Abono Base</p>
-                              <p className="font-bold">${(inv.discountedFixedAmount ?? inv.fixedAmount ?? 0).toFixed(2)}</p>
+                              <p className="text-xs font-medium text-muted-foreground mb-0.5">Abono Base</p>
+                              <p className="font-semibold text-sm tabular-nums">${(inv.discountedFixedAmount ?? inv.fixedAmount ?? 0).toFixed(2)}</p>
                             </div>
                             {sub?.type === 'mixed' && (
                               <div className="hidden md:block text-right">
-                                <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-1">Regalías</p>
-                                <p className="font-bold">${(inv.royaltiesAmount || 0).toFixed(2)}</p>
+                                <p className="text-xs font-medium text-muted-foreground mb-0.5">Regalías</p>
+                                <p className="font-semibold text-sm tabular-nums">${(inv.royaltiesAmount || 0).toFixed(2)}</p>
                               </div>
                             )}
                             <div className="text-right">
-                              <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-1">Monto Cobrado</p>
-                              <p className="font-black text-xl">${(inv.totalCharged || 0).toFixed(2)}</p>
+                              <p className="text-xs font-medium text-muted-foreground mb-0.5">Monto Cobrado</p>
+                              <p className="font-bold text-lg tabular-nums">${(inv.totalCharged || 0).toFixed(2)}</p>
                             </div>
-                            <ChevronRight className="h-5 w-5 text-muted-foreground group-hover:text-primary transition-colors" />
+                            <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition-colors" />
                           </div>
                         </div>
                       );
                     })}
 
                     {!loadingInvoices && invoices.length === 0 && (
-                      <div className="px-8 py-12 text-center">
-                        <p className="text-muted-foreground font-medium">Aún no hay ciclos de facturación cerrados.</p>
+                      <div className="px-6 py-10 text-center">
+                        <p className="text-sm text-muted-foreground">Aún no hay ciclos de facturación cerrados.</p>
                       </div>
                     )}
                   </div>
@@ -1110,44 +1095,41 @@ function PlanContentInner() {
         </section>
 
         {/* Sección de Upgrades y Créditos */}
-        <div className="space-y-16">
+        <div className="space-y-12">
           {/* 1. Compra de Créditos (Prioridad) */}
           {currentPlan?.rechargeOptions?.some((opt: any) => opt.credits > 0 && opt.price > 0) && (
-            <section id="credits-section" className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
+            <section id="credits-section" className="space-y-6 animate-in fade-in duration-200">
               <div className="flex items-center justify-between">
-                <div>
-                  <h2 className="text-2xl font-black text-foreground tracking-tight flex items-center gap-2">
-                    <Zap className="h-6 w-6 text-warn" /> Recargar Créditos Extra
+                <div className="space-y-1">
+                  <h2 className="text-xl md:text-2xl font-headline font-bold text-foreground tracking-tight flex items-center gap-2">
+                    <Zap className="h-5 w-5 text-warn" /> Recargar Créditos Extra
                   </h2>
-                  <p className="text-muted-foreground font-medium">Añade potencia de fuego a tu plan {currentPlan.name} sin cambiar de suscripción.</p>
+                  <p className="text-sm text-muted-foreground">Añade potencia de fuego a tu plan {currentPlan.name} sin cambiar de suscripción.</p>
                 </div>
               </div>
 
-              <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 {currentPlan.rechargeOptions
                   .filter((opt: any) => opt.credits > 0 && opt.price > 0)
                   .map((opt: any, idx: number) => (
                     <Card 
                       key={idx}
-                      className="group relative p-8 transition-all hover:-translate-y-2"
+                      className="group relative p-6 hover:border-foreground/20"
                     >
-                      <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
-                        <Sparkles className="w-20 h-20" />
-                      </div>
-                      <div className="space-y-6 relative z-10">
+                      <div className="space-y-5 relative z-10">
                         <div className="space-y-1">
-                          <p className="text-[10px] font-black text-primary uppercase tracking-widest">Pack de Créditos</p>
-                          <h4 className="text-3xl font-black text-foreground">+{opt.credits}</h4>
+                          <p className="text-xs font-semibold text-primary">Pack de Créditos</p>
+                          <h4 className="text-3xl font-headline font-bold text-foreground tabular-nums">+{opt.credits}</h4>
                         </div>
-                        <div className="pt-4 border-t border-muted flex items-center justify-between">
-                          <span className="text-2xl font-black text-foreground">${opt.price}</span>
+                        <div className="pt-4 border-t border-border flex items-center justify-between">
+                          <span className="text-xl font-bold text-foreground tabular-nums">${opt.price}</span>
                           <Button 
                             onClick={() => {
                               setSelectedPlan({ ...currentPlan, isCreditPack: true, packCredits: opt.credits, packPrice: opt.price });
                               setShowCheckout(true);
                             }}
                             size="sm" 
-                            className="rounded-xl font-bold bg-foreground text-white"
+                            className="font-semibold bg-foreground hover:bg-foreground/90 text-white"
                           >
                             Comprar
                           </Button>
@@ -1160,13 +1142,13 @@ function PlanContentInner() {
           )}
 
           {/* 2. Planes de Suscripción */}
-          <section className="space-y-8">
+          <section className="space-y-6">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div>
-                <h2 className="text-2xl font-black text-foreground tracking-tight flex items-center gap-2">
-                  <Rocket className="h-6 w-6 text-primary" /> {planAudienceTab === 'enterprise' ? 'Abonos Corporativos de Capacidad' : 'Mejorar tu Plan de Tutor'}
+              <div className="space-y-1">
+                <h2 className="text-xl md:text-2xl font-headline font-bold text-foreground tracking-tight flex items-center gap-2">
+                  <Rocket className="h-5 w-5 text-primary" /> {planAudienceTab === 'enterprise' ? 'Abonos Corporativos de Capacidad' : 'Mejorar tu Plan de Tutor'}
                 </h2>
-                <p className="text-muted-foreground font-medium">
+                <p className="text-sm text-muted-foreground">
                   {planAudienceTab === 'enterprise' 
                     ? 'Contrata capacidad institucional de tutores, alumnos e IA para tu empresa.' 
                     : 'Escala tus límites docentes y desbloquea herramientas de IA avanzada.'}
@@ -1174,13 +1156,13 @@ function PlanContentInner() {
               </div>
 
               {/* Selector de Audiencia de Plan */}
-              <div className="flex items-center gap-1.5 bg-muted p-1 rounded-xl border border-border shrink-0">
+              <div className="flex items-center gap-1 bg-muted p-1 rounded-lg border border-border shrink-0">
                 <Button
                   type="button"
                   variant={planAudienceTab === 'tutor' ? 'default' : 'ghost'}
                   size="sm"
                   onClick={() => setPlanAudienceTab('tutor')}
-                  className="text-xs font-bold gap-1.5 h-8"
+                  className="text-xs font-semibold gap-1.5 h-8"
                 >
                   <User className="h-3.5 w-3.5" />
                   Tutores
@@ -1190,7 +1172,7 @@ function PlanContentInner() {
                   variant={planAudienceTab === 'enterprise' ? 'default' : 'ghost'}
                   size="sm"
                   onClick={() => setPlanAudienceTab('enterprise')}
-                  className="text-xs font-bold gap-1.5 h-8"
+                  className="text-xs font-semibold gap-1.5 h-8"
                 >
                   <Users className="h-3.5 w-3.5" />
                   Empresas
@@ -1198,7 +1180,7 @@ function PlanContentInner() {
               </div>
             </div>
 
-            <div className="grid lg:grid-cols-3 gap-8">
+            <div className="grid lg:grid-cols-3 gap-6">
               {plans
                 .filter(p => p.isActive !== false)
                 .filter(p => {
@@ -1214,62 +1196,62 @@ function PlanContentInner() {
                   <Card 
                     key={plan.id}
                     className={cn(
-                      "relative flex flex-col h-full border-none rounded-lg transition-all duration-500 hover:-translate-y-2 overflow-hidden",
-                      plan.isEnterprise || plan.targetAudience === 'enterprise' ? "bg-foreground text-white" : "bg-white",
-                      isCurrent && "ring-4 ring-success/30"
+                      "relative flex flex-col h-full overflow-hidden hover:border-foreground/25",
+                      plan.isEnterprise || plan.targetAudience === 'enterprise' ? "bg-foreground text-white" : "bg-card",
+                      isCurrent && "ring-2 ring-success/40"
                     )}
                   >
-                    <CardContent className="p-10 flex flex-col h-full">
-                      <div className="mb-8">
-                        <h3 className="text-2xl font-black mb-2">{plan.name}</h3>
-                        <div className="flex items-baseline gap-1">
-                          <span className="text-4xl font-black">${plan.price}</span>
-                          <span className="text-sm font-bold opacity-60">/mes</span>
+                    <CardContent className="p-7 flex flex-col h-full">
+                      <div className="mb-6">
+                        <h3 className="text-xl font-headline font-bold mb-1.5">{plan.name}</h3>
+                        <div className="flex items-baseline gap-1 tabular-nums">
+                          <span className="text-3xl md:text-4xl font-headline font-bold">${plan.price}</span>
+                          <span className="text-xs font-medium opacity-70">/mes</span>
                         </div>
                       </div>
 
                       <div className={cn(
-                        "p-6 rounded-lg mb-8 flex items-center justify-between",
-                        plan.isEnterprise || plan.targetAudience === 'enterprise' ? "bg-white/5 border border-white/10" : "bg-muted border border-muted"
+                        "p-4 rounded-sm mb-6 flex items-center justify-between",
+                        plan.isEnterprise || plan.targetAudience === 'enterprise' ? "bg-white/[0.06] border border-white/10" : "bg-muted/60 border border-border"
                       )}>
                         <div className="flex items-center gap-3">
-                          <Zap className={cn("h-6 w-6", plan.isEnterprise || plan.targetAudience === 'enterprise' ? "text-primary" : "text-warn")} />
+                          <Zap className={cn("h-5 w-5", plan.isEnterprise || plan.targetAudience === 'enterprise' ? "text-accent" : "text-warn")} />
                           <div>
-                            <p className={cn("text-lg font-black", plan.isEnterprise || plan.targetAudience === 'enterprise' ? "text-white" : "text-foreground")}>
+                            <p className={cn("text-lg font-bold tabular-nums leading-none", plan.isEnterprise || plan.targetAudience === 'enterprise' ? "text-white" : "text-foreground")}>
                               {plan.aiQuotas?.totalCredits || 0}
                             </p>
-                            <p className="text-[9px] font-bold uppercase tracking-widest opacity-60">Créditos IA</p>
+                            <p className="text-xs font-medium opacity-70 mt-0.5">Créditos IA</p>
                           </div>
                         </div>
                       </div>
 
-                      <ul className="space-y-4 mb-10 flex-1">
+                      <ul className="space-y-3 mb-8 flex-1">
                         {plan.targetAudience === 'enterprise' && (
-                          <li className="flex items-start gap-3">
-                            <Users className="h-5 w-5 text-primary mt-0.5 shrink-0" />
-                            <span className="text-sm font-bold text-primary">
+                          <li className="flex items-start gap-2.5">
+                            <Users className="h-4 w-4 text-accent mt-0.5 shrink-0" />
+                            <span className="text-sm font-semibold text-white">
                               {(plan.limits?.maxTutors === -1 || plan.entitlements?.limits?.maxTutors === -1)
                                 ? 'Tutores Ilimitados'
                                 : `Hasta ${plan.limits?.maxTutors || plan.entitlements?.limits?.maxTutors || 5} Tutores de Empresa`}
                             </span>
                           </li>
                         )}
-                        <li className="flex items-start gap-3">
-                          <Check className="h-5 w-5 text-primary mt-0.5 shrink-0" />
-                          <span className="text-sm font-bold opacity-80">
+                        <li className="flex items-start gap-2.5">
+                          <Check className="h-4 w-4 text-primary mt-0.5 shrink-0" />
+                          <span className="text-sm font-medium opacity-85 tabular-nums">
                             {plan.limits?.maxCourses === -1 ? 'Cursos Ilimitados' : `Hasta ${plan.limits?.maxCourses} Cursos`}
                           </span>
                         </li>
-                        <li className="flex items-start gap-3">
-                          <Check className="h-5 w-5 text-primary mt-0.5 shrink-0" />
-                          <span className="text-sm font-bold opacity-80">
+                        <li className="flex items-start gap-2.5">
+                          <Check className="h-4 w-4 text-primary mt-0.5 shrink-0" />
+                          <span className="text-sm font-medium opacity-85 tabular-nums">
                             {plan.limits?.maxStudents === -1 ? 'Estudiantes Ilimitados' : `Hasta ${plan.limits?.maxStudents} Alumnos`}
                           </span>
                         </li>
                         {plan.hasPremiumAI && (
-                          <li className="flex items-start gap-3">
-                            <Sparkles className="h-5 w-5 text-warn mt-0.5 shrink-0" />
-                            <span className="text-sm font-bold text-warn">IA Premium Habilitada</span>
+                          <li className="flex items-start gap-2.5">
+                            <Sparkles className="h-4 w-4 text-warn mt-0.5 shrink-0" />
+                            <span className="text-sm font-semibold text-warn">IA Premium Habilitada</span>
                           </li>
                         )}
                       </ul>
@@ -1281,18 +1263,18 @@ function PlanContentInner() {
                         }}
                         disabled={isCurrent || isDowngrade}
                         className={cn(
-                          "w-full h-14 rounded-2xl text-lg font-black transition-all active:scale-95",
+                          "w-full h-11 text-sm font-semibold",
                           isCurrent 
-                            ? "bg-success/10 text-success border-2 border-success/15 cursor-default shadow-none" 
+                            ? "bg-success/10 text-success border border-success/25 cursor-default" 
                             : isDowngrade
                               ? "bg-muted text-muted-foreground cursor-not-allowed"
                               : plan.isEnterprise 
-                                ? "bg-primary hover:bg-primary text-white shadow-primary/30" 
-                                : "bg-foreground hover:bg-foreground text-white"
+                                ? "bg-primary hover:bg-primary/90 text-white" 
+                                : "bg-foreground hover:bg-foreground/90 text-white"
                         )}
                       >
                         {isCurrent ? 'Plan Actual' : isDowngrade ? 'No Disponible' : isUpgrade ? 'Mejorar Ahora' : 'Comprar Plan'}
-                        {!isCurrent && !isDowngrade && <ArrowUpRight className="ml-2 h-5 w-5" />}
+                        {!isCurrent && !isDowngrade && <ArrowUpRight className="ml-1.5 h-4 w-4" />}
                       </Button>
                     </CardContent>
                   </Card>
@@ -1303,28 +1285,28 @@ function PlanContentInner() {
         </div>
 
         {/* FAQ o Tips */}
-        <section className="bg-white rounded-lg p-10 border border-muted flex flex-col md:flex-row items-center gap-10">
-          <div className="w-20 h-20 rounded-3xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
-            <Info className="h-10 w-10" />
+        <section className="bg-card rounded-xl p-6 md:p-8 border border-border flex flex-col md:flex-row items-start md:items-center gap-6">
+          <div className="w-12 h-12 rounded-sm bg-primary/10 text-primary flex items-center justify-center shrink-0">
+            <Info className="h-6 w-6" />
           </div>
-          <div className="space-y-2">
-            <h4 className="text-xl font-black text-foreground">¿Necesitas un plan a medida?</h4>
-            <p className="text-muted-foreground font-medium">Si tu academia supera los 2,000 alumnos o requieres integraciones personalizadas, contacta a nuestro equipo de soporte para un plan Enterprise exclusivo.</p>
+          <div className="space-y-1 flex-1">
+            <h4 className="text-lg font-headline font-bold text-foreground">¿Necesitas un plan a medida?</h4>
+            <p className="text-sm text-muted-foreground leading-relaxed">Si tu academia supera los 2,000 alumnos o requieres integraciones personalizadas, contacta a nuestro equipo de soporte para un plan Enterprise exclusivo.</p>
           </div>
-          <Button variant="outline" className="h-14 px-8 rounded-2xl font-bold border-2 ml-auto shrink-0">Contactar Soporte</Button>
+          <Button variant="outline" className="h-10 px-5 font-semibold shrink-0">Contactar Soporte</Button>
         </section>
       </div>
 
       {/* Checkout Modal */}
       <Dialog open={showCheckout} onOpenChange={setShowCheckout}>
-        <DialogContent className="mw-md">
-          <div className="px-8 pt-8">
+        <DialogContent className="mw-md p-0 overflow-hidden gap-0">
+          <div className="px-6 pt-6 pb-4 border-b border-border bg-card">
             <DialogHeader>
-              <DialogTitle className="text-2xl font-black flex items-center gap-2">
-                {selectedPlan?.isCreditPack ? <Zap className="h-6 w-6 text-primary" /> : (upgradeInfo ? <Sparkles className="h-6 w-6 text-warn/30" /> : <Rocket className="h-6 w-6 text-primary" />)}
+              <DialogTitle className="text-xl flex items-center gap-2">
+                {selectedPlan?.isCreditPack ? <Zap className="h-5 w-5 text-primary" /> : (upgradeInfo ? <Sparkles className="h-5 w-5 text-warn" /> : <Rocket className="h-5 w-5 text-primary" />)}
                 {selectedPlan?.isCreditPack ? 'Comprar Créditos Extra' : (upgradeInfo ? 'Mejora de Capacidad' : 'Confirmar Suscripción')}
               </DialogTitle>
-              <DialogDescription className="text-muted-foreground font-medium">
+              <DialogDescription>
                 {selectedPlan?.isCreditPack 
                   ? `Recarga de +${selectedPlan.packCredits} créditos Fastoria AI`
                   : (upgradeInfo 
@@ -1334,51 +1316,51 @@ function PlanContentInner() {
             </DialogHeader>
           </div>
           
-          <form onSubmit={handleFinalCheckout} className="px-8 pb-8 space-y-6 bg-white">
+          <form onSubmit={handleFinalCheckout} className="p-6 space-y-5 bg-card">
             {selectedPlan?.isCreditPack ? (
-              <div className="bg-warn/10 border border-warn/15 rounded-2xl p-5">
+              <div className="bg-warn/10 border border-warn/20 rounded-lg p-4">
                 <div className="flex justify-between items-center">
                   <div>
-                    <p className="text-sm font-black text-warn">Total a Pagar</p>
-                    <p className="text-xs text-warn font-medium">Carga inmediata de saldo</p>
+                    <p className="text-sm font-semibold text-foreground">Total a Pagar</p>
+                    <p className="text-xs text-muted-foreground">Carga inmediata de saldo</p>
                   </div>
-                  <span className="text-2xl font-black text-warn">${selectedPlan.packPrice}</span>
+                  <span className="text-2xl font-headline font-bold text-foreground tabular-nums">${selectedPlan.packPrice}</span>
                 </div>
               </div>
             ) : upgradeInfo && (
-              <div className="bg-warn/10 border border-warn/15 rounded-2xl p-5 space-y-3">
+              <div className="bg-warn/10 border border-warn/20 rounded-lg p-4 space-y-3">
                 <div className="flex items-start gap-3">
-                  <AlertCircle className="h-5 w-5 text-warn mt-0.5" />
+                  <AlertCircle className="h-4 w-4 text-warn mt-0.5 shrink-0" />
                   <div>
-                    <p className="text-sm font-black text-warn">Prorrateo de Mejora</p>
-                    <p className="text-xs text-warn font-medium leading-relaxed">
+                    <p className="text-sm font-semibold text-foreground">Prorrateo de Mejora</p>
+                    <p className="text-xs text-muted-foreground leading-relaxed">
                       Se te cobrará solo el diferencial por los meses restantes de tu ciclo actual.
                     </p>
                   </div>
                 </div>
-                <div className="pt-3 border-t border-warn/20 flex justify-between items-center">
-                  <span className="text-[10px] font-black uppercase text-warn tracking-widest">Diferencial:</span>
-                  <span className="text-lg font-black text-warn">${upgradeInfo.totalUpgradePrice.toFixed(2)}</span>
+                <div className="pt-2.5 border-t border-warn/20 flex justify-between items-center">
+                  <span className="text-xs font-semibold text-muted-foreground">Diferencial:</span>
+                  <span className="text-lg font-bold text-foreground tabular-nums">${upgradeInfo.totalUpgradePrice.toFixed(2)}</span>
                 </div>
               </div>
             )}
 
-            <div className="space-y-4">
-              <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Método de Pago</label>
-              <div className="grid gap-3">
+            <div className="space-y-3">
+              <label className="text-xs font-semibold text-foreground">Método de Pago</label>
+              <div className="grid gap-2.5">
                 {paymentMethods.map(method => (
                   <button
                     key={method.id}
                     type="button"
                     onClick={() => setSelectedMethodId(method.id)}
                     className={cn(
-                      "flex items-center justify-between p-4 rounded-2xl border-2 transition-all text-left",
-                      selectedMethodId === method.id ? "border-primary bg-primary/10/50" : "border-muted"
+                      "flex items-center justify-between p-3.5 rounded-sm border transition-[border-color,background-color] duration-150 text-left",
+                      selectedMethodId === method.id ? "border-primary bg-primary/5" : "border-border hover:border-foreground/25"
                     )}
                   >
                     <div className="flex items-center gap-3">
-                      {method.type === 'mercadopago' ? <QrCode className="h-5 w-5 text-blue-600" /> : <CreditCard className="h-5 w-5 text-muted-foreground" />}
-                      <span className="text-sm font-black">{method.name}</span>
+                      {method.type === 'mercadopago' ? <QrCode className="h-4 w-4 text-blue-600" /> : <CreditCard className="h-4 w-4 text-muted-foreground" />}
+                      <span className="text-sm font-semibold">{method.name}</span>
                     </div>
                   </button>
                 ))}
@@ -1389,11 +1371,11 @@ function PlanContentInner() {
               type="submit"
               disabled={isProcessing}
               className={cn(
-                "w-full h-14 rounded-2xl text-lg font-black text-white",
-                selectedPlan?.isCreditPack ? "bg-warn shadow-warn/20" : "bg-primary shadow-primary/20"
+                "w-full h-11 text-sm font-semibold text-white tabular-nums",
+                selectedPlan?.isCreditPack ? "bg-warn hover:bg-warn/90" : "bg-primary hover:bg-primary/90"
               )}
             >
-              {isProcessing ? <Loader2 className="animate-spin h-6 w-6" /> : (
+              {isProcessing ? <Loader2 className="animate-spin h-4 w-4" /> : (
                 selectedPlan?.isCreditPack 
                   ? `Pagar $${selectedPlan.packPrice}` 
                   : (upgradeInfo ? `Pagar Diferencial $${upgradeInfo.totalUpgradePrice.toFixed(2)}` : 'Confirmar y Pagar')

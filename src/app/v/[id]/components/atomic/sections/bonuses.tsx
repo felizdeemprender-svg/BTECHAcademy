@@ -399,7 +399,7 @@ export function BonusesSection({ sec, ctx, isEven, index = 0 }: SectionProps) {
                   <div className="flex flex-col md:flex-row items-center gap-12 p-8 md:p-12 rounded-[var(--component-radius)] bg-[var(--surface-muted)]" style={{ border: 'var(--component-border)' }}>
                     {sec.imageUrl && (
                       <div className="w-full md:w-5/12 flex-shrink-0">
-                        <div className="relative aspect-square rounded-[var(--component-radius)] overflow-hidden transform -rotate-3 hover:rotate-0 transition-all duration-500" style={{ border: 'var(--component-border)' }}>
+                        <div className="relative aspect-square rounded-[var(--component-radius)] overflow-hidden transition-transform duration-300 ease-out hover:scale-[1.02]" style={{ border: 'var(--component-border)' }}>
                           <img src={sec.imageUrl} alt={sec.title || "Bonus"} className="w-full h-full object-cover" loading="lazy" decoding="async" />
                         </div>
                       </div>

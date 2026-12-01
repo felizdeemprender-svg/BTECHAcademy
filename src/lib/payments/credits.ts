@@ -1,9 +1,71 @@
 import { adminDb } from '@/firebase/admin';
 import { FieldValue } from 'firebase-admin/firestore';
+import { isCompanyTutorProfile } from '@/domain/company';
 
 export interface CostBreakdown {
   providerCost: number;
   billedCost: number;
+}
+
+export interface ResolvedBillingAccount {
+  billingUid: string | null;
+  billingUserData: Record<string, any> | undefined;
+  isCorporateTutor: boolean;
+  companyId: string | null;
+}
+
+/**
+ * Resuelve la cuenta canónica de facturación de créditos IA para un UID dado.
+ *
+ * Regla de aislamiento estricto:
+ * - Si el usuario es un tutor dependiente de empresa (`isCompanyTutorProfile`),
+ *   usa EXCLUSIVAMENTE los créditos de la empresa titular (`companies/{companyId}.ownerId`).
+ *   Nunca consulta ni mezcla créditos individuales del tutor.
+ * - Si el usuario es particular, titular de empresa o admin, usa su propia cuenta.
+ */
+export async function resolveCreditsBillingAccount(uid: string): Promise<ResolvedBillingAccount> {
+  const userSnap = await adminDb.collection('users').doc(uid).get();
+  const userData = userSnap.data();
+
+  if (!isCompanyTutorProfile(userData)) {
+    return {
+      billingUid: uid,
+      billingUserData: userData,
+      isCorporateTutor: false,
+      companyId: userData?.companyId || null,
+    };
+  }
+
+  const companyId: string | null = userData?.companyId || null;
+  if (!companyId) {
+    return {
+      billingUid: null,
+      billingUserData: undefined,
+      isCorporateTutor: true,
+      companyId: null,
+    };
+  }
+
+  const companySnap = await adminDb.collection('companies').doc(companyId).get();
+  const companyData = companySnap.data();
+  const ownerId: string | null = companyData?.ownerId || (companyId !== uid ? companyId : null);
+
+  if (!ownerId) {
+    return {
+      billingUid: null,
+      billingUserData: undefined,
+      isCorporateTutor: true,
+      companyId,
+    };
+  }
+
+  const ownerSnap = await adminDb.collection('users').doc(ownerId).get();
+  return {
+    billingUid: ownerId,
+    billingUserData: ownerSnap.data(),
+    isCorporateTutor: true,
+    companyId,
+  };
 }
 
 /**
@@ -157,9 +219,16 @@ export async function deductCredits(
 ) {
   try {
     const batch = adminDb.batch();
-    const targetUid = ownerUid || uid;
-    const actorUid = uid || targetUid;
-    const isReferential = !!ownerUid && ownerUid !== actorUid;
+    const rawTargetUid = ownerUid || uid;
+    const actorUid = uid || rawTargetUid;
+
+    const resolved = rawTargetUid
+      ? await resolveCreditsBillingAccount(rawTargetUid)
+      : { billingUid: null, billingUserData: undefined, isCorporateTutor: false, companyId: null };
+
+    const targetUid = resolved.billingUid || rawTargetUid;
+    const isStudentDelegated = contextRole === 'alumno' && !!ownerUid;
+    const isReferential = (!!ownerUid && ownerUid !== actorUid) || (resolved.isCorporateTutor && targetUid !== actorUid);
 
     // Resolve billed cost vs provider cost
     const amount = typeof amountOrBreakdown === 'number' ? amountOrBreakdown : amountOrBreakdown.billedCost;
@@ -180,6 +249,8 @@ export async function deductCredits(
       providerCost: providerCost,
       profit: profit,
       isReferential: isReferential,
+      isCorporateBilling: resolved.isCorporateTutor,
+      ...(resolved.companyId ? { companyId: resolved.companyId } : {}),
       timestamp: FieldValue.serverTimestamp(),
       expiresAt: expiresAt // Google borrará esto gratis en 90 días
     });
@@ -191,6 +262,9 @@ export async function deductCredits(
       action,
       role: contextRole,
       isReferential,
+      isCorporateBilling: resolved.isCorporateTutor,
+      billedToUid: targetUid,
+      ...(resolved.companyId ? { companyId: resolved.companyId } : {}),
       timestamp: FieldValue.serverTimestamp(),
       expiresAt: expiresAt
     });
@@ -202,7 +276,7 @@ export async function deductCredits(
     let category = 'text';
     const actionLower = action.toLowerCase();
     
-    if (isReferential) {
+    if (isStudentDelegated || (isReferential && !resolved.isCorporateTutor)) {
       category = 'alumnos';
     } else {
       if (actionLower.includes('image')) category = 'image';
@@ -221,10 +295,9 @@ export async function deductCredits(
     if (contextRole === 'admin' && !ownerUid) {
       // Los administradores no pagan por su propio consumo personal
       console.log(`>>> [BILLING] Consumo de Admin (Gratis): ${action}`);
-    } else {
-      const targetRef = adminDb.collection('users').doc(targetUid);
-      const userSnap = await targetRef.get();
-      const userData = userSnap.data();
+    } else if (resolved.billingUid) {
+      const targetRef = adminDb.collection('users').doc(resolved.billingUid);
+      const userData = resolved.billingUserData;
       
       const subQuotas = userData?.subscription?.aiQuotas;
       const subAvailable = subQuotas ? (subQuotas.totalCredits || 0) - (subQuotas.usedCredits || 0) : 0;
@@ -252,7 +325,7 @@ export async function deductCredits(
       }
 
       if (isReferential) {
-        // Opcional: Trackear cuánto le ha costado este mentor a la plataforma vía alumnos
+        // Trackear cuánto le ha costado a la cuenta titular vía alumnos o tutores corporativos
         batch.update(targetRef, {
           'credits.referentialUsage': FieldValue.increment(amount)
         });
@@ -268,12 +341,27 @@ export async function deductCredits(
 }
 
 /**
- * Verifica si un usuario tiene saldo suficiente.
+ * Verifica si un usuario (o la empresa titular si es tutor corporativo) tiene saldo suficiente.
  */
-export async function checkSufficientCredits(uid: string, requiredAmount: number, contextRole: string = 'mentor'): Promise<{ ok: boolean, balance: number }> {
+export async function checkSufficientCredits(
+  uid: string,
+  requiredAmount: number,
+  contextRole: string = 'mentor'
+): Promise<{ ok: boolean; balance: number; billingUid?: string | null; isCorporateTutor?: boolean }> {
   try {
-    const userSnap = await adminDb.collection('users').doc(uid).get();
-    const userData = userSnap.data();
+    const resolved = await resolveCreditsBillingAccount(uid);
+
+    if (!resolved.billingUid) {
+      console.log(`>>> [DEBUG BILLING] Tutor corporativo ${uid} sin empresa titular válida (companyId=${resolved.companyId}). Saldo: 0`);
+      return {
+        ok: false,
+        balance: 0,
+        billingUid: null,
+        isCorporateTutor: resolved.isCorporateTutor,
+      };
+    }
+
+    const userData = resolved.billingUserData;
     
     // 1. Saldo de Suscripción (aiQuotas)
     const subQuotas = userData?.subscription?.aiQuotas;
@@ -284,13 +372,15 @@ export async function checkSufficientCredits(uid: string, requiredAmount: number
 
     const totalBalance = Number((subBalance + extraBalance).toFixed(4));
 
-    console.log(`>>> [DEBUG BILLING] Verificando Saldo para UID: ${uid}`);
+    console.log(`>>> [DEBUG BILLING] Verificando Saldo para UID: ${uid}${resolved.isCorporateTutor ? ` -> Empresa Owner: ${resolved.billingUid}` : ''}`);
     console.log(`>>> [DEBUG BILLING] Saldo Sub: ${subBalance} | Saldo Extra: ${extraBalance}`);
     console.log(`>>> [DEBUG BILLING] Total Disponible: ${totalBalance}`);
 
     return {
       ok: totalBalance >= requiredAmount,
-      balance: totalBalance
+      balance: totalBalance,
+      billingUid: resolved.billingUid,
+      isCorporateTutor: resolved.isCorporateTutor,
     };
   } catch (error: any) {
     console.error('[Billing] Error al verificar saldo:', error);

@@ -19,25 +19,25 @@ export function LandingHeader() {
   const pathname = usePathname();
 
   return (
-    <header className="px-4 sm:px-6 py-4 sm:py-5 flex items-center justify-between border-b bg-white/70 backdrop-blur-xl sticky top-0 z-50 transition-all">
+    <header className="px-4 sm:px-6 py-3.5 sm:py-4 flex items-center justify-between border-b border-border bg-card/85 backdrop-blur-md sticky top-0 z-50">
       <Link href="/" className="flex items-center gap-3 group cursor-pointer">
-        <div className="w-11 h-11 rounded-2xl bg-primary flex items-center justify-center shadow-primary/25 group-hover:rotate-6 transition-transform">
-          <Sparkles className="text-primary-foreground h-6 w-6" />
+        <div className="w-10 h-10 rounded-sm bg-primary flex items-center justify-center transition-transform duration-150 ease-out group-active:scale-95">
+          <Sparkles className="text-primary-foreground h-5 w-5" />
         </div>
-        <div className="flex flex-col -gap-1">
-          <span className="font-bold text-xl text-primary tracking-tight leading-none">FastoriaAcademy</span>
-          <span className="text-[10px] uppercase tracking-widest font-black text-accent ml-0.5">Potenciado por IA</span>
+        <div className="flex flex-col">
+          <span className="font-headline font-bold text-lg text-primary tracking-tight leading-none">FastoriaAcademy</span>
+          <span className="text-[11px] font-semibold text-accent mt-0.5">Potenciado por IA</span>
         </div>
       </Link>
 
-      <nav className="hidden md:flex items-center gap-8">
+      <nav className="hidden md:flex items-center gap-7">
         {NAV_LINKS.map((link) => (
           <Link
             key={link.href}
             href={link.href}
             className={cn(
-              "text-sm font-bold transition-colors",
-              pathname === link.href ? "text-primary" : "text-muted-foreground hover:text-primary"
+              "text-sm font-semibold transition-colors duration-150",
+              pathname === link.href ? "text-primary" : "text-muted-foreground hover:text-foreground"
             )}
           >
             {link.label}
@@ -45,20 +45,20 @@ export function LandingHeader() {
         ))}
       </nav>
 
-      <div className="flex gap-2 sm:gap-4 items-center">
+      <div className="flex gap-2 sm:gap-3 items-center">
         <Link href="/auth">
-          <Button variant="ghost" className="font-bold text-sm">Entrar</Button>
+          <Button variant="ghost" className="font-semibold text-sm">Entrar</Button>
         </Link>
         <Link href="/auth" className="hidden md:inline-flex">
-          <Button className="bg-primary hover:bg-primary/90 text-white font-bold px-6 h-11 rounded-xl shadow-lg shadow-primary/20 transition-all active:scale-95">
+          <Button className="bg-primary hover:bg-primary/90 text-white font-semibold px-5 h-10">
             Acceso Institucional
           </Button>
         </Link>
 
         <Sheet>
           <SheetTrigger asChild>
-            <Button variant="ghost" size="icon" className="md:hidden h-11 w-11 rounded-xl" aria-label="Abrir menú">
-              <Menu className="h-6 w-6" />
+            <Button variant="ghost" size="icon" className="md:hidden h-10 w-10" aria-label="Abrir menú">
+              <Menu className="h-5 w-5" />
             </Button>
           </SheetTrigger>
           <SheetContent side="right" className="p-6 flex flex-col">
@@ -71,10 +71,10 @@ export function LandingHeader() {
                   <Link
                     href={link.href}
                     className={cn(
-                      "px-4 py-3 rounded-xl text-sm font-bold transition-colors",
+                      "px-3.5 py-2.5 rounded-sm text-sm font-semibold transition-colors duration-150",
                       pathname === link.href
                         ? "bg-primary/10 text-primary"
-                        : "text-muted-foreground hover:text-primary hover:bg-muted"
+                        : "text-muted-foreground hover:text-foreground hover:bg-muted"
                     )}
                   >
                     {link.label}
@@ -84,7 +84,7 @@ export function LandingHeader() {
             </nav>
             <SheetClose asChild>
               <Link href="/auth">
-                <Button className="w-full bg-primary hover:bg-primary/90 text-white font-bold h-12 rounded-xl shadow-lg shadow-primary/20">
+                <Button className="w-full bg-primary hover:bg-primary/90 text-white font-semibold h-11">
                   Acceso Institucional
                 </Button>
               </Link>

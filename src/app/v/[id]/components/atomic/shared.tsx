@@ -151,7 +151,7 @@ export function useCountdown(activeUntil: any) {
 export function CompactCountdown({ activeUntil, color }: { activeUntil: any; color?: string }) {
   const { d, h, m, s, pad } = useCountdown(activeUntil);
   return (
-    <span className="inline-flex items-center gap-1 font-mono text-xs md:text-sm font-bold whitespace-nowrap" style={{ color: color || 'inherit' }}>
+    <span className="inline-flex items-center gap-1 font-mono text-xs md:text-sm font-bold whitespace-nowrap tabular-nums" style={{ color: color || 'inherit' }}>
       <span>{pad(d)}</span><span>:</span><span>{pad(h)}</span><span>:</span><span>{pad(m)}</span><span>:</span><span>{pad(s)}</span>
     </span>
   );
@@ -173,7 +173,7 @@ export function FlashCountdown({ activeUntil, shadowColor, boxBg, boxText, boxBo
           className="min-w-[84px] px-3 py-4 text-center rounded-[14px] border-[3px]"
           style={{ background: boxBg || 'var(--fg)', color: boxText || 'var(--on-dark)', borderColor: boxBorder || 'var(--fg)', boxShadow: `6px 6px 0 ${shadowColor || 'var(--accent)'}` }}
         >
-          <div className="text-3xl md:text-[44px] font-black leading-none" style={{ fontFamily: 'var(--font-display)' }}>{b.v}</div>
+          <div className="text-3xl md:text-[44px] font-black leading-none tabular-nums" style={{ fontFamily: 'var(--font-display)' }}>{b.v}</div>
           <div className="text-[11px] mt-1 uppercase tracking-[0.1em]" style={{ fontFamily: 'var(--font-mono)', color: labelColor || 'var(--accent)' }}>{b.l}</div>
         </div>
       ))}
@@ -185,25 +185,25 @@ export function CountdownTimer({ activeUntil }: { activeUntil: any }) {
   const { d, h, m, s, pad } = useCountdown(activeUntil);
 
   return (
-    <div className="flex items-center gap-1 mt-2 justify-center w-full">
+    <div className="flex items-center gap-1 mt-2 justify-center w-full tabular-nums">
       <div className="flex flex-col items-center flex-1">
         <div className="w-10 h-10 md:w-12 md:h-12 bg-white/10 backdrop-blur-md rounded-[var(--component-radius)] flex items-center justify-center font-bold text-lg md:text-xl shadow-inner border border-white/20 text-white font-mono">{pad(d)}</div>
-        <span className="text-[9px] md:text-[10px] uppercase font-bold tracking-wider mt-1.5 opacity-80 text-white">Días</span>
+        <span className="text-[11px] uppercase font-bold tracking-wider mt-1.5 opacity-80 text-white">Días</span>
       </div>
       <div className="text-lg font-bold text-white/40 -mt-5">:</div>
       <div className="flex flex-col items-center flex-1">
         <div className="w-10 h-10 md:w-12 md:h-12 bg-white/10 backdrop-blur-md rounded-[var(--component-radius)] flex items-center justify-center font-bold text-lg md:text-xl shadow-inner border border-white/20 text-white font-mono">{pad(h)}</div>
-        <span className="text-[9px] md:text-[10px] uppercase font-bold tracking-wider mt-1.5 opacity-80 text-white">Hrs</span>
+        <span className="text-[11px] uppercase font-bold tracking-wider mt-1.5 opacity-80 text-white">Hrs</span>
       </div>
       <div className="text-lg font-bold text-white/40 -mt-5">:</div>
       <div className="flex flex-col items-center flex-1">
         <div className="w-10 h-10 md:w-12 md:h-12 bg-white/10 backdrop-blur-md rounded-[var(--component-radius)] flex items-center justify-center font-bold text-lg md:text-xl shadow-inner border border-white/20 text-white font-mono">{pad(m)}</div>
-        <span className="text-[9px] md:text-[10px] uppercase font-bold tracking-wider mt-1.5 opacity-80 text-white">Min</span>
+        <span className="text-[11px] uppercase font-bold tracking-wider mt-1.5 opacity-80 text-white">Min</span>
       </div>
       <div className="text-lg font-bold text-white/40 -mt-5">:</div>
       <div className="flex flex-col items-center flex-1">
-        <div className="w-10 h-10 md:w-12 md:h-12 bg-white/10 backdrop-blur-md rounded-[var(--component-radius)] flex items-center justify-center font-bold text-lg md:text-xl shadow-inner border border-white/20 text-white font-mono text-danger/30">{pad(s)}</div>
-        <span className="text-[9px] md:text-[10px] uppercase font-bold tracking-wider mt-1.5 opacity-80 text-white">Seg</span>
+        <div className="w-10 h-10 md:w-12 md:h-12 bg-white/10 backdrop-blur-md rounded-[var(--component-radius)] flex items-center justify-center font-bold text-lg md:text-xl shadow-inner border border-white/20 text-white font-mono">{pad(s)}</div>
+        <span className="text-[11px] uppercase font-bold tracking-wider mt-1.5 opacity-80 text-white">Seg</span>
       </div>
     </div>
   );

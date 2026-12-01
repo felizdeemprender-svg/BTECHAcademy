@@ -2,22 +2,19 @@
 
 ## Rutina de mantenimiento de archivos de diseño
 
-Los archivos de diseño viven en el workspace de Open Design:
-`C:\open-design\.od\projects\612c1409-6977-4a59-ab4a-c532936aba60`
+Los archivos de diseño viven dentro del repositorio en `docs/design/` (fuera de `src/` y `public/`, por lo que no forman parte del build ni del deploy de Next.js, pero viajan con el proyecto en cualquier máquina).
 
 Archivos a mantener sincronizados con el código:
 
 | Archivo | Contenido |
 |---|---|
-| `DESIGN.md` | Design system spec (dirección editorial-plano) + sección 0 "Sistema de tokens DTCG/W3C" |
-| `plan-unificacion-modales.md` | Log de trabajo: fases completadas, decisiones, próximos pasos |
-| `fastoria-brand-spec.md` | Brand spec (paleta OKLch, usos) |
-| `tokens.css`, `fastoria-brand-tokens*.json`, `fastoria-brand-kit.html` | Tokens DTCG y brand kit (importables por `/admin/brand`) |
+| `docs/design/DESIGN.md` | Design system spec (dirección editorial-plano) + sección 0 "Sistema de tokens DTCG/W3C" |
+| `docs/design/plan-unificacion-modales.md` | Log de trabajo: fases completadas, decisiones, próximos pasos (incluye Bloque D) |
 
-**Regla:** tras cada cambio significativo que afecte el sistema visual o la arquitectura de brands (nuevos tokens, cambios en `resolveStyleBrand`/`resolveProfileBrand`/`resolveCoursePrimaryColor`, cambios de herencia de brand, restyling, decisión de producto sobre estética), actualizar `DESIGN.md` y/o `plan-unificacion-modales.md` en el mismo turno:
+**Regla:** tras cada cambio significativo que afecte el sistema visual o la arquitectura de brands (nuevos tokens, cambios en `resolveStyleBrand`/`resolveProfileBrand`/`resolveCoursePrimaryColor`, cambios de herencia de brand, restyling, decisión de producto sobre estética), actualizar `docs/design/DESIGN.md` y/o `docs/design/plan-unificacion-modales.md` en el mismo turno:
 
-1. **`plan-unificacion-modales.md`:** añadir la fase o el hito nuevo, actualizar la línea de estado/fecha, y ajustar "Próximos pasos potenciales".
-2. **`DESIGN.md`:** actualizar la sección 0 (DTCG) si cambió la arquitectura de brands, resolvers o shape canónico; el resto del spec solo si cambia la dirección visual.
+1. **`docs/design/plan-unificacion-modales.md`:** añadir la fase o el hito nuevo, actualizar la línea de estado/fecha, y ajustar "Próximos pasos potenciales".
+2. **`docs/design/DESIGN.md`:** actualizar la sección 0 (DTCG) si cambió la arquitectura de brands, resolvers o shape canónico; el resto del spec solo si cambia la dirección visual.
 
 ---
 

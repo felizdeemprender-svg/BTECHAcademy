@@ -595,7 +595,7 @@ function OrchestratorContent() {
             return (
               <div key={label} className="flex items-center gap-2 flex-1">
                 <div className={cn(
-                  "w-8 h-8 rounded-full flex items-center justify-center text-xs font-black transition-all shrink-0",
+                  "w-8 h-8 rounded-full flex items-center justify-center text-xs font-black transition-[color,background-color,border-color] duration-150 ease-out shrink-0 tabular-nums",
                   isDone ? "bg-primary text-white" :
                     isActive ? "bg-primary text-white ring-4 ring-primary/20" :
                       "bg-muted text-muted-foreground"
@@ -658,14 +658,14 @@ function OrchestratorContent() {
                             key={c.id}
                             onClick={() => setSelectedCourseId(c.id)}
                             className={cn(
-                              "p-3 rounded-lg border transition-all cursor-pointer flex items-center justify-between",
+                              "p-3 rounded-lg border transition-[color,background-color,border-color] duration-150 ease-out cursor-pointer flex items-center justify-between",
                               selectedCourseId === c.id
                                 ? "bg-primary/10 border-primary"
                                 : "bg-white border-border/50 hover:border-primary/30"
                             )}
                           >
                             <div className="flex items-center gap-3 overflow-hidden">
-                              <div className={cn("w-3.5 h-3.5 rounded-full flex-shrink-0 border-2 transition-all", selectedCourseId === c.id ? "border-primary bg-primary" : "border-muted-foreground/30 bg-transparent")} />
+                              <div className={cn("w-3.5 h-3.5 rounded-full flex-shrink-0 border-2 transition-[background-color,border-color] duration-150 ease-out", selectedCourseId === c.id ? "border-primary bg-primary" : "border-muted-foreground/30 bg-transparent")} />
                               <span className="font-bold text-sm truncate">{c.title}</span>
                             </div>
                             <Badge variant="outline" className="text-[10px] h-5 py-0 flex-shrink-0">
@@ -720,7 +720,7 @@ function OrchestratorContent() {
                           key={m.id}
                           onClick={() => setCampaignMission(m.id as any)}
                           className={cn(
-                            "p-4 rounded-xl border-2 transition-all cursor-pointer text-center",
+                            "p-4 rounded-xl border transition-[color,background-color,border-color] duration-150 ease-out cursor-pointer text-center",
                             isSelected ? "border-primary bg-primary/5 shadow-sm" : "border-border/50 hover:border-primary/30"
                           )}
                         >
@@ -746,7 +746,7 @@ function OrchestratorContent() {
                         <div
                           key={id}
                           className={cn(
-                            'relative flex flex-col items-center gap-2 p-3 rounded-xl border-2 cursor-pointer transition-all select-none',
+                            'relative flex flex-col items-center gap-2 p-3 rounded-xl border cursor-pointer transition-[color,background-color,border-color] duration-150 ease-out select-none',
                             active
                               ? 'border-primary bg-white shadow-sm'
                               : 'border-border/40 bg-white/60 opacity-60 hover:opacity-90 hover:border-primary/30'
@@ -813,7 +813,7 @@ function OrchestratorContent() {
                             setDuration(preset.duration);
                           }}
                           className={cn(
-                            "p-4 rounded-xl border-2 transition-all cursor-pointer",
+                            "p-4 rounded-xl border transition-[color,background-color,border-color] duration-150 ease-out cursor-pointer",
                             isSelected ? "border-primary bg-primary/5 shadow-sm" : "border-border/50 hover:border-primary/30"
                           )}
                         >
@@ -987,7 +987,7 @@ function OrchestratorContent() {
                               key={item.id}
                               onClick={() => setSelectedAdnId(item.id)}
                               className={cn(
-                                "p-3.5 rounded-xl border-2 text-left transition-all cursor-pointer relative overflow-hidden select-none flex flex-col justify-between",
+                                "p-3.5 rounded-xl border text-left transition-[color,background-color,border-color] duration-150 ease-out cursor-pointer relative overflow-hidden select-none flex flex-col justify-between",
                                 isSelected
                                   ? "border-primary bg-primary/5 shadow-sm"
                                   : "border-border/60 bg-white hover:border-primary/30 hover:bg-muted/30"
@@ -1052,7 +1052,7 @@ function OrchestratorContent() {
                                   type="button"
                                   onClick={() => handleSelectPalette(pal)}
                                   className={cn(
-                                    "flex items-center gap-2.5 px-3 py-2 rounded-xl border-2 text-xs font-bold transition-all select-none text-left",
+                                    "flex items-center gap-2.5 px-3 py-2 rounded-xl border text-xs font-bold transition-[color,background-color,border-color] duration-150 ease-out select-none text-left",
                                     isSelected
                                       ? "border-primary bg-primary/10 text-primary shadow-sm ring-1 ring-primary/20"
                                       : "border-border/70 bg-white text-foreground hover:border-primary/40 hover:bg-muted/30"
@@ -1080,7 +1080,7 @@ function OrchestratorContent() {
                               type="button"
                               onClick={() => handleSelectPalette(adnPresetPalette)}
                               className={cn(
-                                "flex items-center gap-2 px-3 py-2 rounded-xl border-2 text-xs font-bold transition-all select-none text-left",
+                                "flex items-center gap-2 px-3 py-2 rounded-xl border text-xs font-bold transition-[color,background-color,border-color] duration-150 ease-out select-none text-left",
                                 selectedPaletteId === 'adn'
                                   ? "border-primary bg-primary/10 text-primary shadow-sm ring-1 ring-primary/20"
                                   : "border-border/70 bg-white text-muted-foreground hover:border-primary/40"
@@ -1113,7 +1113,7 @@ function OrchestratorContent() {
                                 type="button"
                                 onClick={() => handleSelectPalette(pal)}
                                 className={cn(
-                                  "flex items-center justify-between p-2.5 rounded-xl border-2 text-xs font-bold transition-all select-none text-left",
+                                  "flex items-center justify-between p-2.5 rounded-xl border text-xs font-bold transition-[color,background-color,border-color] duration-150 ease-out select-none text-left",
                                   isSelected
                                     ? "border-primary bg-primary/10 text-primary shadow-sm ring-1 ring-primary/20"
                                     : "border-border/60 bg-white text-foreground hover:border-primary/30 hover:bg-muted/20"
@@ -1152,7 +1152,7 @@ function OrchestratorContent() {
                               key={lang.code}
                               onClick={() => setLanguage(lang.code)}
                               className={cn(
-                                "p-3 rounded-xl border-2 text-left transition-all cursor-pointer relative overflow-hidden select-none",
+                                "p-3 rounded-xl border text-left transition-[color,background-color,border-color] duration-150 ease-out cursor-pointer relative overflow-hidden select-none",
                                 isSelected
                                   ? "border-primary bg-primary/5 shadow-sm"
                                   : "border-border/60 bg-white hover:border-primary/30 hover:bg-muted/30"
@@ -1195,7 +1195,7 @@ function OrchestratorContent() {
                                 type="button"
                                 onClick={() => setPreviewPlatform(p)}
                                 className={cn(
-                                  "px-2 py-1 rounded text-[10px] font-bold capitalize transition-all",
+                                  "px-2 py-1 rounded text-[10px] font-bold capitalize transition-[color,background-color] duration-150 ease-out",
                                   isCur ? "bg-white text-primary shadow-sm" : "text-muted-foreground hover:text-foreground"
                                 )}
                               >
@@ -1207,7 +1207,7 @@ function OrchestratorContent() {
                       </div>
 
                       {/* Contenedor del Emulador con shell tipo móvil */}
-                      <div className="p-2.5 rounded-[1.5rem] bg-slate-900 border-4 border-slate-800 shadow-xl overflow-hidden flex flex-col items-center">
+                      <div className="p-2.5 rounded-2xl bg-slate-900 border-4 border-slate-800 overflow-hidden flex flex-col items-center">
                         <div className="w-16 h-1 bg-slate-700 rounded-full mb-2" />
                         <div className="w-full">
                           <SocialLivePreview

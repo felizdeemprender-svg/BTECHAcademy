@@ -41,33 +41,76 @@ const colorPaletteSchema = z.object({
   accent: z.string()
 });
 
-const styleBrandSchema = z.object({
+export const styleBrandSchema = z.object({
   name: z.string().min(1, 'El nombre del brand es requerido'),
   description: z.string().optional(),
   tokens: z.object({
-    componentRadius: z.string(),
-    componentBorder: z.string(),
-    componentShadow: z.string(),
-    componentBg: z.string(),
-    sectionPadding: z.string(),
-    contentGap: z.string(),
-    transitionDuration: z.string(),
+    componentRadius: z.string().min(1, 'Requerido'),
+    componentBorder: z.string().min(1, 'Requerido'),
+    componentShadow: z.string().min(1, 'Requerido'),
+    componentBg: z.string().min(1, 'Requerido'),
+    sectionPadding: z.string().min(1, 'Requerido'),
+    contentGap: z.string().min(1, 'Requerido'),
+    transitionDuration: z.string().min(1, 'Requerido'),
     themeMode: z.enum(['light', 'dark', 'glass']),
   }),
   typography: z.object({
-    name: z.string(),
+    name: z.string().min(1, 'El nombre de la tipografía es requerido'),
     headingScale: z.number().min(0.5).max(3),
     bodyScale: z.number().min(0.5).max(3),
-    headingFont: z.string(),
-    bodyFont: z.string()
+    headingFont: z.string().min(1, 'La fuente de títulos es requerida'),
+    bodyFont: z.string().min(1, 'La fuente de cuerpo es requerida')
   }),
   palette: z.object({
-    name: z.string(),
-    primary: z.string(),
-    secondary: z.string(),
-    accent: z.string()
+    name: z.string().min(1, 'El nombre de la paleta es requerido'),
+    primary: z.string().min(1, 'Requerido'),
+    secondary: z.string().min(1, 'Requerido'),
+    accent: z.string().min(1, 'Requerido')
   })
 });
+
+const DEFAULT_STYLE_TOKENS: StyleTokens = {
+  componentRadius: '6px',
+  componentBorder: '1px solid var(--border)',
+  componentShadow: 'none',
+  componentBg: 'var(--surface)',
+  sectionPadding: '96px',
+  contentGap: '16px',
+  transitionDuration: '150ms',
+  themeMode: 'light',
+};
+
+const DEFAULT_STYLE_TYPOGRAPHY: TypographyVariant = {
+  name: 'Moderna',
+  headingScale: 1.1,
+  bodyScale: 1,
+  headingFont: 'Inter',
+  bodyFont: 'Inter',
+};
+
+const DEFAULT_STYLE_PALETTE: ColorPalette = {
+  name: 'Base',
+  primary: '#3B2D86',
+  secondary: '#FFFFFF',
+  accent: '#EC4899',
+};
+
+export function normalizeStyleBrands(
+  brands: StyleBrand[] | undefined,
+  baseTokens: StyleTokens | undefined,
+  baseTypographies: TypographyVariant[] | undefined
+): StyleBrand[] {
+  const safeTokens = { ...DEFAULT_STYLE_TOKENS, ...(baseTokens || {}) };
+  const safeTypos = Array.isArray(baseTypographies) && baseTypographies.length > 0 ? baseTypographies : [DEFAULT_STYLE_TYPOGRAPHY];
+  return (brands || []).map((b, idx) => ({
+    ...b,
+    name: b?.name || `Brand ${idx + 1}`,
+    description: b?.description || '',
+    tokens: { ...safeTokens, ...(b?.tokens || {}) },
+    typography: { ...(safeTypos[idx] || safeTypos[0] || DEFAULT_STYLE_TYPOGRAPHY), ...(b?.typography || {}) },
+    palette: { ...DEFAULT_STYLE_PALETTE, ...(b?.palette || {}) },
+  }));
+}
 
 const styleSchema = z.object({
   id: z.string().min(1, 'El ID es requerido').regex(/^[a-z0-9-]+$/, 'Solo minúsculas, números y guiones'),
@@ -107,10 +150,20 @@ export default function StyleForm({ initialData, isCloning, onClose }: StyleForm
   const { firestore } = useFirebase();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  const defaultTokens = DEFAULT_STYLE_TOKENS;
+  const defaultTypography = DEFAULT_STYLE_TYPOGRAPHY;
+  const normalizeBrands = normalizeStyleBrands;
+
   // Valores por defecto
   const defaultValues: Partial<StyleFormValues> = initialData ? {
     ...initialData,
-    id: isCloning ? '' : initialData.id
+    id: isCloning ? '' : initialData.id,
+    tokens: { ...defaultTokens, ...(initialData.tokens || {}) },
+    typography: initialData.typography?.length ? initialData.typography : [defaultTypography],
+    brands: normalizeBrands(initialData.brands, initialData.tokens, initialData.typography),
+    colorProposals: initialData.colorProposals?.length
+      ? initialData.colorProposals
+      : normalizeBrands(initialData.brands, initialData.tokens, initialData.typography).map(b => b.palette),
   } : {
     id: '',
     name: '',
@@ -193,8 +246,15 @@ export default function StyleForm({ initialData, isCloning, onClose }: StyleForm
         defaultVisibility[sec.id] = sec.required;
       });
 
+      const normalizedBrands = normalizeBrands(data.brands as StyleBrand[] | undefined, data.tokens as StyleTokens, data.typography);
+      const normalizedColorProposals = data.colorProposals.length > 0
+        ? data.colorProposals
+        : normalizedBrands.map(b => b.palette);
+
       const finalData = {
         ...data,
+        brands: normalizedBrands,
+        colorProposals: normalizedColorProposals,
         allowedSubscriptions: ['free'],
         aiWriterPersona: `${data.name}: Tono definido por el administrador`,
         defaultVisibility

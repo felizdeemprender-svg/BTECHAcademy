@@ -18,7 +18,7 @@ export function OfferBannerSection({ sec, ctx }: SectionProps) {
       <div key={sec.id} className="od-fs-topbar w-full sticky top-20 z-40 flex items-center justify-center gap-4 flex-wrap px-4 py-2.5 text-center text-[13px] md:text-sm">
         <span className="font-mono uppercase tracking-[.08em] font-semibold" style={{ color: 'var(--accent)' }}>{sec.title || sec.content || 'OFERTA RELÁMPAGO'}</span>
         {nowPrice > 0 && (
-          <span className="font-headline font-semibold">
+          <span className="font-headline font-semibold tabular-nums">
             <span className="line-through opacity-60">${oldPrice.toLocaleString('es-AR')}</span>&nbsp;&nbsp;${nowPrice.toLocaleString('es-AR')}
           </span>
         )}

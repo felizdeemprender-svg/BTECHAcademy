@@ -1,8 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { NextRequest } from 'next/server';
 
-const { mockGenerateImagePromptFlow } = vi.hoisted(() => ({
+const { mockGenerateImagePromptFlow, mockDeductCredits } = vi.hoisted(() => ({
   mockGenerateImagePromptFlow: vi.fn(),
+  mockDeductCredits: vi.fn().mockResolvedValue(undefined),
 }));
 
 vi.mock('@/ai/flows/generate-image-prompt', () => ({
@@ -11,7 +12,7 @@ vi.mock('@/ai/flows/generate-image-prompt', () => ({
 
 vi.mock('@/lib/payments/credits', () => ({
   calculateImageCost: vi.fn().mockResolvedValue({ providerCost: 0.02, billedCost: 0.04 }),
-  deductCredits: vi.fn().mockResolvedValue(undefined),
+  deductCredits: mockDeductCredits,
 }));
 
 import { POST } from '../route';
@@ -142,5 +143,67 @@ describe('API Route /api/ai/generate-image', () => {
     expect(sentText).toContain('Visual Style:');
     expect(sentText).toContain('Warm natural sunlight');
     expect(sentText).toContain('organic tones');
+  });
+
+  it('usa Aspect Ratio 16:9 cuando channel es "pillar" y deduce créditos al usuario', async () => {
+    let capturedBody: any = null;
+    vi.spyOn(global, 'fetch').mockImplementationOnce(async (_url, init) => {
+      capturedBody = JSON.parse(init?.body as string);
+      return {
+        ok: true,
+        json: async () => ({
+          candidates: [{ content: { parts: [{ inlineData: { data: 'cGlsbGFyLWltZw==' } }] } }],
+        }),
+      } as any;
+    });
+
+    const req = new NextRequest('http://localhost:9002/api/ai/generate-image', {
+      method: 'POST',
+      body: JSON.stringify({
+        prompt: 'Equipo ejecutivo colaborando en sala moderna',
+        channel: 'pillar',
+        engine: 'premium',
+        uid: 'tutor-1',
+        role: 'tutor',
+      }),
+    });
+
+    const res = await POST(req);
+    expect(res.status).toBe(200);
+    const sentText = capturedBody?.contents?.[0]?.parts?.[0]?.text;
+    expect(sentText).toContain('Aspect Ratio: 16:9.');
+    expect(mockDeductCredits).toHaveBeenCalledWith(
+      'tutor-1',
+      { providerCost: 0.02, billedCost: 0.04 },
+      'image_generation_premium',
+      'tutor',
+    );
+  });
+
+  it('usa Aspect Ratio 9:16 cuando channel es "social"', async () => {
+    let capturedBody: any = null;
+    vi.spyOn(global, 'fetch').mockImplementationOnce(async (_url, init) => {
+      capturedBody = JSON.parse(init?.body as string);
+      return {
+        ok: true,
+        json: async () => ({
+          candidates: [{ content: { parts: [{ inlineData: { data: 'c29jaWFsLWltZw==' } }] } }],
+        }),
+      } as any;
+    });
+
+    const req = new NextRequest('http://localhost:9002/api/ai/generate-image', {
+      method: 'POST',
+      body: JSON.stringify({
+        prompt: 'Escena vertical para reel',
+        channel: 'social',
+        engine: 'premium',
+      }),
+    });
+
+    const res = await POST(req);
+    expect(res.status).toBe(200);
+    const sentText = capturedBody?.contents?.[0]?.parts?.[0]?.text;
+    expect(sentText).toContain('Aspect Ratio: 9:16.');
   });
 });

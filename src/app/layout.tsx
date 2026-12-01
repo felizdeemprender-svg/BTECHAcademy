@@ -38,7 +38,7 @@ export default function RootLayout({
       className={`${inter.variable} ${lexend.variable} ${sourceCodePro.variable}`}
       suppressHydrationWarning
     >
-      <body className={`${inter.className} font-body antialiased selection:bg-accent/30 selection:text-accent`} suppressHydrationWarning>
+      <body className={`${inter.className} font-body antialiased selection:bg-accent/20 selection:text-foreground`} suppressHydrationWarning>
         <LayoutWrapper>
           {children}
         </LayoutWrapper>

@@ -28,7 +28,7 @@ export function StatsSection({ sec, ctx }: SectionProps) {
               const { num, label } = parseStat(item);
               return (
                 <div key={i} className="od-fs-card p-6 text-center shadow-[6px_6px_0_var(--fg)]">
-                  <div className="font-headline font-black text-3xl md:text-5xl leading-none" style={{ color: 'var(--accent-text)' }}>{num}</div>
+                  <div className="font-headline font-black text-3xl md:text-5xl leading-none tabular-nums" style={{ color: 'var(--accent-text)' }}>{num}</div>
                   {label && <div className="mt-2 font-mono text-xs uppercase tracking-[.06em] font-semibold" style={{ color: 'var(--fg)' }}>{label}</div>}
                 </div>
               );
@@ -48,7 +48,7 @@ export function StatsSection({ sec, ctx }: SectionProps) {
             const { num, label } = parseStat(item);
             return (
               <div key={i} className="space-y-2">
-                <div className="font-mono text-4xl md:text-6xl font-black tracking-tight" style={{ color: accentColor }}>{num}</div>
+                <div className="font-mono text-4xl md:text-6xl font-black tracking-tight tabular-nums" style={{ color: accentColor }}>{num}</div>
                 {label && <div className="text-xs md:text-sm font-bold uppercase tracking-[0.1em] opacity-70">{label}</div>}
               </div>
             );

@@ -223,13 +223,13 @@ function V2LandingBuilderContent() {
   const styleBrands = useMemo(() => selectedStyle?.brands || [], [selectedStyle]);
 
   const extraPalettes = useMemo(() => {
-    const taken = new Set(styleBrands.map(b => b.palette.name));
-    return (selectedStyle?.colorProposals || []).filter(c => !taken.has(c.name));
+    const taken = new Set(styleBrands.map(b => b?.palette?.name).filter(Boolean));
+    return (selectedStyle?.colorProposals || []).filter(c => c?.name && !taken.has(c.name));
   }, [selectedStyle, styleBrands]);
 
   const extraTypography = useMemo(() => {
-    const taken = new Set(styleBrands.map(b => b.typography.name));
-    return (selectedStyle?.typography || []).filter(t => !taken.has(t.name));
+    const taken = new Set(styleBrands.map(b => b?.typography?.name).filter(Boolean));
+    return (selectedStyle?.typography || []).filter(t => t?.name && !taken.has(t.name));
   }, [selectedStyle, styleBrands]);
 
   const myLandingsQuery = useMemoFirebase(() => {
@@ -582,7 +582,7 @@ function V2LandingBuilderContent() {
               <div className="space-y-4">
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-center justify-between">
                   <div className="flex flex-col gap-1">
-                      <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground flex items-center justify-between">
+                      <Label className="text-xs font-bold uppercase tracking-[0.08em] text-muted-foreground flex items-center justify-between">
                         1. Programa Académico
                       </Label>
                       <label className="flex items-center gap-2 mt-2 cursor-pointer bg-primary/5 px-3 py-2 rounded-lg border border-primary/20 w-max transition-colors hover:bg-primary/10">
@@ -600,21 +600,21 @@ function V2LandingBuilderContent() {
                       </label>
                     </div>
                   <div className="flex bg-muted p-1 rounded-lg">
-                    <button onClick={() => setCourseFilter('all')} className={cn("px-3 py-1 text-[10px] font-bold rounded-md transition-colors", courseFilter === 'all' ? "bg-white shadow-sm text-foreground" : "text-muted-foreground")}>Todos</button>
-                    <button onClick={() => setCourseFilter('course')} className={cn("px-3 py-1 text-[10px] font-bold rounded-md transition-colors", courseFilter === 'course' ? "bg-white shadow-sm text-foreground" : "text-muted-foreground")}>Cursos</button>
-                    <button onClick={() => setCourseFilter('followup')} className={cn("px-3 py-1 text-[10px] font-bold rounded-md transition-colors", courseFilter === 'followup' ? "bg-white shadow-sm text-foreground" : "text-muted-foreground")}>Mentorías</button>
+                    <button onClick={() => setCourseFilter('all')} className={cn("px-3 py-1 text-[11px] font-bold rounded-md transition-colors", courseFilter === 'all' ? "bg-white shadow-sm text-foreground" : "text-muted-foreground")}>Todos</button>
+                    <button onClick={() => setCourseFilter('course')} className={cn("px-3 py-1 text-[11px] font-bold rounded-md transition-colors", courseFilter === 'course' ? "bg-white shadow-sm text-foreground" : "text-muted-foreground")}>Cursos</button>
+                    <button onClick={() => setCourseFilter('followup')} className={cn("px-3 py-1 text-[11px] font-bold rounded-md transition-colors", courseFilter === 'followup' ? "bg-white shadow-sm text-foreground" : "text-muted-foreground")}>Mentorías</button>
                   </div>
                 </div>
                 <ScrollArea className="h-64 rounded-2xl border p-2 bg-muted">
                   <div className="space-y-2">
                     {isComboMode 
                       ? myLandings?.filter(l => l.landingType !== 'embajador' && l.productType !== 'combo').map(l => (
-                        <div key={l.id} onClick={() => handleCourseSelect(l.id)} className={cn("p-4 rounded-xl border-2 transition-all cursor-pointer font-bold text-sm flex items-center justify-between", selectedProductIds.includes(l.id) ? "bg-primary/5 border-primary shadow-sm text-primary" : "bg-white border-transparent text-foreground hover:border-primary/20")}>
-                          <span className="truncate mr-2">{l.title || 'Landing sin título'}</span> <Badge variant="secondary" className="text-[10px] shrink-0">Landing</Badge>
+                        <div key={l.id} onClick={() => handleCourseSelect(l.id)} className={cn("p-4 rounded-xl border-2 transition-[color,background-color,border-color,transform] duration-150 ease-out cursor-pointer font-bold text-sm flex items-center justify-between", selectedProductIds.includes(l.id) ? "bg-primary/5 border-primary shadow-sm text-primary" : "bg-white border-transparent text-foreground hover:border-primary/20")}>
+                          <span className="truncate mr-2">{l.title || 'Landing sin título'}</span> <Badge variant="secondary" className="text-[11px] shrink-0">Landing</Badge>
                         </div>
                       ))
                       : courses?.filter(c => courseFilter === 'all' || (courseFilter === 'followup' ? c.productType === 'followup' || c.productType === 'mentoria_individual' : c.productType === courseFilter)).map(c => (
-                        <div key={c.id} onClick={() => handleCourseSelect(c.id)} className={cn("p-4 rounded-xl border-2 transition-all cursor-pointer font-bold text-sm flex items-center justify-between", selectedProductIds.includes(c.id) ? "bg-primary/5 border-primary shadow-sm text-primary" : "bg-white border-transparent text-foreground hover:border-primary/20")}>
+                        <div key={c.id} onClick={() => handleCourseSelect(c.id)} className={cn("p-4 rounded-xl border-2 transition-[color,background-color,border-color,transform] duration-150 ease-out cursor-pointer font-bold text-sm flex items-center justify-between", selectedProductIds.includes(c.id) ? "bg-primary/5 border-primary shadow-sm text-primary" : "bg-white border-transparent text-foreground hover:border-primary/20")}>
                           <span className="truncate">{c.title}</span>
                         </div>
                       ))}
@@ -624,17 +624,17 @@ function V2LandingBuilderContent() {
                   <div className="pt-2 animate-in fade-in slide-in-from-top-2 duration-300">
                     <Label className="text-xs font-bold text-muted-foreground mb-1 block">Documento Maestro (Opcional)</Label>
                     <Input type="file" accept=".docx,.doc,.txt" onChange={(e) => setMasterFile(e.target.files?.[0] || null)} className="text-xs h-9 bg-white" />
-                    <p className="text-[10px] text-muted-foreground mt-1">Condiciones: solo Word (.docx) o Texto (.txt) con texto estructurado (no se admiten archivos PDF como Documento Maestro).</p>
+                    <p className="text-[11px] text-muted-foreground mt-1">Condiciones: solo Word (.docx) o Texto (.txt) con texto estructurado (no se admiten archivos PDF como Documento Maestro).</p>
                   </div>
                 )}
               </div>
 
               <div className="space-y-4">
-                <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">2. Estilo Visual Atómico</Label>
+                <Label className="text-xs font-bold uppercase tracking-[0.08em] text-muted-foreground">2. Estilo Visual Atómico</Label>
                 <ScrollArea className="h-64 rounded-2xl border p-2 bg-muted">
                   <div className="space-y-2">
                     {styles?.map(s => (
-                      <div key={s.id} onClick={() => handleStyleSelect(s)} className={cn("flex gap-4 p-4 rounded-xl border-2 transition-all cursor-pointer", selectedStyleId === s.id ? "bg-white border-accent shadow-sm" : "bg-white border-transparent hover:border-accent/20")}>
+                      <div key={s.id} onClick={() => handleStyleSelect(s)} className={cn("flex gap-4 p-4 rounded-xl border-2 transition-[color,background-color,border-color,transform] duration-150 ease-out cursor-pointer", selectedStyleId === s.id ? "bg-white border-accent shadow-sm" : "bg-white border-transparent hover:border-accent/20")}>
                         <div className="w-16 h-16 rounded-lg bg-muted shrink-0 overflow-hidden">
                           {s.thumbnail ? (
                             <img src={s.thumbnail} alt={s.name} className="w-full h-full object-cover" />
@@ -645,7 +645,7 @@ function V2LandingBuilderContent() {
                         <div>
                           <div className="flex items-center gap-2">
                             <p className={cn("font-bold", selectedStyleId === s.id ? "text-accent" : "text-foreground")}>{s.name}</p>
-                            <Badge variant="outline" className={`text-[8px] uppercase font-bold px-1.5 py-0 h-4 ${STYLE_GROUP_COLORS[s.group as StyleGroup] || ''}`}>
+                            <Badge variant="outline" className={`text-[11px] uppercase font-bold px-1.5 py-0 h-4 ${STYLE_GROUP_COLORS[s.group as StyleGroup] ||''}`}>
                               {STYLE_GROUP_LABELS[s.group as StyleGroup] || s.group}
                             </Badge>
                           </div>
@@ -660,10 +660,10 @@ function V2LandingBuilderContent() {
               <Button disabled={selectedProductIds.length === 0 || !selectedStyleId} onClick={handleNextStep} className="w-full h-14 rounded-2xl font-bold">Continuar al Enfoque <ArrowRight className="ml-2 h-5 w-5" /></Button>
             </Card>
             
-            <div className="bg-muted rounded-lg border-2 border-dashed flex flex-col items-center justify-center p-4 md:p-6 lg:p-12 text-center relative overflow-hidden">
+            <div className="bg-muted rounded-lg border border-dashed flex flex-col items-center justify-center p-4 md:p-6 lg:p-12 text-center relative overflow-hidden">
               {selectedStyleId ? (
                   <div className="max-w-sm w-full space-y-6 z-10">
-                    <div className="w-24 h-24 mx-auto bg-white rounded-3xl p-2 border-4 border-muted overflow-hidden relative">
+                    <div className="w-24 h-24 mx-auto bg-white rounded-xl p-2 border-4 border-muted overflow-hidden relative">
                       {selectedStyle?.thumbnail ? (
                         <img src={selectedStyle.thumbnail} alt={selectedStyle.name} className="w-full h-full object-cover rounded-xl" />
                       ) : (
@@ -679,7 +679,7 @@ function V2LandingBuilderContent() {
                     </div>
 
                     <div className="bg-primary/5 p-4 rounded-2xl text-left border border-primary/10">
-                      <p className="text-[10px] font-black uppercase text-primary mb-1">Cerebro de la IA para este estilo</p>
+                      <p className="text-[11px] font-black uppercase text-primary mb-1">Cerebro de la IA para este estilo</p>
                       <p className="text-xs text-foreground font-medium">
                         {selectedStyle?.aiWriterPersona || 'Tono directo, persuasivo y enfocado en la conversión.'}
                       </p>
@@ -688,7 +688,7 @@ function V2LandingBuilderContent() {
                     {/* Brand Selector */}
                     {selectedStyle?.brands && selectedStyle.brands.length > 0 && (
                       <div className="space-y-3 pt-3 border-t border-border">
-                        <p className="text-[10px] font-black uppercase text-muted-foreground">Brand Visual</p>
+                        <p className="text-[11px] font-black uppercase text-muted-foreground">Brand Visual</p>
                         <p className="text-xs text-muted-foreground">Elige el pack completo (tokens + tipografía + paleta)</p>
                         <div className="grid gap-2">
                           {selectedStyle.brands.map((brand: StyleBrand, i: number) => (
@@ -697,31 +697,31 @@ function V2LandingBuilderContent() {
                               type="button"
                               onClick={() => setSelectedBrand(brand)}
                               className={cn(
-                                "flex items-center gap-3 p-3 rounded-xl border-2 text-left transition-all",
+                                "flex items-center gap-3 p-3 rounded-xl border-2 text-left transition-[color,background-color,border-color,transform] duration-150 ease-out",
                                 selectedBrand?.name === brand.name ? "border-primary bg-primary/5 shadow-sm" : "border-muted bg-white hover:border-primary/20"
                               )}
                             >
-                              <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style={{ backgroundColor: brand.palette.primary }}>
+                              <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style={{ backgroundColor: brand?.palette?.primary || '#3B2D86' }}>
                                 <Palette className="h-5 w-5 text-white" />
                               </div>
                               <div className="flex-1 min-w-0">
-                                <p className={cn("font-bold text-sm", selectedBrand?.name === brand.name ? "text-primary" : "text-foreground")}>{brand.name}</p>
-                                <p className="text-[10px] text-muted-foreground truncate">{brand.description}</p>
-                                <div className="flex gap-1 mt-1 text-[9px]">
-                                  <span className="w-5 h-5 rounded-full border" style={{ backgroundColor: brand.palette.primary }} title="Primary" />
-                                  <span className="w-5 h-5 rounded-full border" style={{ backgroundColor: brand.palette.secondary }} title="Secondary" />
-                                  <span className="w-5 h-5 rounded-full border" style={{ backgroundColor: brand.palette.accent }} title="Accent" />
+                                <p className={cn("font-bold text-sm", selectedBrand?.name === brand?.name ? "text-primary" : "text-foreground")}>{brand?.name}</p>
+                                <p className="text-[11px] text-muted-foreground truncate">{brand?.description}</p>
+                                <div className="flex gap-1 mt-1 text-[11px]">
+                                  <span className="w-5 h-5 rounded-full border" style={{ backgroundColor: brand?.palette?.primary || '#3B2D86' }} title="Primary" />
+                                  <span className="w-5 h-5 rounded-full border" style={{ backgroundColor: brand?.palette?.secondary || '#F1F5F9' }} title="Secondary" />
+                                  <span className="w-5 h-5 rounded-full border" style={{ backgroundColor: brand?.palette?.accent || '#ec4899' }} title="Accent" />
                                 </div>
                               </div>
-                              <Badge variant={selectedBrand?.name === brand.name ? "default" : "outline"} className="text-[9px] font-bold">
-                                {selectedBrand?.name === brand.name ? 'Activo' : 'Aplicar'}
+                              <Badge variant={selectedBrand?.name === brand?.name ? "default" : "outline"} className="text-[11px] font-bold">
+                                {selectedBrand?.name === brand?.name ? 'Activo' : 'Aplicar'}
                               </Badge>
                             </button>
                           ))}
                           
                           {customBrands.length > 0 && (
                             <div className="mt-4 pt-4 border-t border-border">
-                              <p className="text-[10px] font-bold uppercase tracking-widest text-primary mb-3">Tus Brands Personalizados</p>
+                              <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-primary mb-3">Tus Brands Personalizados</p>
                               <div className="grid gap-2">
                                 {customBrands.map((brand: StyleBrand, i: number) => (
                                   <button
@@ -729,24 +729,24 @@ function V2LandingBuilderContent() {
                                     type="button"
                                     onClick={() => setSelectedBrand(brand)}
                                     className={cn(
-                                      "flex items-center gap-3 p-3 rounded-xl border-2 text-left transition-all",
-                                      selectedBrand?.name === brand.name ? "border-primary bg-primary/5 shadow-sm" : "border-muted bg-white hover:border-primary/20"
+                                      "flex items-center gap-3 p-3 rounded-xl border-2 text-left transition-[color,background-color,border-color,transform] duration-150 ease-out",
+                                      selectedBrand?.name === brand?.name ? "border-primary bg-primary/5 shadow-sm" : "border-muted bg-white hover:border-primary/20"
                                     )}
                                   >
-                                    <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style={{ backgroundColor: brand.palette.primary }}>
+                                    <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style={{ backgroundColor: brand?.palette?.primary || '#3B2D86' }}>
                                       <Palette className="h-5 w-5 text-white" />
                                     </div>
                                     <div className="flex-1 min-w-0">
-                                      <p className={cn("font-bold text-sm", selectedBrand?.name === brand.name ? "text-primary" : "text-foreground")}>{brand.name}</p>
-                                      <p className="text-[10px] text-muted-foreground truncate">{brand.description || 'Brand propio del tutor'}</p>
-                                      <div className="flex gap-1 mt-1 text-[9px]">
-                                        <span className="w-5 h-5 rounded-full border" style={{ backgroundColor: brand.palette.primary }} title="Primary" />
-                                        <span className="w-5 h-5 rounded-full border" style={{ backgroundColor: brand.palette.secondary }} title="Secondary" />
-                                        <span className="w-5 h-5 rounded-full border" style={{ backgroundColor: brand.palette.accent }} title="Accent" />
+                                      <p className={cn("font-bold text-sm", selectedBrand?.name === brand?.name ? "text-primary" : "text-foreground")}>{brand?.name}</p>
+                                      <p className="text-[11px] text-muted-foreground truncate">{brand?.description || 'Brand propio del tutor'}</p>
+                                      <div className="flex gap-1 mt-1 text-[11px]">
+                                        <span className="w-5 h-5 rounded-full border" style={{ backgroundColor: brand?.palette?.primary || '#3B2D86' }} title="Primary" />
+                                        <span className="w-5 h-5 rounded-full border" style={{ backgroundColor: brand?.palette?.secondary || '#F1F5F9' }} title="Secondary" />
+                                        <span className="w-5 h-5 rounded-full border" style={{ backgroundColor: brand?.palette?.accent || '#ec4899' }} title="Accent" />
                                       </div>
                                     </div>
-                                    <Badge variant={selectedBrand?.name === brand.name ? "default" : "outline"} className="text-[9px] font-bold">
-                                      {selectedBrand?.name === brand.name ? 'Activo' : 'Aplicar'}
+                                    <Badge variant={selectedBrand?.name === brand?.name ? "default" : "outline"} className="text-[11px] font-bold">
+                                      {selectedBrand?.name === brand?.name ? 'Activo' : 'Aplicar'}
                                     </Badge>
                                   </button>
                                 ))}
@@ -756,8 +756,8 @@ function V2LandingBuilderContent() {
                         </div>
                         {selectedBrand && (
                           <div className="p-3 bg-primary/5 rounded-xl border border-primary/10">
-                            <p className="text-[10px] font-bold uppercase text-primary mb-1">Brand Activo: {selectedBrand.name}</p>
-                            <p className="text-[10px] text-muted-foreground">Tokens: {selectedBrand.tokens.themeMode} · {selectedBrand.tokens.componentRadius} · {selectedBrand.typography.name} · Paleta: {selectedBrand.palette.name}</p>
+                            <p className="text-[11px] font-bold uppercase text-primary mb-1">Brand Activo: {selectedBrand.name}</p>
+                            <p className="text-[11px] text-muted-foreground">Tokens: {selectedBrand.tokens?.themeMode || 'light'} · {selectedBrand.tokens?.componentRadius || '0.75rem'} · {selectedBrand.typography?.name || 'Estándar'} · Paleta: {selectedBrand.palette?.name || 'Personalizada'}</p>
                           </div>
                         )}
                       </div>
@@ -771,7 +771,7 @@ function V2LandingBuilderContent() {
                   </div>
                 ) : (
                 <div className="max-w-xs space-y-4">
-                  <div className="w-20 h-20 bg-primary/10 rounded-3xl flex items-center justify-center mx-auto text-primary"><Rocket className="h-10 w-10" /></div>
+                  <div className="w-20 h-20 bg-primary/10 rounded-xl flex items-center justify-center mx-auto text-primary"><Rocket className="h-10 w-10" /></div>
                   <h3 className="text-2xl font-black text-foreground">Motor Atómico V2</h3>
                   <p className="text-sm text-muted-foreground font-medium">Selecciona un Estilo Visual a la izquierda para ver su ADN estratégico y previsualizar su diseño.</p>
                 </div>
@@ -789,13 +789,13 @@ function V2LandingBuilderContent() {
             <CardContent className="p-10">
               <div className="space-y-4 pt-2">
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase text-muted-foreground">Título de la Página</Label>
-                  <Input value={title} onChange={e => setTitle(e.target.value)} className="bg-secondary/10 border-none px-6 font-bold"  size="xl" />
+                  <Label className="text-[11px] font-black uppercase text-muted-foreground">Título de la Página</Label>
+                  <Input value={title} onChange={e => setTitle(e.target.value)} className="bg-secondary/10 px-6 font-bold"  size="xl" />
                 </div>
                 
                 <div className="space-y-2">
                   <div className="flex justify-between items-center">
-                    <Label className="text-[10px] font-black uppercase text-accent">Precio Base (Referencia para Copy AI)</Label>
+                    <Label className="text-[11px] font-black uppercase text-accent">Precio Base (Referencia para Copy AI)</Label>
                   </div>
                   <div className="relative">
                     <DollarSign className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-accent" />
@@ -822,20 +822,20 @@ function V2LandingBuilderContent() {
                       className="bg-accent/5 border-none pl-12 font-semibold text-muted-foreground" 
                      size="xl" />
                   </div>
-                  <p className="text-[9px] text-muted-foreground font-medium">Este precio se usará para redactar los textos. Abajo puedes desglosar el precio real por método de pago.</p>
+                  <p className="text-[11px] text-muted-foreground font-medium">Este precio se usará para redactar los textos. Abajo puedes desglosar el precio real por método de pago.</p>
                 </div>
               </div>
 
               {/* MEDIOS DE PAGO PERMITIDOS Y PRECIOS ESPECÍFICOS */}
               <div className="space-y-4">
                 <div className="flex justify-between items-center">
-                  <Label className="text-[10px] font-black uppercase text-muted-foreground">Medios de Pago y Precios Finales</Label>
-                  <Badge variant="outline" className="text-[8px] font-bold text-accent border-accent/20 h-5 px-2">Checkout</Badge>
+                  <Label className="text-[11px] font-black uppercase text-muted-foreground">Medios de Pago y Precios Finales</Label>
+                  <Badge variant="outline" className="text-[11px] font-bold text-accent border-accent/20 h-5 px-2">Checkout</Badge>
                 </div>
                 
                 <div className="grid md:grid-cols-2 gap-4">
                   {isMercadoPagoActive && (
-                    <div className={cn("p-4 rounded-2xl border-2 transition-all", allowedPaymentMethods.includes('mercadopago') ? 'bg-primary/10 border-primary shadow-sm' : 'bg-white border-border')}>
+                    <div className={cn("p-4 rounded-2xl border-2 transition-[color,background-color,border-color,transform] duration-150 ease-out", allowedPaymentMethods.includes('mercadopago') ? 'bg-primary/10 border-primary shadow-sm' : 'bg-white border-border')}>
                       <div className="flex items-center gap-3 mb-4">
                         <button
                           onClick={() => setAllowedPaymentMethods(prev => prev.includes('mercadopago') ? prev.filter(m => m !== 'mercadopago') : [...prev, 'mercadopago'])}
@@ -845,13 +845,13 @@ function V2LandingBuilderContent() {
                         </button>
                         <div>
                           <p className={cn("font-black text-sm", allowedPaymentMethods.includes('mercadopago') ? 'text-foreground' : 'text-muted-foreground')}>Mercado Pago</p>
-                          <p className="text-[10px] text-muted-foreground mt-0.5">Tarjetas, saldo, cuotas.</p>
+                          <p className="text-[11px] text-muted-foreground mt-0.5">Tarjetas, saldo, cuotas.</p>
                         </div>
                       </div>
                       
                       {allowedPaymentMethods.includes('mercadopago') && (
                         <div className="space-y-1">
-                          <Label className="text-[9px] font-bold text-primary uppercase">Precio Cobro MP</Label>
+                          <Label className="text-[11px] font-bold text-primary uppercase">Precio Cobro MP</Label>
                           <div className="relative">
                             <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary" />
                             <Input 
@@ -867,7 +867,7 @@ function V2LandingBuilderContent() {
                   )}
 
                   {isTransferActive && (
-                    <div className={cn("p-4 rounded-2xl border-2 transition-all", allowedPaymentMethods.includes('transfer') ? 'bg-primary/10 border-primary shadow-sm' : 'bg-white border-border')}>
+                    <div className={cn("p-4 rounded-2xl border-2 transition-[color,background-color,border-color,transform] duration-150 ease-out", allowedPaymentMethods.includes('transfer') ? 'bg-primary/10 border-primary shadow-sm' : 'bg-white border-border')}>
                       <div className="flex items-center gap-3 mb-4">
                         <button
                           onClick={() => setAllowedPaymentMethods(prev => prev.includes('transfer') ? prev.filter(m => m !== 'transfer') : [...prev, 'transfer'])}
@@ -877,13 +877,13 @@ function V2LandingBuilderContent() {
                         </button>
                         <div>
                           <p className={cn("font-black text-sm", allowedPaymentMethods.includes('transfer') ? 'text-foreground' : 'text-muted-foreground')}>Transferencia</p>
-                          <p className="text-[10px] text-muted-foreground mt-0.5">Aprobación manual</p>
+                          <p className="text-[11px] text-muted-foreground mt-0.5">Aprobación manual</p>
                         </div>
                       </div>
 
                       {allowedPaymentMethods.includes('transfer') && (
                         <div className="space-y-1">
-                          <Label className="text-[9px] font-bold text-primary uppercase">Precio Transferencia</Label>
+                          <Label className="text-[11px] font-bold text-primary uppercase">Precio Transferencia</Label>
                           <div className="relative">
                             <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary" />
                             <Input 
@@ -899,7 +899,7 @@ function V2LandingBuilderContent() {
                   )}
 
                   {isGetnetActive && (
-                    <div className={cn("p-4 rounded-2xl border-2 transition-all", allowedPaymentMethods.includes('getnet') ? 'bg-primary/10 border-primary shadow-sm' : 'bg-white border-border')}>
+                    <div className={cn("p-4 rounded-2xl border-2 transition-[color,background-color,border-color,transform] duration-150 ease-out", allowedPaymentMethods.includes('getnet') ? 'bg-primary/10 border-primary shadow-sm' : 'bg-white border-border')}>
                       <div className="flex items-center gap-3 mb-4">
                         <button
                           onClick={() => setAllowedPaymentMethods(prev => prev.includes('getnet') ? prev.filter(m => m !== 'getnet') : [...prev, 'getnet'])}
@@ -909,13 +909,13 @@ function V2LandingBuilderContent() {
                         </button>
                         <div>
                           <p className={cn("font-black text-sm", allowedPaymentMethods.includes('getnet') ? 'text-foreground' : 'text-muted-foreground')}>Getnet Santander</p>
-                          <p className="text-[10px] text-muted-foreground mt-0.5">Tarjetas bancarias (ARS)</p>
+                          <p className="text-[11px] text-muted-foreground mt-0.5">Tarjetas bancarias (ARS)</p>
                         </div>
                       </div>
 
                       {allowedPaymentMethods.includes('getnet') && (
                         <div className="space-y-1">
-                          <Label className="text-[9px] font-bold text-primary uppercase">Precio Getnet</Label>
+                          <Label className="text-[11px] font-bold text-primary uppercase">Precio Getnet</Label>
                           <div className="relative">
                             <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary" />
                             <Input 
@@ -931,7 +931,7 @@ function V2LandingBuilderContent() {
                   )}
 
                   {isStripeActive && (
-                    <div className={cn("p-4 rounded-2xl border-2 transition-all", allowedPaymentMethods.includes('stripe') ? 'bg-primary/10 border-primary shadow-sm' : 'bg-white border-border')}>
+                    <div className={cn("p-4 rounded-2xl border-2 transition-[color,background-color,border-color,transform] duration-150 ease-out", allowedPaymentMethods.includes('stripe') ? 'bg-primary/10 border-primary shadow-sm' : 'bg-white border-border')}>
                       <div className="flex items-center gap-3 mb-4">
                         <button
                           onClick={() => setAllowedPaymentMethods(prev => prev.includes('stripe') ? prev.filter(m => m !== 'stripe') : [...prev, 'stripe'])}
@@ -941,13 +941,13 @@ function V2LandingBuilderContent() {
                         </button>
                         <div>
                           <p className={cn("font-black text-sm", allowedPaymentMethods.includes('stripe') ? 'text-foreground' : 'text-muted-foreground')}>Stripe Internacional</p>
-                          <p className="text-[10px] text-muted-foreground mt-0.5">Alumnos en el exterior (USD)</p>
+                          <p className="text-[11px] text-muted-foreground mt-0.5">Alumnos en el exterior (USD)</p>
                         </div>
                       </div>
 
                       {allowedPaymentMethods.includes('stripe') && (
                         <div className="space-y-1">
-                          <Label className="text-[9px] font-bold text-primary uppercase">Precio Internacional (USD $)</Label>
+                          <Label className="text-[11px] font-bold text-primary uppercase">Precio Internacional (USD $)</Label>
                           <div className="relative">
                             <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary" />
                             <Input 
@@ -963,7 +963,7 @@ function V2LandingBuilderContent() {
                   )}
 
                   {isPaymentLinkActive && (
-                    <div className={cn("p-4 rounded-2xl border-2 transition-all sm:col-span-2", allowedPaymentMethods.includes('payment_link') ? 'bg-primary/10 border-primary shadow-sm' : 'bg-white border-border')}>
+                    <div className={cn("p-4 rounded-2xl border-2 transition-[color,background-color,border-color,transform] duration-150 ease-out sm:col-span-2", allowedPaymentMethods.includes('payment_link') ? 'bg-primary/10 border-primary shadow-sm' : 'bg-white border-border')}>
                       <div className="flex items-center gap-3 mb-4">
                         <button
                           type="button"
@@ -978,7 +978,7 @@ function V2LandingBuilderContent() {
                         </button>
                         <div>
                           <p className={cn("font-black text-sm", allowedPaymentMethods.includes('payment_link') ? 'text-foreground' : 'text-muted-foreground')}>Link de Pago Externo</p>
-                          <p className="text-[10px] text-muted-foreground mt-0.5">
+                          <p className="text-[11px] text-muted-foreground mt-0.5">
                             {hasTutorWhatsapp
                               ? 'Getnet Link & Pay, Nave, Ualá Bis, MP Link (URL propia de esta landing)'
                               : 'Requiere configurar tu número de WhatsApp en tu Perfil antes de habilitarlo'}
@@ -990,9 +990,9 @@ function V2LandingBuilderContent() {
                         <div className="space-y-3">
                           <div className="space-y-1">
                             <div className="flex items-center justify-between">
-                              <Label className="text-[9px] font-bold text-primary uppercase">URL del Link de Pago (HTTPS)</Label>
+                              <Label className="text-[11px] font-bold text-primary uppercase">URL del Link de Pago (HTTPS)</Label>
                               {paymentLinkUrl.trim() && validatePaymentLinkUrl(paymentLinkUrl).valid && (
-                                <span className="text-[10px] font-bold text-success">
+                                <span className="text-[11px] font-bold text-success">
                                   Detectado: {detectPaymentLinkProvider(paymentLinkUrl.trim())}
                                 </span>
                               )}
@@ -1007,7 +1007,7 @@ function V2LandingBuilderContent() {
                           </div>
                           <div className="grid grid-cols-2 gap-3">
                             <div className="space-y-1">
-                              <Label className="text-[9px] font-bold text-primary uppercase">Precio Link de Pago</Label>
+                              <Label className="text-[11px] font-bold text-primary uppercase">Precio Link de Pago</Label>
                               <div className="relative">
                                 <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary" />
                                 <Input
@@ -1019,7 +1019,7 @@ function V2LandingBuilderContent() {
                               </div>
                             </div>
                             <div className="space-y-1">
-                              <Label className="text-[9px] font-bold text-primary uppercase">Moneda</Label>
+                              <Label className="text-[11px] font-bold text-primary uppercase">Moneda</Label>
                               <select
                                 value={paymentLinkCurrency}
                                 onChange={e => setPaymentLinkCurrency(e.target.value as 'ARS' | 'USD')}
@@ -1050,7 +1050,7 @@ function V2LandingBuilderContent() {
               <div className="space-y-6">
                 <div className="flex justify-between items-center">
                   <div className="space-y-1">
-                    <Label className="text-[10px] font-black uppercase text-muted-foreground">Segmentación Estratégica (Buyer Persona)</Label>
+                    <Label className="text-[11px] font-black uppercase text-muted-foreground">Segmentación Estratégica (Buyer Persona)</Label>
                     <p className="text-xs text-muted-foreground">Describe a quién va dirigida esta landing, o elige un perfil.</p>
                   </div>
                   <Button onClick={handleGeneratePersonas} disabled={isGeneratingPersonas} variant="outline" size="sm" className="h-9 rounded-xl font-bold bg-primary/5 border-primary/20 text-primary hover:bg-primary/10">
@@ -1081,7 +1081,7 @@ function V2LandingBuilderContent() {
                         key={seg.id} 
                         onClick={handleToggle} 
                         className={cn(
-                          "relative p-4 rounded-2xl border-2 transition-all text-left group overflow-hidden", 
+                          "relative p-4 rounded-2xl border-2 transition-[color,background-color,border-color,transform] duration-150 ease-out text-left group overflow-hidden", 
                           isSelected ? "border-primary bg-primary/5 shadow-sm" : "border-muted bg-white hover:border-primary/20 hover:bg-muted"
                         )}
                       >
@@ -1089,7 +1089,7 @@ function V2LandingBuilderContent() {
                           <p className={cn("font-bold text-xs pr-6", isSelected ? "text-primary" : "text-foreground group-hover:text-primary")}>{seg.label}</p>
                           {isSelected && <CheckCircle2 className="h-4 w-4 text-primary absolute top-4 right-4" />}
                         </div>
-                        <p className="text-[9px] text-muted-foreground line-clamp-3 pr-4">{seg.desc}</p>
+                        <p className="text-[11px] text-muted-foreground line-clamp-3 pr-4">{seg.desc}</p>
                       </button>
                     );
                   })}
@@ -1104,11 +1104,11 @@ function V2LandingBuilderContent() {
                       <Globe className="h-4 w-4 text-primary" />
                     </div>
                     <div>
-                      <Label className="text-[10px] font-black uppercase text-foreground tracking-wider block">Idioma y Modismo del Contenido</Label>
-                      <p className="text-[10px] text-muted-foreground">La IA redactará los títulos, beneficios y llamados a la acción adaptados a este dialecto.</p>
+                      <Label className="text-[11px] font-black uppercase text-foreground tracking-wider block">Idioma y Modismo del Contenido</Label>
+                      <p className="text-[11px] text-muted-foreground">La IA redactará los títulos, beneficios y llamados a la acción adaptados a este dialecto.</p>
                     </div>
                   </div>
-                  <Badge variant="outline" className="text-[9px] font-bold text-primary border-primary/20 h-5 px-2">Dialecto AI</Badge>
+                  <Badge variant="outline" className="text-[11px] font-bold text-primary border-primary/20 h-5 px-2">Dialecto AI</Badge>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -1120,14 +1120,14 @@ function V2LandingBuilderContent() {
                         type="button"
                         onClick={() => setLanguage(lang.code)}
                         className={cn(
-                          "p-3.5 rounded-xl border-2 text-left transition-all relative overflow-hidden",
+                          "p-3.5 rounded-xl border-2 text-left transition-[color,background-color,border-color,transform] duration-150 ease-out relative overflow-hidden",
                           isSelected
                             ? "border-primary bg-primary/5 shadow-sm"
                             : "border-border bg-white hover:border-primary/20 hover:bg-muted/30"
                         )}
                       >
                         <div className="flex items-center justify-between mb-1.5">
-                          <span className="text-[10px] font-black px-1.5 py-0.5 rounded bg-muted text-foreground border border-border">
+                          <span className="text-[11px] font-black px-1.5 py-0.5 rounded bg-muted text-foreground border border-border">
                             {lang.badge}
                           </span>
                           {isSelected && <CheckCircle2 className="h-4 w-4 text-primary" />}
@@ -1135,7 +1135,7 @@ function V2LandingBuilderContent() {
                         <p className={cn("text-xs font-bold leading-snug", isSelected ? "text-primary" : "text-foreground")}>
                           {lang.label}
                         </p>
-                        <p className="text-[9px] text-muted-foreground mt-1 line-clamp-2">
+                        <p className="text-[11px] text-muted-foreground mt-1 line-clamp-2">
                           {lang.description}
                         </p>
                       </button>
@@ -1146,8 +1146,8 @@ function V2LandingBuilderContent() {
 
               <div className="space-y-6">
                 <div className="flex justify-between items-center">
-                  <Label className="text-[10px] font-black uppercase text-muted-foreground">Directivas Extras de Copy (Opcional)</Label>
-                  <Badge variant="outline" className="text-[8px] font-bold text-primary border-primary/20 h-5 px-2">Cerebro de Marketing</Badge>
+                  <Label className="text-[11px] font-black uppercase text-muted-foreground">Directivas Extras de Copy (Opcional)</Label>
+                  <Badge variant="outline" className="text-[11px] font-bold text-primary border-primary/20 h-5 px-2">Cerebro de Marketing</Badge>
                 </div>
                 <Textarea value={templateDirectives} onChange={e => setTemplateDirectives(e.target.value)} placeholder="Ej: Usa un tono muy técnico, enfócate en el ROI..." size="lg" className="bg-secondary/10 border-none p-6 text-sm font-medium" />
               </div>
@@ -1159,13 +1159,13 @@ function V2LandingBuilderContent() {
                     <CalendarDays className="h-5 w-5 text-primary" />
                   </div>
                   <div>
-                    <Label className="text-[10px] font-black uppercase text-primary tracking-widest block">Vigencia de la Promoción (Opcional)</Label>
-                    <p className="text-[9px] text-muted-foreground font-medium">La landing se bloqueará automáticamente fuera de este rango.</p>
+                    <Label className="text-[11px] font-black uppercase text-primary tracking-[0.08em] block">Vigencia de la Promoción (Opcional)</Label>
+                    <p className="text-[11px] text-muted-foreground font-medium">La landing se bloqueará automáticamente fuera de este rango.</p>
                   </div>
                 </div>
                 <div className="grid sm:grid-cols-2 gap-6">
                   <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase text-muted-foreground">Inicio (Desde)</Label>
+                    <Label className="text-[11px] font-black uppercase text-muted-foreground">Inicio (Desde)</Label>
                     <Input
                       type="datetime-local"
                       value={activeFrom}
@@ -1174,7 +1174,7 @@ function V2LandingBuilderContent() {
                      size="xl" />
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase text-muted-foreground">Fin (Hasta)</Label>
+                    <Label className="text-[11px] font-black uppercase text-muted-foreground">Fin (Hasta)</Label>
                     <Input
                       type="datetime-local"
                       value={activeUntil}
@@ -1192,15 +1192,15 @@ function V2LandingBuilderContent() {
                     <UserPlus className="h-5 w-5 text-success" />
                   </div>
                   <div>
-                    <Label className="text-[10px] font-black uppercase text-success tracking-widest block">Asignar a un Referido (Embajador)</Label>
-                    <p className="text-[9px] text-muted-foreground font-medium">Opcional. Todos los leads de esta landing se atribuirán a este referido.</p>
+                    <Label className="text-[11px] font-black uppercase text-success tracking-[0.08em] block">Asignar a un Referido (Embajador)</Label>
+                    <p className="text-[11px] text-muted-foreground font-medium">Opcional. Todos los leads de esta landing se atribuirán a este referido.</p>
                   </div>
                 </div>
 
                 {referidos.length === 0 ? (
                   <div className="p-6 rounded-2xl bg-muted border border-dashed border-border text-center">
                     <p className="text-xs text-muted-foreground font-medium">No hay usuarios con rol <span className="font-black text-muted-foreground">'referido'</span> en el sistema aún.</p>
-                    <p className="text-[9px] text-muted-foreground mt-1">Puedes asignar el rol 'referido' a cualquier usuario desde el panel de administración.</p>
+                    <p className="text-[11px] text-muted-foreground mt-1">Puedes asignar el rol 'referido' a cualquier usuario desde el panel de administración.</p>
                   </div>
                 ) : (
                   <div className="grid gap-2 max-h-48 overflow-y-auto pr-1">
@@ -1208,7 +1208,7 @@ function V2LandingBuilderContent() {
                     <button
                       onClick={() => setReferidoId('')}
                       className={cn(
-                        'flex items-center gap-3 p-3 rounded-xl border-2 transition-all text-left',
+                        'flex items-center gap-3 p-3 rounded-xl border-2 transition-[color,background-color,border-color,transform] duration-150 ease-out text-left',
                         !referidoId ? 'bg-muted border-muted-foreground' : 'bg-white border-muted hover:border-border'
                       )}
                     >
@@ -1220,7 +1220,7 @@ function V2LandingBuilderContent() {
                         key={r.id}
                         onClick={() => setReferidoId(r.id)}
                         className={cn(
-                          'flex items-center gap-3 p-3 rounded-xl border-2 transition-all text-left',
+                          'flex items-center gap-3 p-3 rounded-xl border-2 transition-[color,background-color,border-color,transform] duration-150 ease-out text-left',
                           referidoId === r.id ? 'bg-success/10 border-success shadow-sm' : 'bg-white border-muted hover:border-success/20'
                         )}
                       >
@@ -1229,7 +1229,7 @@ function V2LandingBuilderContent() {
                         </div>
                         <div className="min-w-0">
                           <p className="text-xs font-black text-foreground truncate">{r.displayName}</p>
-                          <p className="text-[9px] text-muted-foreground truncate">{r.email}</p>
+                          <p className="text-[11px] text-muted-foreground truncate">{r.email}</p>
                         </div>
                         {referidoId === r.id && <CheckCircle2 className="h-4 w-4 text-success ml-auto shrink-0" />}
                       </button>
@@ -1241,7 +1241,7 @@ function V2LandingBuilderContent() {
               {/* ─── ESTRUCTURA DE LA LANDING ─── */}
               <div className="space-y-6 pt-6 border-t border-muted">
                 <div className="space-y-1">
-                  <Label className="text-[10px] font-black uppercase text-muted-foreground">Estructura de la Landing (Secciones)</Label>
+                  <Label className="text-[11px] font-black uppercase text-muted-foreground">Estructura de la Landing (Secciones)</Label>
                   <p className="text-xs text-muted-foreground">Configura los bloques que quieres que la IA escriba. Lo que no actives aquí, no será generado.</p>
                 </div>
                 
@@ -1251,16 +1251,16 @@ function V2LandingBuilderContent() {
                     const isActive = instances.length > 0;
                     
                     return (
-                      <div key={sec.id} className={cn("flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-2xl border-2 transition-all gap-4", isActive ? "border-primary/30 bg-white shadow-sm" : "border-muted bg-muted/50")}>
+                      <div key={sec.id} className={cn("flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-2xl border-2 transition-[color,background-color,border-color,transform] duration-150 ease-out gap-4", isActive ? "border-primary/30 bg-white shadow-sm" : "border-muted bg-muted/50")}>
                         <div className="flex-1">
                           <div className="flex flex-wrap items-center gap-2 mb-1">
                             <p className={cn("font-bold text-sm", isActive ? "text-foreground" : "text-muted-foreground")}>{sec.name}</p>
-                            {sec.required && <Badge variant="secondary" className="text-[8px] uppercase tracking-widest bg-warn/15 text-warn">Obligatoria</Badge>}
-                            {sec.isRepeatable && <Badge variant="outline" className="text-[8px] uppercase tracking-widest text-muted-foreground">Multi-Instancia</Badge>}
-                            {(sec.contentType === 'mixed' || sec.contentType === 'image') && <Badge variant="outline" className="text-[8px] uppercase tracking-widest text-blue-600 bg-blue-50 border-blue-200">Genera Imagen</Badge>}
-                            {sec.contentType === 'text' && <Badge variant="outline" className="text-[8px] uppercase tracking-widest text-muted-foreground">Solo Texto</Badge>}
+                            {sec.required && <Badge variant="secondary" className="text-[11px] uppercase tracking-[0.08em] bg-warn/15 text-warn">Obligatoria</Badge>}
+                            {sec.isRepeatable && <Badge variant="outline" className="text-[11px] uppercase tracking-[0.08em] text-muted-foreground">Multi-Instancia</Badge>}
+                            {(sec.contentType === 'mixed' || sec.contentType === 'image') && <Badge variant="outline" className="text-[11px] uppercase tracking-[0.08em] text-blue-600 bg-blue-50 border-blue-200">Genera Imagen</Badge>}
+                            {sec.contentType === 'text' && <Badge variant="outline" className="text-[11px] uppercase tracking-[0.08em] text-muted-foreground">Solo Texto</Badge>}
                           </div>
-                          <p className="text-[10px] text-muted-foreground leading-relaxed mt-1">{sec.description}</p>
+                          <p className="text-[11px] text-muted-foreground leading-relaxed mt-1">{sec.description}</p>
                         </div>
                         
                         <div className="flex items-center gap-3 shrink-0">
@@ -1311,8 +1311,8 @@ function V2LandingBuilderContent() {
               </div>
               
               <div className="pt-6">
-                <Button onClick={handleGenerate} disabled={isGenerating || !targetAudience || (basePrice > 0 && allowedPaymentMethods.length === 0)} className="w-full h-24 rounded-lg font-bold text-2xl bg-foreground group transition-all">
-                {isGenerating ? <Loader2 className="animate-spin mr-3 h-10 w-10" /> : <Wand2 className="mr-3 h-10 w-10 text-accent group-hover:rotate-12 transition-transform" />}
+                <Button onClick={handleGenerate} disabled={isGenerating || !targetAudience || (basePrice > 0 && allowedPaymentMethods.length === 0)} className="w-full h-24 rounded-lg font-bold text-2xl bg-foreground group transition-[color,background-color,border-color,transform] duration-150 ease-out">
+                {isGenerating ? <Loader2 className="animate-spin mr-3 h-10 w-10" /> : <Wand2 className="mr-3 h-10 w-10 text-accent transition-transform" />}
                 {isGenerating ? "Generando y Guardando..." : "Autogenerar Landing y Guardar"}
               </Button>
               </div>

@@ -398,11 +398,11 @@ export default function AdminAdnsPage() {
             ) : selectedAdnSummary && (
               <div className="space-y-8 py-4">
                 <div className="grid grid-cols-2 gap-6">
-                  <div className="bg-muted p-6 rounded-3xl space-y-1">
+                  <div className="bg-muted p-6 rounded-xl space-y-1">
                     <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Total Slices</p>
                     <p className="text-3xl font-bold">{selectedAdnSummary.totalSlices}</p>
                   </div>
-                  <div className="bg-muted p-6 rounded-3xl space-y-1">
+                  <div className="bg-muted p-6 rounded-xl space-y-1">
                     <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Duración Est.</p>
                     <p className="text-3xl font-bold">{selectedAdnSummary.totalDuration}s</p>
                   </div>
@@ -464,7 +464,7 @@ export default function AdminAdnsPage() {
                       <Button 
                         variant={!isFullMode ? "secondary" : "ghost"} 
                         size="sm" 
-                        className={cn("h-7 px-3 rounded-lg text-[9px] uppercase font-black transition-all", !isFullMode ? "shadow-sm bg-white text-success" : "text-muted-foreground")}
+                        className={cn("h-7 px-3 rounded-lg text-[9px] uppercase font-black transition-[color,background-color] duration-150 ease-out", !isFullMode ? "bg-card text-success border border-border" : "text-muted-foreground")}
                         onClick={() => setIsFullMode(false)}
                       >
                         Rápido (3s)
@@ -472,7 +472,7 @@ export default function AdminAdnsPage() {
                       <Button 
                         variant={isFullMode ? "secondary" : "ghost"} 
                         size="sm" 
-                        className={cn("h-7 px-3 rounded-lg text-[9px] uppercase font-black transition-all", isFullMode ? "shadow-sm bg-white text-success" : "text-muted-foreground")}
+                        className={cn("h-7 px-3 rounded-lg text-[9px] uppercase font-black transition-[color,background-color] duration-150 ease-out", isFullMode ? "bg-card text-success border border-border" : "text-muted-foreground")}
                         onClick={() => setIsFullMode(true)}
                       >
                         Completo
@@ -486,7 +486,7 @@ export default function AdminAdnsPage() {
                         key={fmt}
                         variant="outline"
                         className={cn(
-                          "h-16 rounded-2xl border-2 flex flex-col gap-1 transition-all",
+                          "h-16 rounded-xl border flex flex-col gap-1 transition-[color,background-color,border-color] duration-150 ease-out",
                           isSmokeTesting === (isFullMode ? 'FULL' : fmt) ? "border-success bg-success/10" : "hover:border-success hover:bg-success/10"
                         )}
                         onClick={() => handleSmokeTest(fmt, isFullMode)}
@@ -589,7 +589,7 @@ export default function AdminAdnsPage() {
               </DialogTitle>
             </DialogHeader>
             <div className="space-y-6 mb-8">
-              <div className="p-8 border-2 border-dashed border-border rounded-3xl text-center hover:border-success/50 transition-colors bg-muted/50">
+              <div className="p-8 border border-dashed border-border rounded-xl text-center hover:border-success/50 transition-colors bg-muted/50">
                 <Input 
                   id="adn-zip"
                   type="file" 

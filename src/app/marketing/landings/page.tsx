@@ -740,7 +740,7 @@ export default function SalesLandingsDashboardPage() {
           </div>
           <Button
             onClick={() => router.push('/marketing/landings/v2-build')}
-            className="h-12 px-8 rounded-2xl font-bold flex items-center gap-2 bg-primary hover:bg-primary/90 transition-all shadow-md shadow-primary/20"
+            className="h-12 px-8 rounded-2xl font-bold flex items-center gap-2 bg-primary hover:bg-primary/90 transition-[color,background-color,border-color,transform] duration-150 ease-out shadow-md "
           >
             <Plus className="h-4 w-4" /> Nueva Landing
           </Button>
@@ -752,7 +752,7 @@ export default function SalesLandingsDashboardPage() {
             <button
               onClick={() => setScopeTab('tutor')}
               className={cn(
-                "px-5 py-2 text-sm font-bold rounded-xl transition-all flex items-center gap-2",
+                "px-5 py-2 text-sm font-bold rounded-xl transition-[color,background-color,border-color,transform] duration-150 ease-out flex items-center gap-2",
                 scopeTab === 'tutor'
                   ? "bg-white shadow-sm text-foreground"
                   : "text-muted-foreground hover:text-foreground"
@@ -770,7 +770,7 @@ export default function SalesLandingsDashboardPage() {
             <button
               onClick={() => setScopeTab('embajador')}
               className={cn(
-                "px-5 py-2 text-sm font-bold rounded-xl transition-all flex items-center gap-2",
+                "px-5 py-2 text-sm font-bold rounded-xl transition-[color,background-color,border-color,transform] duration-150 ease-out flex items-center gap-2",
                 scopeTab === 'embajador'
                   ? "bg-white shadow-sm text-foreground"
                   : "text-muted-foreground hover:text-foreground"
@@ -790,7 +790,7 @@ export default function SalesLandingsDashboardPage() {
           <button
             onClick={() => setShowArchived(prev => !prev)}
             className={cn(
-              "flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-xl border transition-all",
+              "flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-xl border transition-[color,background-color,border-color,transform] duration-150 ease-out",
               showArchived
                 ? "bg-secondary text-foreground border-border shadow-xs"
                 : "text-muted-foreground border-dashed border-border/70 hover:bg-muted"
@@ -800,7 +800,7 @@ export default function SalesLandingsDashboardPage() {
             <Archive className="h-3.5 w-3.5" />
             <span>{showArchived ? 'Ocultar Archivadas' : 'Ver Archivadas'}</span>
             {archivedCount > 0 && (
-              <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-muted font-bold text-muted-foreground">
+              <span className="text-[11px] px-1.5 py-0.2 rounded-full bg-muted font-bold text-muted-foreground">
                 {archivedCount}
               </span>
             )}
@@ -832,7 +832,7 @@ export default function SalesLandingsDashboardPage() {
             ))}
           </div>
         ) : !groupedByCourse || Object.keys(groupedByCourse).length === 0 ? (
-          <div className="py-24 text-center bg-secondary/5 rounded-3xl border-2 border-dashed">
+          <div className="py-24 text-center bg-secondary/5 rounded-xl border border-dashed">
             <Layout className="h-14 w-14 text-muted-foreground/30 mx-auto mb-4" />
             <h3 className="text-lg font-bold text-muted-foreground mb-1">
               {searchTerm ? 'Sin resultados' : 'No hay landings creadas'}
@@ -885,7 +885,7 @@ export default function SalesLandingsDashboardPage() {
                         <div className="flex items-center gap-2.5 flex-wrap">
                           <p className="font-extrabold text-foreground text-base tracking-tight leading-snug">{group.courseName}</p>
                           <span className={cn(
-                            "text-[10px] font-bold px-2.5 py-0.5 rounded-full border shadow-2xs",
+                            "text-[11px] font-bold px-2.5 py-0.5 rounded-full border shadow-2xs",
                             group.pendingCount >= 5
                               ? "bg-danger text-white border-danger font-black"
                               : "bg-background text-foreground/80 border-border"
@@ -919,7 +919,7 @@ export default function SalesLandingsDashboardPage() {
                         {Array.from(new Set(group.pages.map((p: any) => p.landingType || p.type))).map((lt: any) => {
                           const info = getPageTypeInfo({ landingType: lt, type: lt, referidoId: null });
                           return (
-                            <span key={lt} className={cn('text-[10px] font-bold px-2 py-0.5 rounded-full', info.color)}>
+                            <span key={lt} className={cn('text-[11px] font-bold px-2 py-0.5 rounded-full', info.color)}>
                               {info.label}
                             </span>
                           );
@@ -938,24 +938,24 @@ export default function SalesLandingsDashboardPage() {
                       {/* Cabecera de tabla */}
                       {scopeTab === 'tutor' ? (
                         <div className="grid grid-cols-[1fr_auto_auto_auto_auto_auto_auto_auto] items-center gap-4 px-6 py-2.5 bg-slate-50 dark:bg-slate-900/60 border-b border-border/40 min-w-[850px]">
-                          <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Landing</span>
-                          <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground w-28 text-center">Estado</span>
-                          <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground w-24 text-center hidden sm:block">Tipo</span>
-                          <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground w-16 text-center hidden md:block">Inicio</span>
-                          <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground w-16 text-center hidden md:block">Fin</span>
-                          <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground w-28 text-center hidden lg:block">Relevo</span>
-                          <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground w-20 text-center hidden md:block">Precio</span>
-                          <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground w-48 text-right">Acciones</span>
+                          <span className="text-[11px] font-black uppercase tracking-[0.08em] text-muted-foreground">Landing</span>
+                          <span className="text-[11px] font-black uppercase tracking-[0.08em] text-muted-foreground w-28 text-center">Estado</span>
+                          <span className="text-[11px] font-black uppercase tracking-[0.08em] text-muted-foreground w-24 text-center hidden sm:block">Tipo</span>
+                          <span className="text-[11px] font-black uppercase tracking-[0.08em] text-muted-foreground w-16 text-center hidden md:block">Inicio</span>
+                          <span className="text-[11px] font-black uppercase tracking-[0.08em] text-muted-foreground w-16 text-center hidden md:block">Fin</span>
+                          <span className="text-[11px] font-black uppercase tracking-[0.08em] text-muted-foreground w-28 text-center hidden lg:block">Relevo</span>
+                          <span className="text-[11px] font-black uppercase tracking-[0.08em] text-muted-foreground w-20 text-center hidden md:block">Precio</span>
+                          <span className="text-[11px] font-black uppercase tracking-[0.08em] text-muted-foreground w-48 text-right">Acciones</span>
                         </div>
                       ) : (
                         <div className="grid grid-cols-[1fr_auto_auto_auto_auto_auto_auto] items-center gap-4 px-6 py-2.5 bg-slate-50 dark:bg-slate-900/60 border-b border-border/40 min-w-[750px]">
-                          <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Landing</span>
-                          <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground w-28 text-center">Estado</span>
-                          <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground w-32 text-center hidden md:block">Embajador</span>
-                          <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground w-16 text-center hidden md:block">Inicio</span>
-                          <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground w-16 text-center hidden md:block">Fin</span>
-                          <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground w-20 text-center hidden md:block">Precio</span>
-                          <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground w-44 text-right">Acciones</span>
+                          <span className="text-[11px] font-black uppercase tracking-[0.08em] text-muted-foreground">Landing</span>
+                          <span className="text-[11px] font-black uppercase tracking-[0.08em] text-muted-foreground w-28 text-center">Estado</span>
+                          <span className="text-[11px] font-black uppercase tracking-[0.08em] text-muted-foreground w-32 text-center hidden md:block">Embajador</span>
+                          <span className="text-[11px] font-black uppercase tracking-[0.08em] text-muted-foreground w-16 text-center hidden md:block">Inicio</span>
+                          <span className="text-[11px] font-black uppercase tracking-[0.08em] text-muted-foreground w-16 text-center hidden md:block">Fin</span>
+                          <span className="text-[11px] font-black uppercase tracking-[0.08em] text-muted-foreground w-20 text-center hidden md:block">Precio</span>
+                          <span className="text-[11px] font-black uppercase tracking-[0.08em] text-muted-foreground w-44 text-right">Acciones</span>
                         </div>
                       )}
 
@@ -991,7 +991,7 @@ export default function SalesLandingsDashboardPage() {
                               <div className="flex items-center gap-2">
                                 <p className="font-bold text-sm text-foreground truncate leading-tight">{page.title || 'Sin título'}</p>
                                 {effectiveStatus === 'activa' && scopeTab === 'tutor' && (
-                                  <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase px-1.5 py-0.2 rounded-full bg-success/15 text-success border border-success/30">
+                                  <span className="inline-flex items-center gap-1 text-[11px] font-black uppercase px-1.5 py-0.2 rounded-full bg-success/15 text-success border border-success/30">
                                     Vigente
                                   </span>
                                 )}
@@ -999,12 +999,12 @@ export default function SalesLandingsDashboardPage() {
                               <div className="flex flex-wrap gap-1.5 mt-1.5">
                                 <button
                                   onClick={() => window.open(`/v/${page.id}${effectiveStatus === 'pendiente' ? '?preview=true' : ''}`, '_blank')}
-                                  className="flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-muted hover:bg-primary/10 hover:text-primary text-muted-foreground transition-colors"
+                                  className="flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-muted hover:bg-primary/10 hover:text-primary text-muted-foreground transition-colors"
                                 >
                                   <ExternalLink className="h-2.5 w-2.5" />
                                   {effectiveStatus === 'pendiente' ? 'Previsualizar' : 'Ver Landing'}
                                 </button>
-                                <span className="text-[10px] text-muted-foreground">
+                                <span className="text-[11px] text-muted-foreground">
                                   Creada: {formatDate(page.createdAt)}
                                 </span>
                               </div>
@@ -1012,7 +1012,7 @@ export default function SalesLandingsDashboardPage() {
 
                             {/* Estado */}
                             <div className="w-28 text-center flex justify-center">
-                              <span className={cn('inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-1 rounded-full border', statusBadge.color)}>
+                              <span className={cn('inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full border', statusBadge.color)}>
                                 <StatusBadgeIcon className="h-3 w-3" />
                                 {statusBadge.label}
                               </span>
@@ -1023,7 +1023,7 @@ export default function SalesLandingsDashboardPage() {
                               <>
                                 {/* Tipo */}
                                 <div className="w-24 justify-center hidden sm:flex">
-                                  <span className={cn('flex items-center gap-1 text-[10px] font-bold px-2.5 py-1 rounded-full', typeInfo.color)}>
+                                  <span className={cn('flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full', typeInfo.color)}>
                                     <TypeIcon className="h-3 w-3" />
                                     {typeInfo.label}
                                   </span>
@@ -1031,14 +1031,14 @@ export default function SalesLandingsDashboardPage() {
 
                                 {/* Inicio */}
                                 <div className="w-16 text-center hidden md:block">
-                                  <span className="text-[10px] font-bold text-muted-foreground">
+                                  <span className="text-[11px] font-bold text-muted-foreground">
                                     {formatDate(page.activeFrom)}
                                   </span>
                                 </div>
 
                                 {/* Fin */}
                                 <div className="w-16 text-center hidden md:block">
-                                  <span className="text-[10px] font-bold text-muted-foreground">
+                                  <span className="text-[11px] font-bold text-muted-foreground">
                                     {formatDate(page.activeUntil)}
                                   </span>
                                 </div>
@@ -1049,7 +1049,7 @@ export default function SalesLandingsDashboardPage() {
                                     <button
                                       onClick={() => handleOpenEditFallback(page)}
                                       title="Hacé clic para cambiar la landing de relevo al vencer"
-                                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border border-border/70 hover:border-primary/50 hover:bg-primary/5 transition-all text-[11px] font-semibold max-w-full truncate text-foreground group"
+                                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border border-border/70 hover:border-primary/50 hover:bg-primary/5 transition-[color,background-color,border-color,transform] duration-150 ease-out text-[11px] font-semibold max-w-full truncate text-foreground group"
                                     >
                                       <span className="truncate">
                                         {fallbackPage ? fallbackPage.title : (page.fallbackLandingId ? 'ID ' + page.fallbackLandingId.substring(0, 6) : 'Ninguna')}
@@ -1075,14 +1075,14 @@ export default function SalesLandingsDashboardPage() {
 
                                 {/* Inicio */}
                                 <div className="w-16 text-center hidden md:block">
-                                  <span className="text-[10px] font-bold text-muted-foreground">
+                                  <span className="text-[11px] font-bold text-muted-foreground">
                                     {formatDate(page.activeFrom)}
                                   </span>
                                 </div>
 
                                 {/* Fin */}
                                 <div className="w-16 text-center hidden md:block">
-                                  <span className="text-[10px] font-bold text-muted-foreground">
+                                  <span className="text-[11px] font-bold text-muted-foreground">
                                     {formatDate(page.activeUntil)}
                                   </span>
                                 </div>
@@ -1194,7 +1194,7 @@ export default function SalesLandingsDashboardPage() {
                                 className={cn(
                                   'h-8 w-8 rounded-xl flex items-center justify-center transition-colors',
                                   isConfirmDelete
-                                    ? 'text-white bg-danger animate-pulse shadow-lg shadow-danger/20'
+                                    ? 'text-white bg-danger animate-pulse '
                                     : 'text-muted-foreground hover:text-danger hover:bg-danger/10'
                                 )}
                               >
@@ -1245,10 +1245,10 @@ export default function SalesLandingsDashboardPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
                   {/* Accesos */}
                   <div className="bg-primary/10/50 border border-primary/15/50 rounded-2xl p-4 relative overflow-hidden group">
-                    <div className="absolute -right-2 -bottom-2 opacity-5 text-primary group-hover:scale-110 transition-transform">
+                    <div className="absolute -right-2 -bottom-2 opacity-5 text-primary group- transition-transform">
                       <MousePointer2 className="h-16 w-16" />
                     </div>
-                    <p className="text-[10px] font-black uppercase tracking-wider text-primary">Accesos (Clics)</p>
+                    <p className="text-[11px] font-black uppercase tracking-wider text-primary">Accesos (Clics)</p>
                     <p className="text-3xl font-black text-foreground mt-1">
                       {Math.max(selectedStatsPage?.stats?.totalClicks || 0, statsLeads.length, selectedStatsPage?.stats?.conversions || 0).toLocaleString()}
                     </p>
@@ -1256,10 +1256,10 @@ export default function SalesLandingsDashboardPage() {
 
                   {/* Leads */}
                   <div className="bg-primary/10/50 border border-primary/15/50 rounded-2xl p-4 relative overflow-hidden group">
-                    <div className="absolute -right-2 -bottom-2 opacity-5 text-primary group-hover:scale-110 transition-transform">
+                    <div className="absolute -right-2 -bottom-2 opacity-5 text-primary group- transition-transform">
                       <Users className="h-16 w-16" />
                     </div>
-                    <p className="text-[10px] font-black uppercase tracking-wider text-primary">Leads Obtenidos</p>
+                    <p className="text-[11px] font-black uppercase tracking-wider text-primary">Leads Obtenidos</p>
                     <p className="text-3xl font-black text-foreground mt-1">
                       {statsLeads.length.toLocaleString()}
                     </p>
@@ -1267,10 +1267,10 @@ export default function SalesLandingsDashboardPage() {
 
                   {/* Ventas */}
                   <div className="bg-success/10/50 border border-success/15/50 rounded-2xl p-4 relative overflow-hidden group">
-                    <div className="absolute -right-2 -bottom-2 opacity-5 text-success group-hover:scale-110 transition-transform">
+                    <div className="absolute -right-2 -bottom-2 opacity-5 text-success group- transition-transform">
                       <Target className="h-16 w-16" />
                     </div>
-                    <p className="text-[10px] font-black uppercase tracking-wider text-success">Ventas Realizadas</p>
+                    <p className="text-[11px] font-black uppercase tracking-wider text-success">Ventas Realizadas</p>
                     <p className="text-3xl font-black text-foreground mt-1">
                       {(selectedStatsPage?.stats?.conversions || 0).toLocaleString()}
                     </p>
@@ -1278,10 +1278,10 @@ export default function SalesLandingsDashboardPage() {
 
                   {/* Tasa de conversión */}
                   <div className="bg-warn/10/50 border border-warn/15/50 rounded-2xl p-4 relative overflow-hidden group">
-                    <div className="absolute -right-2 -bottom-2 opacity-5 text-warn group-hover:scale-110 transition-transform">
+                    <div className="absolute -right-2 -bottom-2 opacity-5 text-warn group- transition-transform">
                       <TrendingUp className="h-16 w-16" />
                     </div>
-                    <p className="text-[10px] font-black uppercase tracking-wider text-warn">Conversion Rate (CR)</p>
+                    <p className="text-[11px] font-black uppercase tracking-wider text-warn">Conversion Rate (CR)</p>
                     <p className="text-3xl font-black text-foreground mt-1">
                       {(() => {
                         const clicks = Math.max(selectedStatsPage?.stats?.totalClicks || 0, statsLeads.length, selectedStatsPage?.stats?.conversions || 0);
@@ -1308,7 +1308,7 @@ export default function SalesLandingsDashboardPage() {
                     <div className="border border-muted rounded-2xl overflow-hidden shadow-sm bg-white">
                       <div className="overflow-x-auto max-h-[300px] overflow-y-auto">
                         <table className="w-full text-sm text-left">
-                          <thead className="text-[10px] text-muted-foreground uppercase bg-muted font-black tracking-widest border-b border-muted sticky top-0 z-10">
+                          <thead className="text-[11px] text-muted-foreground uppercase bg-muted font-black tracking-[0.08em] border-b border-muted sticky top-0 z-10">
                             <tr>
                               <th className="px-5 py-3">Estudiante</th>
                               <th className="px-5 py-3">Fecha</th>
@@ -1337,11 +1337,11 @@ export default function SalesLandingsDashboardPage() {
                                     </td>
                                     <td className="px-5 py-3.5 text-right">
                                       {lead.status === 'converted' ? (
-                                        <Badge className="bg-success/10 text-success hover:bg-success/10 border-none font-bold text-[10px]">
+                                        <Badge className="bg-success/10 text-success hover:bg-success/10 border-none font-bold text-[11px]">
                                           <CheckCircle2 className="h-3 w-3 mr-1" /> Convertido
                                         </Badge>
                                       ) : (
-                                        <Badge className="bg-warn/10 text-warn hover:bg-warn/10 border-none font-bold text-[10px]">
+                                        <Badge className="bg-warn/10 text-warn hover:bg-warn/10 border-none font-bold text-[11px]">
                                           <Clock className="h-3 w-3 mr-1" /> Pendiente
                                         </Badge>
                                       )}
@@ -1361,7 +1361,7 @@ export default function SalesLandingsDashboardPage() {
                     <div className="border border-muted rounded-2xl overflow-hidden shadow-sm bg-white">
                       <div className="overflow-x-auto max-h-[300px] overflow-y-auto">
                         <table className="w-full text-sm text-left">
-                          <thead className="text-[10px] text-muted-foreground uppercase bg-muted font-black tracking-widest border-b border-muted sticky top-0 z-10">
+                          <thead className="text-[11px] text-muted-foreground uppercase bg-muted font-black tracking-[0.08em] border-b border-muted sticky top-0 z-10">
                             <tr>
                               <th className="px-5 py-3">Alumno</th>
                               <th className="px-5 py-3">Fecha Compra</th>
@@ -1384,7 +1384,7 @@ export default function SalesLandingsDashboardPage() {
                                   <tr key={enroll.id} className="hover:bg-muted/50 transition-colors">
                                     <td className="px-5 py-3.5">
                                       <div className="font-bold text-foreground">{enroll.inviteEmail}</div>
-                                      <div className="text-[10px] text-muted-foreground">ID: {enroll.studentId}</div>
+                                      <div className="text-[11px] text-muted-foreground">ID: {enroll.studentId}</div>
                                     </td>
                                     <td className="px-5 py-3.5 text-muted-foreground text-xs font-semibold">
                                       {date}
@@ -1393,7 +1393,7 @@ export default function SalesLandingsDashboardPage() {
                                       {enroll.paymentId || 'N/A'}
                                     </td>
                                     <td className="px-5 py-3.5 text-right">
-                                      <Badge className="bg-primary/10 text-primary hover:bg-primary/10 border-none font-bold text-[10px]">
+                                      <Badge className="bg-primary/10 text-primary hover:bg-primary/10 border-none font-bold text-[11px]">
                                         {enroll.status === 'active' ? 'Activo' : enroll.status}
                                       </Badge>
                                     </td>
@@ -1503,7 +1503,7 @@ export default function SalesLandingsDashboardPage() {
                 <div className="flex items-center gap-3 px-4 py-3 rounded-2xl bg-muted border border-muted">
                   <Clock className="h-4 w-4 text-muted-foreground shrink-0" />
                   <div>
-                    <p className="text-[10px] font-black uppercase tracking-wider text-muted-foreground">Vencimiento actual</p>
+                    <p className="text-[11px] font-black uppercase tracking-wider text-muted-foreground">Vencimiento actual</p>
                     <p className="text-sm font-bold text-foreground">
                       {formatDate(extendingPage.activeUntil, "dd 'de' MMMM yyyy, HH:mm", { locale: es })}
                     </p>
@@ -1535,7 +1535,7 @@ export default function SalesLandingsDashboardPage() {
               <Button
                 onClick={handleExtend}
                 disabled={isExtending || !newEndDate}
-                className="rounded-xl bg-warn hover:bg-warn text-white font-bold shadow-md shadow-warn/20"
+                className="rounded-xl bg-warn hover:bg-warn text-white font-bold shadow-md "
               >
                 {isExtending
                   ? <Loader2 className="h-4 w-4 animate-spin" />
@@ -1568,11 +1568,11 @@ export default function SalesLandingsDashboardPage() {
                 <p className="text-xs font-black uppercase tracking-wider text-muted-foreground">Landing a Activar</p>
                 <p className="text-sm font-bold text-foreground">{activatingPage?.title}</p>
                 <div className="flex gap-2 pt-1">
-                  <Badge variant="outline" className="text-[10px]">
+                  <Badge variant="outline" className="text-[11px]">
                     {getPageTypeInfo(activatingPage || {}).label}
                   </Badge>
                   {activatingPage?.price != null && (
-                    <Badge variant="secondary" className="text-[10px]">
+                    <Badge variant="secondary" className="text-[11px]">
                       ARS ${activatingPage.price.toLocaleString('es-AR')}
                     </Badge>
                   )}

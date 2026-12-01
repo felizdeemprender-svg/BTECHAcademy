@@ -72,12 +72,12 @@ export function DashboardLayout({
     <SidebarProvider defaultOpen={defaultSidebarOpen}>
       <div className="flex h-dvh bg-background overflow-hidden font-body w-full">
         <Sidebar collapsible="offcanvas" className="border-r border-[hsl(var(--sidebar-border))]">
-          <SidebarHeader className="p-6">
+          <SidebarHeader className="p-5">
             <Link href="/" className="flex items-center gap-3 group">
-              <div className="w-10 h-10 rounded-xl bg-accent text-accent-foreground flex items-center justify-center shadow-lg shadow-accent/20 transition-transform group-hover:rotate-12">
-                <Logo size={24} />
+              <div className="w-9 h-9 rounded-sm bg-accent text-accent-foreground flex items-center justify-center transition-transform duration-150 ease-out group-active:scale-95">
+                <Logo size={22} />
               </div>
-              <span className="font-headline font-bold text-xl text-[hsl(var(--sidebar-foreground))] tracking-tight">FastoriaAcademy</span>
+              <span className="font-headline font-bold text-lg text-[hsl(var(--sidebar-foreground))] tracking-tight">FastoriaAcademy</span>
             </Link>
           </SidebarHeader>
           
@@ -86,15 +86,15 @@ export function DashboardLayout({
           </SidebarContent>
 
           <SidebarFooter className="p-4">
-            <div className="p-4 rounded-2xl bg-white/5 border border-white/5 space-y-4">
+            <div className="p-3.5 rounded-lg bg-white/[0.04] border border-white/10 space-y-3">
               <div className="flex items-center gap-3">
-                <Avatar className="h-9 w-9 ring-2 ring-white/10">
+                <Avatar className="h-9 w-9 ring-1 ring-white/15">
                   <AvatarImage src={profile?.photoURL || undefined} />
-                  <AvatarFallback className="bg-white/10 text-xs font-bold text-white uppercase">{profile?.displayName?.[0]}</AvatarFallback>
+                  <AvatarFallback className="bg-white/10 text-xs font-semibold text-white uppercase">{profile?.displayName?.[0]}</AvatarFallback>
                 </Avatar>
                 <div className="flex-1 min-w-0">
-                  <p className="text-xs font-bold text-white truncate">{profile?.displayName}</p>
-                  <p className="text-[9px] font-bold text-white/40 uppercase tracking-widest mt-0.5 line-clamp-1">
+                  <p className="text-xs font-semibold text-white truncate">{profile?.displayName}</p>
+                  <p className="text-[11px] font-medium text-white/70 capitalize mt-0.5 line-clamp-1">
                     {profile?.roles?.filter((r: string) => r !== 'alumno' || profile.roles.length === 1).join(', ') || 'alumno'}
                   </p>
                 </div>
@@ -102,7 +102,7 @@ export function DashboardLayout({
               <Button 
                 variant="ghost" 
                 size="sm"
-                className="w-full justify-start text-white/40 hover:text-danger hover:bg-danger/10 h-9 rounded-xl font-bold text-xs p-2"
+                className="w-full justify-start text-white/75 hover:text-red-300 hover:bg-red-500/15 h-9 rounded-sm font-medium text-xs px-2.5"
                 onClick={handleLogout}
               >
                 <LogOut className="mr-2 h-4 w-4" />
@@ -113,12 +113,12 @@ export function DashboardLayout({
         </Sidebar>
 
         <SidebarInset className="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-background">
-          <header className="flex h-14 shrink-0 items-center gap-2 px-4 border-b bg-background/50 backdrop-blur-md sticky top-0 z-10">
-            <SidebarTrigger className="-ml-1 h-9 w-9 rounded-xl hover:bg-primary/5 text-primary" />
-            <div className="h-4 w-px bg-border mx-2" />
+          <header className="flex h-14 shrink-0 items-center gap-2 px-4 border-b border-border bg-card/85 backdrop-blur-md sticky top-0 z-10">
+            <SidebarTrigger className="-ml-1 h-10 w-10 rounded-sm hover:bg-muted text-foreground" />
+            <div className="h-4 w-px bg-border mx-1.5" />
             <div className="flex-1 min-w-0">
-              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground/60 truncate">
-                Panel Institucional — FastoriaAcademy
+              <p className="text-xs font-medium tracking-wide text-muted-foreground truncate">
+                Panel Institucional · FastoriaAcademy
               </p>
             </div>
           </header>

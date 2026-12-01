@@ -590,14 +590,14 @@ export default function StudentRecordPage({ params }: { params: Promise<{ id: st
                     {/* Sección de Biografía y Redes */}
 
                     <div className="space-y-4">
-                      <Label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground ml-1">Biografía Académica</Label>
+                      <Label className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground ml-1">Biografía Académica</Label>
                       <div className="bg-secondary/10 p-6 rounded-lg border-none italic text-foreground leading-relaxed min-h-[100px]">
                         {studentData?.profile?.bio || 'Sin biografía registrada.'}
                       </div>
                     </div>
 
                     <div className="space-y-4">
-                      <Label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground ml-1">Canales de Contacto</Label>
+                      <Label className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground ml-1">Canales de Contacto</Label>
                       <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                         {[
                           { id: 'linkedin', label: 'LinkedIn', icon: Linkedin },
@@ -614,7 +614,7 @@ export default function StudentRecordPage({ params }: { params: Promise<{ id: st
                             <div key={social.id} className="p-4 bg-white border border-primary/5 rounded-xl flex items-center gap-3 shadow-none">
                               <social.icon className="h-4 w-4 text-primary opacity-40" />
                               <div className="min-w-0">
-                                <p className="text-[10px] font-bold text-muted-foreground uppercase leading-none mb-1">{social.label}</p>
+                                <p className="text-[11px] font-bold text-muted-foreground uppercase leading-none mb-1">{social.label}</p>
                                 <p className="text-xs font-bold truncate">{val}</p>
                               </div>
                             </div>
@@ -624,26 +624,26 @@ export default function StudentRecordPage({ params }: { params: Promise<{ id: st
                     </div>
 
                     <div className="space-y-4">
-                      <Label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground ml-1">Estado de Abono Institucional</Label>
+                      <Label className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground ml-1">Estado de Abono Institucional</Label>
                       {sub ? (
                         <div className="bg-primary/5 p-6 rounded-lg border border-primary/10 grid sm:grid-cols-2 gap-6">
                           <div className="space-y-3">
-                            <Badge className="bg-success text-white border-none h-5 text-[8px] font-black uppercase tracking-widest">Activo: {sub.planName}</Badge>
+                            <Badge className="bg-success text-white border-none h-5 text-[11px] font-black uppercase tracking-[0.08em]">Activo: {sub.planName}</Badge>
                             <div className="flex items-center gap-4">
                               <div className="w-10 h-10 rounded-xl bg-white border flex items-center justify-center text-primary shadow-sm"><Layers className="h-5 w-5" /></div>
                               <div>
                                 <p className="text-xl font-black text-primary leading-none">{sub.maxSimultaneousCourses}</p>
-                                <p className="text-[9px] font-bold uppercase text-muted-foreground mt-1">Cursos Simultáneos</p>
+                                <p className="text-[11px] font-bold uppercase text-muted-foreground mt-1">Cursos Simultáneos</p>
                               </div>
                             </div>
                           </div>
                           <div className="space-y-3 flex flex-col justify-center">
-                            <div className="flex justify-between items-center text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                            <div className="flex justify-between items-center text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground">
                               <span>Días de Vigencia</span>
                               <span className="text-primary">{daysLeft} Días</span>
                             </div>
                             <Progress value={Math.min(100, (daysLeft/365)*100)} className="h-1.5 bg-secondary" />
-                            <p className="text-[10px] font-bold text-muted-foreground mt-1 uppercase text-right">Vence: {subEndDate ? format(subEndDate, 'dd/MM/yyyy') : '-'}</p>
+                            <p className="text-[11px] font-bold text-muted-foreground mt-1 uppercase text-right">Vence: {subEndDate ? format(subEndDate, 'dd/MM/yyyy') : '-'}</p>
                           </div>
                         </div>
                       ) : (
@@ -666,7 +666,7 @@ export default function StudentRecordPage({ params }: { params: Promise<{ id: st
                     onClick={() => setIsProfileDialogOpen(true)}
                     disabled={isGeneratingProfile || isInvitation}
                     title={isInvitation ? "El usuario debe iniciar sesión primero" : ""}
-                    className="rounded-xl font-bold gap-2 bg-accent hover:bg-accent/90 shadow-lg shadow-accent/20 h-10 px-6"
+                    className="rounded-xl font-bold gap-2 bg-accent hover:bg-accent/90 h-10 px-6"
                   >
                     {isGeneratingProfile ? <Loader2 className="animate-spin h-4 w-4" /> : <Plus className="h-4 w-4" />} Obtener Nuevo Perfil
                   </Button>
@@ -683,7 +683,7 @@ export default function StudentRecordPage({ params }: { params: Promise<{ id: st
                           cell: (p: any) => (
                             <div className="flex flex-col">
                               <span className="font-bold text-foreground text-sm">{p.focus}</span>
-                              <span className="text-[10px] text-muted-foreground italic mt-1 leading-relaxed">"{p.summary}"</span>
+                              <span className="text-[11px] text-muted-foreground italic mt-1 leading-relaxed">"{p.summary}"</span>
                             </div>
                           ),
                           className: 'px-10 py-6',
@@ -694,7 +694,7 @@ export default function StudentRecordPage({ params }: { params: Promise<{ id: st
                           align: 'center',
                           hideOnMobile: true,
                           cell: (p: any) => (
-                            <span className="text-[10px] font-bold text-muted-foreground uppercase flex items-center justify-center gap-1.5">
+                            <span className="text-[11px] font-bold text-muted-foreground uppercase flex items-center justify-center gap-1.5">
                               <Calendar className="h-3 w-3 opacity-40" /> {p.createdAt ? format(p.createdAt.toDate(), 'dd/MM/yyyy') : '-'}
                             </span>
                           ),
@@ -721,7 +721,7 @@ export default function StudentRecordPage({ params }: { params: Promise<{ id: st
                       ]}
                       data={profiles || []}
                       keyExtractor={(p) => p.id}
-                      headerCellClassName="py-6 text-primary/70 uppercase tracking-widest text-[10px]"
+                      headerCellClassName="py-6 text-primary/70 uppercase tracking-[0.08em] text-[11px]"
                       rowClassName={() => 'hover:bg-primary/5 border-border/30 group'}
                       emptyState={
                         <div className="py-20 text-center italic text-muted-foreground">
@@ -736,10 +736,10 @@ export default function StudentRecordPage({ params }: { params: Promise<{ id: st
                             </div>
                             <div>
                               <p className="font-bold text-sm text-foreground leading-tight">{p.focus}</p>
-                              <span className="text-[10px] text-muted-foreground italic leading-relaxed block">"{p.summary}"</span>
+                              <span className="text-[11px] text-muted-foreground italic leading-relaxed block">"{p.summary}"</span>
                             </div>
                           </div>
-                          <span className="text-[10px] font-bold text-muted-foreground uppercase flex items-center gap-1.5 shrink-0">
+                          <span className="text-[11px] font-bold text-muted-foreground uppercase flex items-center gap-1.5 shrink-0">
                             <Calendar className="h-3 w-3 opacity-40" /> {p.createdAt ? format(p.createdAt.toDate(), 'dd/MM/yyyy') : '-'}
                           </span>
                         </div>
@@ -762,7 +762,7 @@ export default function StudentRecordPage({ params }: { params: Promise<{ id: st
 
               <TabsContent value="courses" className="space-y-6">
                 {enrollments.length === 0 ? (
-                  <Card className="p-20 text-center border-2 border-dashed bg-muted/5 rounded-lg">
+                  <Card className="p-20 text-center border border-dashed bg-muted/5 rounded-lg">
                     <p className="text-muted-foreground font-bold italic">No hay cursos compartidos con este mentor.</p>
                   </Card>
                 ) : !selectedCourseId ? (
@@ -778,7 +778,7 @@ export default function StudentRecordPage({ params }: { params: Promise<{ id: st
                               <div className="flex items-center gap-4">
                                 <div className="relative w-12 h-12 rounded-xl bg-muted overflow-hidden border shrink-0">
                                   {enroll.course?.thumbnail ? (
-                                    <img src={enroll.course.thumbnail} alt={enroll.course.title} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
+                                    <img src={enroll.course.thumbnail} alt={enroll.course.title} className="w-full h-full object-cover group- transition-transform duration-500" />
                                   ) : (
                                     <div className="w-full h-full flex items-center justify-center text-border">
                                       <BookOpen className="h-6 w-6" />
@@ -787,7 +787,7 @@ export default function StudentRecordPage({ params }: { params: Promise<{ id: st
                                 </div>
                                 <div>
                                   <p className="font-bold text-foreground text-sm line-clamp-1">{enroll.course?.title}</p>
-                                  <Badge className="bg-primary/5 text-primary/60 border-none text-[8px] font-black uppercase h-4 px-1.5 mt-1">
+                                  <Badge className="bg-primary/5 text-primary/60 border-none text-[11px] font-black uppercase h-4 px-1.5 mt-1">
                                     {enroll.course?.category || 'Académico'}
                                   </Badge>
                                 </div>
@@ -806,7 +806,7 @@ export default function StudentRecordPage({ params }: { params: Promise<{ id: st
                               const progress = Math.min(100, Math.round((completedModules / totalModules) * 100));
                               return (
                                 <div className="flex flex-col gap-1.5 px-4">
-                                  <div className="flex justify-between items-center text-[9px] font-bold uppercase tracking-widest text-muted-foreground">
+                                  <div className="flex justify-between items-center text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground">
                                     <span>{progress}%</span>
                                   </div>
                                   <Progress value={progress} className="h-1.5" />
@@ -851,7 +851,7 @@ export default function StudentRecordPage({ params }: { params: Promise<{ id: st
                         ]}
                         data={enrollments}
                         keyExtractor={(enroll) => enroll.id}
-                        headerCellClassName="py-6 text-primary/70 uppercase tracking-widest text-[10px]"
+                        headerCellClassName="py-6 text-primary/70 uppercase tracking-[0.08em] text-[11px]"
                         rowClassName={() => 'hover:bg-primary/5 border-border/30 group'}
                         mobileCardHeader={(enroll: any) => {
                           const completedModules = enroll.progress?.completedModules?.length || 0;
@@ -871,7 +871,7 @@ export default function StudentRecordPage({ params }: { params: Promise<{ id: st
                                 </div>
                                 <div>
                                   <p className="font-bold text-sm text-foreground leading-tight">{enroll.course?.title}</p>
-                                  <Badge className="bg-primary/5 text-primary/60 border-none text-[8px] font-black uppercase h-4 px-1.5 mt-1">
+                                  <Badge className="bg-primary/5 text-primary/60 border-none text-[11px] font-black uppercase h-4 px-1.5 mt-1">
                                     {enroll.course?.category || 'Académico'}
                                   </Badge>
                                 </div>
@@ -918,12 +918,12 @@ export default function StudentRecordPage({ params }: { params: Promise<{ id: st
                               </Button>
                               <div>
                                 <h3 className="font-bold text-xl text-primary">{enroll.course?.title}</h3>
-                                <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">Desglose de Clases y Auditoría</p>
+                                <p className="text-xs font-bold text-muted-foreground uppercase tracking-[0.08em]">Desglose de Clases y Auditoría</p>
                               </div>
                             </div>
                             <div className="text-right">
                               <p className="text-2xl font-black text-primary leading-none">{progress}%</p>
-                              <p className="text-[10px] font-bold uppercase text-muted-foreground mt-1">Total</p>
+                              <p className="text-[11px] font-bold uppercase text-muted-foreground mt-1">Total</p>
                             </div>
                           </header>
 
@@ -943,7 +943,7 @@ export default function StudentRecordPage({ params }: { params: Promise<{ id: st
                                       return (
                                         <div className="flex items-center gap-3">
                                           <div className={cn(
-                                            "w-8 h-8 rounded-lg flex items-center justify-center text-[10px] font-black",
+                                            "w-8 h-8 rounded-lg flex items-center justify-center text-[11px] font-black",
                                             moduleAttempts.length > 0 ? (isPassing ? "bg-success/10 text-success" : "bg-danger/10 text-danger") : "bg-muted text-border"
                                           )}>
                                             {(enroll.modules || []).indexOf(mod) + 1}
@@ -964,7 +964,7 @@ export default function StudentRecordPage({ params }: { params: Promise<{ id: st
                                     cell: (mod: any) => {
                                       const evalData = enroll.progress?.evaluations?.[mod.id];
                                       return (
-                                        <span className="text-[10px] font-bold text-muted-foreground uppercase flex items-center justify-center gap-1.5">
+                                        <span className="text-[11px] font-bold text-muted-foreground uppercase flex items-center justify-center gap-1.5">
                                           {evalData ? (
                                             <>
                                               <Calendar className="h-3 w-3 opacity-40" /> {format(evalData.submittedAt?.toDate?.() || new Date(evalData.submittedAt), 'dd/MM/yyyy')}
@@ -990,7 +990,7 @@ export default function StudentRecordPage({ params }: { params: Promise<{ id: st
                                           {evalData.score}%
                                         </Badge>
                                       ) : (
-                                        <span className="text-[10px] text-border font-bold uppercase tracking-widest">Pendiente</span>
+                                        <span className="text-[11px] text-border font-bold uppercase tracking-[0.08em]">Pendiente</span>
                                       );
                                     },
                                   },
@@ -1004,13 +1004,13 @@ export default function StudentRecordPage({ params }: { params: Promise<{ id: st
                                       return (
                                         <div className="flex flex-wrap justify-center gap-1.5 py-1">
                                           {moduleAttempts.length === 0 ? (
-                                            <span className="text-[9px] text-border italic">Sin intentos</span>
+                                            <span className="text-[11px] text-border italic">Sin intentos</span>
                                           ) : (
                                             moduleAttempts.map((attempt) => (
                                               <Badge
                                                 key={attempt.id}
                                                 variant="secondary"
-                                                className="h-6 px-2 rounded-md gap-1 cursor-pointer hover:bg-secondary transition-colors text-[9px] font-bold"
+                                                className="h-6 px-2 rounded-md gap-1 cursor-pointer hover:bg-secondary transition-colors text-[11px] font-bold"
                                                 onClick={() => handleViewAttemptDetail(attempt)}
                                               >
                                                 <span className={attempt.score >= 70 ? "text-success" : "text-danger"}>
@@ -1048,7 +1048,7 @@ export default function StudentRecordPage({ params }: { params: Promise<{ id: st
                                 ]}
                                 data={enroll.modules || []}
                                 keyExtractor={(mod) => mod.id}
-                                headerCellClassName="py-4 text-muted-foreground uppercase tracking-widest text-[9px]"
+                                headerCellClassName="py-4 text-muted-foreground uppercase tracking-[0.08em] text-[11px]"
                                 rowClassName={() => 'hover:bg-primary/5 border-b last:border-none group'}
                                 mobileCardHeader={(mod: any) => {
                                   const moduleId = mod.id;
@@ -1059,14 +1059,14 @@ export default function StudentRecordPage({ params }: { params: Promise<{ id: st
                                     <div className="flex items-start justify-between gap-4">
                                       <div className="flex items-center gap-3">
                                         <div className={cn(
-                                          "w-8 h-8 rounded-lg flex items-center justify-center text-[10px] font-black shrink-0",
+                                          "w-8 h-8 rounded-lg flex items-center justify-center text-[11px] font-black shrink-0",
                                           moduleAttempts.length > 0 ? (isPassing ? "bg-success/10 text-success" : "bg-danger/10 text-danger") : "bg-muted text-border"
                                         )}>
                                           {(enroll.modules || []).indexOf(mod) + 1}
                                         </div>
                                         <div>
                                           <p className="font-bold text-sm text-foreground leading-tight">{mod.title}</p>
-                                          <span className="text-[10px] font-bold text-muted-foreground uppercase">
+                                          <span className="text-[11px] font-bold text-muted-foreground uppercase">
                                             {evalData ? format(evalData.submittedAt?.toDate?.() || new Date(evalData.submittedAt), 'dd/MM/yyyy') : 'Sin evaluación'}
                                           </span>
                                         </div>
@@ -1079,7 +1079,7 @@ export default function StudentRecordPage({ params }: { params: Promise<{ id: st
                                           {evalData.score}%
                                         </Badge>
                                       ) : (
-                                        <span className="text-[10px] text-border font-bold uppercase tracking-widest shrink-0">Pendiente</span>
+                                        <span className="text-[11px] text-border font-bold uppercase tracking-[0.08em] shrink-0">Pendiente</span>
                                       )}
                                     </div>
                                   );
@@ -1102,8 +1102,8 @@ export default function StudentRecordPage({ params }: { params: Promise<{ id: st
                           </Card>
 
                           {progress < 100 && (
-                            <div className="p-4 bg-muted rounded-[1.5rem] border border-dashed border-border text-center">
-                              <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest flex items-center justify-center gap-2">
+                            <div className="p-4 bg-muted rounded-xl border border-dashed border-border text-center">
+                              <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-[0.08em] flex items-center justify-center gap-2">
                                 <Clock className="h-3.5 w-3.5" /> Faltan {totalModules - completedModules} clases por completar
                               </p>
                             </div>
@@ -1141,7 +1141,7 @@ export default function StudentRecordPage({ params }: { params: Promise<{ id: st
                           hideOnMobile: true,
                           cell: (f: any) => (
                             <Badge className={cn(
-                              "text-[8px] uppercase font-black px-2 h-5 border-none",
+                              "text-[11px] uppercase font-black px-2 h-5 border-none",
                               f.status === 'active' ? "bg-success" : "bg-danger"
                             )}>
                               {f.status === 'active' ? 'En Curso' : 'Suspendido'}
@@ -1153,7 +1153,7 @@ export default function StudentRecordPage({ params }: { params: Promise<{ id: st
                           header: 'Iniciado',
                           align: 'center',
                           cell: (f: any) => (
-                            <span className="text-[10px] font-bold text-muted-foreground uppercase flex items-center justify-center gap-1.5">
+                            <span className="text-[11px] font-bold text-muted-foreground uppercase flex items-center justify-center gap-1.5">
                               <Calendar className="h-3 w-3" /> {f.startDate ? format(f.startDate?.toDate?.() || new Date(f.startDate), 'dd/MM/yyyy') : '-'}
                             </span>
                           ),
@@ -1175,7 +1175,7 @@ export default function StudentRecordPage({ params }: { params: Promise<{ id: st
                       ]}
                       data={followUps || []}
                       keyExtractor={(f) => f.id}
-                      headerCellClassName="py-6 text-primary/70 uppercase tracking-widest text-[10px]"
+                      headerCellClassName="py-6 text-primary/70 uppercase tracking-[0.08em] text-[11px]"
                       rowClassName={() => 'hover:bg-primary/5 border-border/30 group'}
                       emptyState={
                         <div className="py-20 text-center italic text-muted-foreground">
@@ -1191,7 +1191,7 @@ export default function StudentRecordPage({ params }: { params: Promise<{ id: st
                             <p className="font-bold text-sm text-foreground leading-tight">{f.title}</p>
                           </div>
                           <Badge className={cn(
-                            "text-[8px] uppercase font-black px-2 h-5 border-none",
+                            "text-[11px] uppercase font-black px-2 h-5 border-none",
                             f.status === 'active' ? "bg-success" : "bg-danger"
                           )}>
                             {f.status === 'active' ? 'En Curso' : 'Suspendido'}
@@ -1219,7 +1219,7 @@ export default function StudentRecordPage({ params }: { params: Promise<{ id: st
                     onClick={() => setIsNewTaskDialogOpen(true)}
                     disabled={isInvitation}
                     title={isInvitation ? "El usuario debe iniciar sesión primero" : ""}
-                    className="rounded-xl font-bold gap-2 bg-primary shadow-lg shadow-primary/20 h-10 px-6"
+                    className="rounded-xl font-bold gap-2 bg-primary h-10 px-6"
                   >
                     <Plus className="h-4 w-4" /> Asignar Nueva Tarea
                   </Button>
@@ -1236,7 +1236,7 @@ export default function StudentRecordPage({ params }: { params: Promise<{ id: st
                           cell: (task: any) => (
                             <div className="flex flex-col">
                               <span className="font-bold text-foreground text-sm">{task.title}</span>
-                              <span className="text-[10px] text-muted-foreground uppercase mt-1">
+                              <span className="text-[11px] text-muted-foreground uppercase mt-1">
                                 {format(task.createdAt?.toDate?.() || new Date(task.createdAt || Date.now()), 'dd/MM/yyyy HH:mm')}
                               </span>
                             </div>
@@ -1250,7 +1250,7 @@ export default function StudentRecordPage({ params }: { params: Promise<{ id: st
                           hideOnMobile: true,
                           cell: (task: any) => (
                             <Badge className={cn(
-                              "text-[8px] uppercase font-black px-2 h-5 border-none",
+                              "text-[11px] uppercase font-black px-2 h-5 border-none",
                               task.status === 'completed' ? "bg-success" : "bg-warn"
                             )}>
                               {task.status === 'completed' ? 'Entregada' : 'Pendiente'}
@@ -1291,7 +1291,7 @@ export default function StudentRecordPage({ params }: { params: Promise<{ id: st
                       ]}
                       data={tasks || []}
                       keyExtractor={(task) => task.id}
-                      headerCellClassName="py-6 text-primary/70 uppercase tracking-widest text-[10px]"
+                      headerCellClassName="py-6 text-primary/70 uppercase tracking-[0.08em] text-[11px]"
                       rowClassName={() => 'hover:bg-primary/5 border-border/30 group'}
                       emptyState={
                         <div className="py-20 text-center italic text-muted-foreground">
@@ -1302,12 +1302,12 @@ export default function StudentRecordPage({ params }: { params: Promise<{ id: st
                         <div className="flex items-start justify-between gap-4">
                           <div>
                             <p className="font-bold text-sm text-foreground leading-tight">{task.title}</p>
-                            <span className="text-[10px] font-bold text-muted-foreground uppercase mt-1 block">
+                            <span className="text-[11px] font-bold text-muted-foreground uppercase mt-1 block">
                               {format(task.createdAt?.toDate?.() || new Date(task.createdAt || Date.now()), 'dd/MM/yyyy HH:mm')}
                             </span>
                           </div>
                           <Badge className={cn(
-                            "text-[8px] uppercase font-black px-2 h-5 border-none",
+                            "text-[11px] uppercase font-black px-2 h-5 border-none",
                             task.status === 'completed' ? "bg-success" : "bg-warn"
                           )}>
                             {task.status === 'completed' ? 'Entregada' : 'Pendiente'}
@@ -1338,7 +1338,7 @@ export default function StudentRecordPage({ params }: { params: Promise<{ id: st
                     onClick={() => setIsNewNoteDialogOpen(true)}
                     disabled={isInvitation}
                     title={isInvitation ? "El usuario debe iniciar sesión primero" : ""}
-                    className="rounded-xl font-bold gap-2 bg-primary hover:bg-primary/90 shadow-lg shadow-primary/20 h-10 px-6"
+                    className="rounded-xl font-bold gap-2 bg-primary hover:bg-primary/90 h-10 px-6"
                   >
                     <Plus className="h-4 w-4" /> Nueva Observación
                   </Button>
@@ -1363,7 +1363,7 @@ export default function StudentRecordPage({ params }: { params: Promise<{ id: st
                           align: 'center',
                           hideOnMobile: true,
                           cell: (note: any) => (
-                            <span className="text-[10px] font-bold text-muted-foreground uppercase flex items-center justify-center gap-1.5">
+                            <span className="text-[11px] font-bold text-muted-foreground uppercase flex items-center justify-center gap-1.5">
                               <Calendar className="h-3 w-3 opacity-40" /> {note.createdAt ? format(note.createdAt?.toDate?.() || new Date(note.createdAt), 'dd/MM/yyyy') : '-'}
                             </span>
                           ),
@@ -1390,7 +1390,7 @@ export default function StudentRecordPage({ params }: { params: Promise<{ id: st
                       ]}
                       data={notes || []}
                       keyExtractor={(note) => note.id}
-                      headerCellClassName="py-6 text-primary/70 uppercase tracking-widest text-[10px]"
+                      headerCellClassName="py-6 text-primary/70 uppercase tracking-[0.08em] text-[11px]"
                       rowClassName={() => 'hover:bg-primary/5 border-border/30 group'}
                       emptyState={
                         <div className="py-20 text-center italic text-muted-foreground">
@@ -1400,7 +1400,7 @@ export default function StudentRecordPage({ params }: { params: Promise<{ id: st
                       mobileCardHeader={(note: any) => (
                         <div className="flex items-start justify-between gap-4">
                           <p className="text-sm text-foreground leading-tight italic">"{note.content}"</p>
-                          <span className="text-[10px] font-bold text-muted-foreground uppercase flex items-center gap-1.5 shrink-0">
+                          <span className="text-[11px] font-bold text-muted-foreground uppercase flex items-center gap-1.5 shrink-0">
                             <Calendar className="h-3 w-3 opacity-40" /> {note.createdAt ? format(note.createdAt?.toDate?.() || new Date(note.createdAt), 'dd/MM/yyyy') : '-'}
                           </span>
                         </div>
@@ -1436,7 +1436,7 @@ export default function StudentRecordPage({ params }: { params: Promise<{ id: st
           <ScrollArea className="flex-1 px-8 pt-0">
             <div className="space-y-10 pb-8">
               <section className="space-y-4">
-                <Label className="text-[10px] font-black uppercase text-muted-foreground tracking-[0.2em] ml-1">1. ¿Qué queremos descubrir? (Lente del Análisis)</Label>
+                <Label className="text-[11px] font-black uppercase text-muted-foreground tracking-[0.1em] ml-1">1. ¿Qué queremos descubrir? (Lente del Análisis)</Label>
                 <div className="grid gap-4">
                   <Input 
                     value={profilingFocus}
@@ -1456,7 +1456,7 @@ export default function StudentRecordPage({ params }: { params: Promise<{ id: st
                       <Badge 
                         key={tag} 
                         variant="secondary" 
-                        className="cursor-pointer hover:bg-primary hover:text-white transition-colors py-1.5 px-4 rounded-xl text-[10px] font-bold"
+                        className="cursor-pointer hover:bg-primary hover:text-white transition-colors py-1.5 px-4 rounded-xl text-[11px] font-bold"
                         onClick={() => setProfilingFocus(tag)}
                       >
                         {tag}
@@ -1467,13 +1467,13 @@ export default function StudentRecordPage({ params }: { params: Promise<{ id: st
               </section>
 
               <section className="space-y-6">
-                <Label className="text-[10px] font-black uppercase text-muted-foreground tracking-[0.2em] ml-1">2. Fuentes de Información Detalladas</Label>
+                <Label className="text-[11px] font-black uppercase text-muted-foreground tracking-[0.1em] ml-1">2. Fuentes de Información Detalladas</Label>
                 
                 {/* Cursos */}
                 <div className="space-y-3">
                   <div className="flex items-center justify-between px-1">
                     <h4 className="text-sm font-bold flex items-center gap-2"><BookOpen className="h-4 w-4 text-primary" /> Historial de Cursos</h4>
-                    <Button variant="ghost" size="sm" className="h-6 text-[9px] font-bold uppercase" onClick={() => setSelectedCourseIds(enrollments.map(e => e.courseId))}>Todos</Button>
+                    <Button variant="ghost" size="sm" className="h-6 text-[11px] font-bold uppercase" onClick={() => setSelectedCourseIds(enrollments.map(e => e.courseId))}>Todos</Button>
                   </div>
                   <div className="grid gap-2">
                     {enrollments.map(e => (
@@ -1494,7 +1494,7 @@ export default function StudentRecordPage({ params }: { params: Promise<{ id: st
                 <div className="space-y-3">
                   <div className="flex items-center justify-between px-1">
                     <h4 className="text-sm font-bold flex items-center gap-2"><Zap className="h-4 w-4 text-accent" /> Desafíos Realizados</h4>
-                    <Button variant="ghost" size="sm" className="h-6 text-[9px] font-bold uppercase" onClick={() => setSelectedTaskIds(tasks?.filter(t => t.status === 'completed').map(t => t.id) || [])}>Todos</Button>
+                    <Button variant="ghost" size="sm" className="h-6 text-[11px] font-bold uppercase" onClick={() => setSelectedTaskIds(tasks?.filter(t => t.status === 'completed').map(t => t.id) || [])}>Todos</Button>
                   </div>
                   <div className="grid gap-2">
                     {(tasks?.filter(t => t.status === 'completed') || []).map(t => (
@@ -1515,7 +1515,7 @@ export default function StudentRecordPage({ params }: { params: Promise<{ id: st
                 <div className="space-y-3">
                   <div className="flex items-center justify-between px-1">
                     <h4 className="text-sm font-bold flex items-center gap-2"><ClipboardList className="h-4 w-4 text-blue-500" /> Seguimientos Activos</h4>
-                    <Button variant="ghost" size="sm" className="h-6 text-[9px] font-bold uppercase" onClick={() => setSelectedFollowUpIds(followUps?.map(f => f.id) || [])}>Todos</Button>
+                    <Button variant="ghost" size="sm" className="h-6 text-[11px] font-bold uppercase" onClick={() => setSelectedFollowUpIds(followUps?.map(f => f.id) || [])}>Todos</Button>
                   </div>
                   <div className="grid gap-2">
                     {(followUps || []).map(f => (
@@ -1538,7 +1538,7 @@ export default function StudentRecordPage({ params }: { params: Promise<{ id: st
                     <MessageSquare className="h-5 w-5 text-primary" />
                     <div>
                       <p className="text-xs font-bold">Incluir mi Bitácora Privada</p>
-                      <p className="text-[9px] text-muted-foreground uppercase font-bold">Notas cualitativas del mentor</p>
+                      <p className="text-[11px] text-muted-foreground uppercase font-bold">Notas cualitativas del mentor</p>
                     </div>
                   </div>
                   <Switch checked={includeNotes} onCheckedChange={setIncludeNotes} />
@@ -1589,15 +1589,15 @@ export default function StudentRecordPage({ params }: { params: Promise<{ id: st
                   {selectedAttempt?.score}%
                 </div>
                 <div className="space-y-3">
-                  <h4 className="text-xs font-bold uppercase tracking-widest text-primary flex items-center gap-2">
+                  <h4 className="text-xs font-bold uppercase tracking-[0.08em] text-primary flex items-center gap-2">
                     <MessageCircle className="h-4 w-4" /> Devolución de Gemini
                   </h4>
-                  <p className="text-sm text-foreground italic leading-relaxed">"{selectedAttempt?.feedback || 'Sin feedback registrado'}"</p>
+                  <p className="text-sm text-foreground italic leading-relaxed">"{selectedAttempt?.feedback ||'Sin feedback registrado'}"</p>
                 </div>
               </div>
 
               <div className="space-y-6">
-                <h4 className="text-xs font-bold uppercase tracking-widest text-muted-foreground ml-2 flex items-center gap-2">
+                <h4 className="text-xs font-bold uppercase tracking-[0.08em] text-muted-foreground ml-2 flex items-center gap-2">
                   <HelpCircle className="h-4 w-4" /> Desglose de Preguntas ({attemptQuestions.length})
                 </h4>
                 {loadingAttemptDetails ? (
@@ -1620,10 +1620,10 @@ export default function StudentRecordPage({ params }: { params: Promise<{ id: st
                         <Card key={idx} className="shadow-none rounded-xl overflow-hidden bg-muted border border-l-4 border-l-primary/20">
                           <div className="p-6 space-y-4">
                             <div className="flex items-center justify-between">
-                              <Badge variant="secondary" className="text-[9px] uppercase font-bold tracking-widest">{q.type?.replace('_', ' ')}</Badge>
+                              <Badge variant="secondary" className="text-[11px] uppercase font-bold tracking-[0.08em]">{q.type?.replace('_', ' ')}</Badge>
                               {q.type !== 'free_response' && (
                                 <Badge className={cn(
-                                  "text-[9px] uppercase font-bold",
+                                  "text-[11px] uppercase font-bold",
                                   isCorrect ? "bg-success/15 text-success" : "bg-danger/15 text-danger"
                                 )}>
                                   {isCorrect ? 'Correcta' : 'Incorrecta'}
@@ -1634,7 +1634,7 @@ export default function StudentRecordPage({ params }: { params: Promise<{ id: st
                             
                             <div className="grid sm:grid-cols-2 gap-4">
                               <div className="p-4 bg-white rounded-xl border border-primary/5">
-                                <span className="text-[8px] font-bold uppercase text-muted-foreground block mb-1">Respuesta del Alumno</span>
+                                <span className="text-[11px] font-bold uppercase text-muted-foreground block mb-1">Respuesta del Alumno</span>
                                 <p className="text-sm font-medium text-foreground">
                                   {studentAnswer === undefined || studentAnswer === null || studentAnswer === '' ? (
                                     <span className="text-muted-foreground/40 italic">Información en proceso de sincronización...</span>
@@ -1644,7 +1644,7 @@ export default function StudentRecordPage({ params }: { params: Promise<{ id: st
                                 </p>
                               </div>
                               <div className="p-4 bg-success/10/50 rounded-xl border border-success/15">
-                                <span className="text-[8px] font-bold uppercase text-success block mb-1">Respuesta Correcta / Guía</span>
+                                <span className="text-[11px] font-bold uppercase text-success block mb-1">Respuesta Correcta / Guía</span>
                                 <p className="text-sm font-medium text-success">
                                   {typeof q.correctAnswer === 'boolean' ? (q.correctAnswer ? 'Verdadero' : 'Falso') : q.correctAnswer}
                                 </p>
@@ -1656,7 +1656,7 @@ export default function StudentRecordPage({ params }: { params: Promise<{ id: st
                     })}
                   </div>
                 ) : (
-                  <div className="text-center py-16 bg-muted/5 rounded-lg border-2 border-dashed">
+                  <div className="text-center py-16 bg-muted/5 rounded-lg border border-dashed">
                     <FileSearch className="h-10 w-10 text-muted-foreground/20 mx-auto mb-4" />
                     <p className="text-muted-foreground font-bold italic">Recuperando detalle de respuestas...</p>
                   </div>
@@ -1688,7 +1688,7 @@ export default function StudentRecordPage({ params }: { params: Promise<{ id: st
           <div className="relative px-8 pt-8">
             <div className="absolute right-8 top-8">
               <Badge className={cn(
-                "px-3 py-1 rounded-full text-[10px] font-black uppercase border-none",
+                "px-3 py-1 rounded-full text-[11px] font-black uppercase border-none",
                 selectedTask?.status === 'completed' ? "bg-success" : "bg-warn"
               )}>
                 {selectedTask?.status === 'completed' ? 'Entregada' : 'Pendiente'}
@@ -1700,7 +1700,7 @@ export default function StudentRecordPage({ params }: { params: Promise<{ id: st
           <ScrollArea className="max-h-[70vh] px-8">
             <div className="space-y-8 pb-8">
               <div className="space-y-3">
-                <h4 className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-2"><Target className="h-4 w-4" /> Consigna</h4>
+                <h4 className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground flex items-center gap-2"><Target className="h-4 w-4" /> Consigna</h4>
                 <div className="p-5 bg-secondary/10 rounded-xl text-sm leading-relaxed italic text-foreground">
                   "{selectedTask?.description}"
                 </div>
@@ -1709,7 +1709,7 @@ export default function StudentRecordPage({ params }: { params: Promise<{ id: st
               {selectedTask?.status === 'completed' ? (
                 <>
                   <div className="space-y-4">
-                    <h4 className="text-[10px] font-bold uppercase tracking-widest text-primary flex items-center gap-2"><User className="h-4 w-4" /> Respuesta del Alumno</h4>
+                    <h4 className="text-[11px] font-bold uppercase tracking-[0.08em] text-primary flex items-center gap-2"><User className="h-4 w-4" /> Respuesta del Alumno</h4>
                     <div className="p-6 bg-primary/5 rounded-lg border border-primary/10">
                       <p className="text-sm leading-relaxed">{selectedTask.answer}</p>
                       {selectedTask.fileUrl && (
@@ -1726,18 +1726,18 @@ export default function StudentRecordPage({ params }: { params: Promise<{ id: st
                   </div>
 
                   <div className="space-y-4">
-                    <h4 className="text-[10px] font-bold uppercase tracking-widest text-success flex items-center gap-2"><BrainCircuit className="h-4 w-4" /> Evaluación IA</h4>
+                    <h4 className="text-[11px] font-bold uppercase tracking-[0.08em] text-success flex items-center gap-2"><BrainCircuit className="h-4 w-4" /> Evaluación IA</h4>
                     <div className="p-6 bg-success/10/50 rounded-lg border border-success/15 relative overflow-hidden">
                       <div className="flex justify-between items-start mb-4">
                         <Badge className="bg-success text-white border-none h-6 px-3 font-black text-xs">Puntaje: {selectedTask.score}%</Badge>
-                        <span className="text-[9px] font-bold text-muted-foreground uppercase">{format(selectedTask.completedAt?.toDate?.() || new Date(selectedTask.completedAt), 'dd/MM/yyyy HH:mm')}</span>
+                        <span className="text-[11px] font-bold text-muted-foreground uppercase">{format(selectedTask.completedAt?.toDate?.() || new Date(selectedTask.completedAt), 'dd/MM/yyyy HH:mm')}</span>
                       </div>
                       <p className="text-sm italic text-success leading-relaxed">"{selectedTask.aiFeedback}"</p>
                     </div>
                   </div>
                 </>
               ) : (
-                <div className="p-10 text-center bg-muted/5 rounded-lg border-2 border-dashed">
+                <div className="p-10 text-center bg-muted/5 rounded-lg border border-dashed">
                   <Clock className="h-10 w-10 text-muted-foreground/20 mx-auto mb-4" />
                   <p className="text-muted-foreground font-bold italic">
                     {selectedTask?.type === 'course' || selectedTask?.type === 'module' 
@@ -1764,7 +1764,7 @@ export default function StudentRecordPage({ params }: { params: Promise<{ id: st
               </div>
               <div>
                 <DialogTitle className="font-bold text-2xl leading-tight">{selectedProfile?.focus}</DialogTitle>
-                <DialogDescription className="text-[10px] font-bold uppercase text-white/40 tracking-widest mt-1">Diagnóstico Estratégico IA</DialogDescription>
+                <DialogDescription className="text-[11px] font-bold uppercase text-white/40 tracking-[0.08em] mt-1">Diagnóstico Estratégico IA</DialogDescription>
               </div>
             </div>
           </div>
@@ -1772,29 +1772,29 @@ export default function StudentRecordPage({ params }: { params: Promise<{ id: st
           <ScrollArea className="flex-1">
             <div className="px-8 pb-8 pt-2 space-y-6">
               <div className="p-6 bg-white/5 border border-white/10">
-                <Label className="text-[10px] font-bold uppercase text-success tracking-widest flex items-center gap-2 mb-3"><Lightbulb className="h-4 w-4" /> Resumen de Potencial</Label>
+                <Label className="text-[11px] font-bold uppercase text-success tracking-[0.08em] flex items-center gap-2 mb-3"><Lightbulb className="h-4 w-4" /> Resumen de Potencial</Label>
                 <p className="text-lg leading-relaxed text-muted italic">"{selectedProfile?.summary}"</p>
               </div>
 
               <div className="p-6 bg-white/5 border border-white/10">
-                <h5 className="text-[10px] font-bold uppercase text-white/40 mb-3">Patrón de Marca Detectado</h5>
+                <h5 className="text-[11px] font-bold uppercase text-white/40 mb-3">Patrón de Marca Detectado</h5>
                 <Badge className="bg-success/20 text-success border-none px-4 h-7 font-bold text-xs w-fit">{selectedProfile?.learningStyle}</Badge>
               </div>
 
               <div className="p-6 bg-white/5 border border-white/10">
-                <h5 className="text-[10px] font-bold uppercase text-white/40 mb-3">Justificación del Razonamiento</h5>
+                <h5 className="text-[11px] font-bold uppercase text-white/40 mb-3">Justificación del Razonamiento</h5>
                 <p className="text-sm text-muted-foreground leading-relaxed">{selectedProfile?.justification}</p>
               </div>
 
               <div className="bg-white/10 p-8 border border-white/20">
-                <h4 className="text-[10px] font-bold uppercase text-warn mb-4 flex items-center gap-2"><Target className="h-4 w-4" /> Hoja de Ruta Sugerida</h4>
+                <h4 className="text-[11px] font-bold uppercase text-warn mb-4 flex items-center gap-2"><Target className="h-4 w-4" /> Hoja de Ruta Sugerida</h4>
                 <p className="text-base font-medium text-muted leading-relaxed">{selectedProfile?.recommendation}</p>
               </div>
             </div>
           </ScrollArea>
 
           <DialogFooter className="bg-foreground/50 border-t border-white/10 flex justify-between items-center shrink-0 px-8 py-6">
-            <span className="text-[10px] font-bold text-white/30 uppercase tracking-widest">Generado el {selectedProfile?.createdAt ? format(selectedProfile.createdAt?.toDate?.() || new Date(selectedProfile.createdAt), 'dd/MM/yyyy HH:mm') : '-'}</span>
+            <span className="text-[11px] font-bold text-white/30 uppercase tracking-[0.08em]">Generado el {selectedProfile?.createdAt ? format(selectedProfile.createdAt?.toDate?.() || new Date(selectedProfile.createdAt), 'dd/MM/yyyy HH:mm') : '-'}</span>
             <Button onClick={() => setIsProfileDetailDialogOpen(false)} variant="ghost" className="rounded-xl font-bold text-white hover:bg-white/10 border border-white/10 px-8">Cerrar Diagnóstico</Button>
           </DialogFooter>
         </DialogContent>
@@ -1810,7 +1810,7 @@ export default function StudentRecordPage({ params }: { params: Promise<{ id: st
           </div>
           <div className="space-y-6 px-8 pb-8">
             <div className="space-y-3">
-              <Label className="text-[10px] font-black uppercase text-muted-foreground tracking-[0.2em] ml-1">Contenido de la nota</Label>
+              <Label className="text-[11px] font-black uppercase text-muted-foreground tracking-[0.1em] ml-1">Contenido de la nota</Label>
               <Textarea 
                 value={newNote}
                 onChange={e => setNewNote(e.target.value)}
@@ -1839,7 +1839,7 @@ export default function StudentRecordPage({ params }: { params: Promise<{ id: st
         <DialogContent className="mw-2xl flex flex-col max-h-[80vh]">
           <div className="relative shrink-0 px-8 pt-8">
             <DialogTitle className="text-xl font-bold flex items-center gap-3"><MessageSquare className="h-5 w-5 text-success" /> Detalle de Observación</DialogTitle>
-            <DialogDescription className="text-muted-foreground/60 mt-1 uppercase text-[9px] font-bold tracking-widest">
+            <DialogDescription className="text-muted-foreground/60 mt-1 uppercase text-[11px] font-bold tracking-[0.08em]">
               Registrado el {selectedNote?.createdAt ? format(selectedNote.createdAt?.toDate?.() || new Date(selectedNote.createdAt), 'dd/MM/yyyy HH:mm') : '-'}
             </DialogDescription>
           </div>

@@ -248,7 +248,7 @@ export function SocialChannelEditor({
                 href="/settings/plan"
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center justify-center border border-amber-400 bg-white hover:bg-amber-100 text-amber-900 font-bold text-xs uppercase tracking-wider px-4 h-10 rounded-lg transition-all"
+                className="inline-flex items-center justify-center border border-amber-400 bg-white hover:bg-amber-100 text-amber-900 font-bold text-xs uppercase tracking-wider px-4 h-10 rounded-lg transition-[color,background-color,border-color] duration-150 ease-out"
               >
                 Recargar Saldo
               </a>
@@ -256,7 +256,7 @@ export function SocialChannelEditor({
             <Button
               onClick={handleResumeGeneration}
               disabled={isResuming}
-              className="bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs uppercase tracking-wider px-5 h-10 rounded-lg gap-2 transition-all hover:scale-102"
+              className="bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs uppercase tracking-wider px-5 h-10 rounded-lg gap-2 transition-[color,background-color,transform] duration-150 ease-out active:scale-[0.98]"
             >
               {isResuming ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4 fill-white" />}
               Reanudar Generación ({pendingCount} pendientes)
@@ -287,7 +287,7 @@ export function SocialChannelEditor({
                         <Plus className="h-4 w-4 mr-2" /> Nueva Pieza ADN
                       </Button>
                     </DialogTrigger>
-                    <DialogContent className="max-w-4xl w-full p-8 bg-white border-border rounded-3xl">
+                    <DialogContent className="max-w-4xl w-full p-8 bg-card border-border rounded-xl">
                       <DialogHeader className="flex flex-col items-center justify-center space-y-4 mb-6">
                         <div className="w-20 h-20 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
                           <Video className="h-10 w-10" />
@@ -427,7 +427,7 @@ export function SocialChannelEditor({
                             setShowSocialConfigurator(false);
                             toast({ title: "Pieza Creada", description: `Cargadas ${initialSlides.length} placas desde el ADN.` });
                           }}
-                          className="h-16 px-16 rounded-lg bg-card text-foreground hover:bg-success/10 font-black text-lg gap-3 transition-all hover:scale-105 active:scale-95 border border-border"
+                          className="h-14 px-10 rounded-xl bg-card text-foreground hover:bg-success/10 font-bold text-base gap-3 transition-[color,background-color,border-color,transform] duration-150 ease-out active:scale-[0.98] border border-border"
                         >
                           <Plus className="h-6 w-6" /> {rawSocials.length === 0 ? 'Crear Primera Pieza' : 'Crear Nueva Pieza'}
                         </Button>
@@ -463,14 +463,14 @@ export function SocialChannelEditor({
                                         size="icon"
                                         title="Descargar Video"
                                         onClick={() => handleDownloadVideo(s.production_notes?.video_url || renderedVideos[globalIdx] || s.exportUrls?.socialExportUrl, `${s.marketingName || 'Video_Sellado'}.mp4`, s.production_notes?.video_drive_id)}
-                                        className="h-10 w-10 md:h-12 md:w-12 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 shadow-md shadow-emerald-200 transition-all hover:scale-105"
+                                        className="h-10 w-10 md:h-12 md:w-12 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 transition-[background-color,transform] duration-150 ease-out active:scale-[0.97]"
                                       >
                                         <Download className="h-5 w-5" />
                                       </Button>
 
                                       <Dialog>
                                         <DialogTrigger asChild>
-                                          <Button variant="outline" size="icon" title="Editar Textos" className="bg-white text-emerald-800 hover:bg-emerald-50 hover:text-emerald-900 h-10 w-10 md:h-12 md:w-12 rounded-xl border-2 border-emerald-200 shadow-sm transition-all hover:scale-105">
+                                          <Button variant="outline" size="icon" title="Editar Textos" className="bg-card text-emerald-800 hover:bg-emerald-50 hover:text-emerald-900 h-10 w-10 md:h-12 md:w-12 rounded-xl border border-emerald-200 transition-[color,background-color,border-color,transform] duration-150 ease-out active:scale-[0.97]">
                                             <FileEdit className="h-5 w-5" />
                                           </Button>
                                         </DialogTrigger>
@@ -806,7 +806,7 @@ export function SocialChannelEditor({
                                                               </div>
                                                             </Button>
                                                           </PopoverTrigger>
-                                                          <PopoverContent className="w-80 p-4 bg-white border-border shadow-xl space-y-3" align="start">
+                                                          <PopoverContent className="w-80 p-4 bg-card border-border space-y-3" align="start">
                                                             <div className="border-b border-border pb-2">
                                                               <p className="text-[10px] font-black uppercase tracking-wider text-foreground">Destinos en la Publicación</p>
                                                               <p className="text-[9px] text-muted-foreground">Tilda las URLs que deseas incorporar al contenido.</p>
@@ -903,7 +903,7 @@ export function SocialChannelEditor({
                                                       variant="outline"
                                                       onClick={() => handleGenerateBreakdown(s, globalIdx, 'socials')}
                                                       disabled={isGeneratingBreakdown === `socials-${globalIdx}`}
-                                                      className="h-11 shrink-0 rounded-xl bg-foreground hover:bg-foreground/90 text-white border-2 border-foreground font-black text-[9px] uppercase tracking-widest gap-2 px-4 transition-all"
+                                                      className="h-11 shrink-0 rounded-xl bg-foreground hover:bg-foreground/90 text-white border border-foreground font-black text-[9px] uppercase tracking-widest gap-2 px-4 transition-[color,background-color] duration-150 ease-out"
                                                     >
                                                       {isGeneratingBreakdown === `socials-${globalIdx}` ? (
                                                         <><Loader2 className="h-4 w-4 animate-spin" /> Esquematizando...</>

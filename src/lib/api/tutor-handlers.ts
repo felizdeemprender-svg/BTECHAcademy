@@ -296,35 +296,118 @@ async function buildTutorResponse(
           const tutorsSnap = await gateway.listSubDocs('companies', companyDoc.id, 'tutors');
           if (tutorsSnap && tutorsSnap.docs.length > 0) {
             for (const tDoc of tutorsSnap.docs) {
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            const binding = (tDoc.data() || {}) as Record<string, any>;
-            if (binding.status && binding.status !== 'active') continue;
-            const bindingTutorId = (binding.tutorId as string) || tDoc.id;
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any
+              const binding = (tDoc.data() || {}) as Record<string, any>;
+              if (binding.status && binding.status !== 'active') continue;
+              const bindingTutorId = (binding.tutorId as string) || tDoc.id;
 
-            let tutorUserDoc = null;
-            try {
-              tutorUserDoc = await gateway.getDoc('users', bindingTutorId);
-            } catch { /* no-critical */ }
+              let tutorUserDoc = null;
+              try {
+                tutorUserDoc = await gateway.getDoc('users', bindingTutorId);
+              } catch { /* non-critical */ }
 
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            const userData = (tutorUserDoc?.data() || {}) as Record<string, any>;
-            companyTutors.push({
-              id: bindingTutorId,
-              username: userData.username || bindingTutorId,
-              displayName: userData.displayName || binding.displayName || userData.email?.split('@')[0] || 'Tutor Docente',
-              email: binding.email || userData.email || '',
-              photo: userData.photoURL || `https://api.dicebear.com/7.x/adventurer/svg?seed=${userData.username || bindingTutorId}`,
-              bio: userData.profile?.bio || userData.bio || 'Docente especializado y miembro del equipo académico.',
-              expertise: Array.isArray(userData.expertise) && userData.expertise.length > 0
-                ? userData.expertise
-                : ['Educación', 'Mentoría'],
-              assignedStudentsCount: binding.assignedStudentsCount || 0,
-              status: binding.status || 'active',
-              permissions: binding.permissions || {},
-            });
+              // Si el binding se creó por invitación/email (docId != Firebase Auth UID), resolver el perfil real por email o username
+              if (!tutorUserDoc && typeof binding.email === 'string' && binding.email.trim()) {
+                try {
+                  const rawEmail = binding.email.trim();
+                  const byEmail = await gateway.queryByField('users', 'email', rawEmail, 1);
+                  tutorUserDoc = byEmail.docs[0] || null;
+                  if (!tutorUserDoc && rawEmail.toLowerCase() !== rawEmail) {
+                    const byLower = await gateway.queryByField('users', 'email', rawEmail.toLowerCase(), 1);
+                    tutorUserDoc = byLower.docs[0] || null;
+                  }
+                } catch { /* non-critical */ }
+              }
+              if (!tutorUserDoc && typeof binding.username === 'string' && binding.username.trim()) {
+                try {
+                  const byUsername = await gateway.queryByField('users', 'username', binding.username.trim(), 1);
+                  tutorUserDoc = byUsername.docs[0] || null;
+                } catch { /* non-critical */ }
+              }
+
+              const resolvedUid = tutorUserDoc?.id || bindingTutorId;
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any
+              const userData = (tutorUserDoc?.data() || {}) as Record<string, any>;
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any
+              const wc = (userData.profile?.websiteConfig || {}) as Record<string, any>;
+
+              const rawPilares = Array.isArray(wc.pilares)
+                ? wc.pilares
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                    .filter((p: any) => typeof p?.titulo === 'string' && p.titulo.trim())
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                    .map((p: any) => ({
+                      titulo: String(p.titulo).trim(),
+                      descripcion: typeof p.descripcion === 'string' ? p.descripcion.trim() : '',
+                      imageUrl: typeof p.imageUrl === 'string' ? p.imageUrl : undefined,
+                    }))
+                : [];
+
+              const rawBadges = Array.isArray(wc.badges)
+                ? wc.badges
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                    .filter((b: any) => typeof b?.label === 'string' && b.label.trim())
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                    .map((b: any) => ({
+                      label: String(b.label).trim(),
+                      description: typeof b.description === 'string' ? b.description.trim() : '',
+                    }))
+                : [];
+
+              const explicitExpertise: string[] =
+                Array.isArray(userData.expertise) && userData.expertise.length > 0
+                  ? userData.expertise
+                  : (Array.isArray(userData.profile?.expertise) && userData.profile.expertise.length > 0
+                      ? userData.profile.expertise
+                      : []);
+
+              const derivedExpertise: string[] =
+                explicitExpertise.length > 0
+                  ? explicitExpertise
+                  : rawPilares.length > 0
+                    ? rawPilares.map((p: { titulo: string }) => p.titulo).slice(0, 3)
+                    : rawBadges.length > 0
+                      ? rawBadges.map((b: { label: string }) => b.label).slice(0, 3)
+                      : ['Educación', 'Mentoría'];
+
+              const resolvedBio =
+                (typeof wc.aboutUs === 'string' && wc.aboutUs.trim()) ||
+                (typeof wc.subheadline === 'string' && wc.subheadline.trim()) ||
+                (typeof userData.profile?.bio === 'string' && userData.profile.bio.trim()) ||
+                (typeof userData.bio === 'string' && userData.bio.trim()) ||
+                (typeof binding.bio === 'string' && binding.bio.trim()) ||
+                'Docente especializado y miembro del equipo académico.';
+
+              const resolvedUsername =
+                (typeof userData.username === 'string' && userData.username.trim()) ||
+                (typeof binding.username === 'string' && binding.username.trim()) ||
+                resolvedUid;
+
+              companyTutors.push({
+                id: resolvedUid,
+                username: resolvedUsername,
+                displayName: userData.displayName || binding.displayName || userData.email?.split('@')[0] || 'Tutor Docente',
+                email: userData.email || binding.email || '',
+                photo: userData.photoURL || binding.photo || '',
+                headline: typeof wc.headline === 'string' ? wc.headline.trim() : '',
+                subheadline: typeof wc.subheadline === 'string' ? wc.subheadline.trim() : '',
+                mission: typeof wc.mission === 'string' ? wc.mission.trim() : '',
+                bio: resolvedBio,
+                pilares: rawPilares,
+                badges: rawBadges,
+                expertise: derivedExpertise,
+                assignedStudentsCount: binding.assignedStudentsCount || 0,
+                status: binding.status || 'active',
+                permissions: binding.permissions || {},
+                hasPublicPage: Boolean(
+                  typeof userData.username === 'string' &&
+                  userData.username.trim() &&
+                  userData.profile?.publicProfile?.enabled !== false
+                ),
+              });
+            }
           }
         }
-      }
     }
   } catch (err) {
     console.warn('[buildTutorResponse] Error resolviendo info de empresa:', err);

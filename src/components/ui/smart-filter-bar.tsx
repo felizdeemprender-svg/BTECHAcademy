@@ -25,21 +25,22 @@ export function SmartFilterBar({
 }: SmartFilterBarProps) {
   return (
     <div className={cn(
-      "flex flex-col md:flex-row gap-4 justify-between items-center bg-secondary/10 p-4 rounded-lg border border-dashed border-primary/20",
+      "flex flex-col md:flex-row gap-3 justify-between items-center bg-card p-3 rounded-xl border border-border",
       className
     )}>
       <div className="relative flex-1 w-full">
-        <Icon className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+        <Icon className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
         <Input 
           placeholder={placeholder} 
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className="pl-11 bg-white border-none shadow-sm font-medium focus-visible:ring-primary/20 transition-all"
-         size="lg" />
+          className="pl-10 bg-background/60 font-medium"
+          size="default"
+        />
       </div>
-      <div className="flex items-center gap-3 px-4 shrink-0">
-         <BarChart3 className="h-4 w-4 text-primary opacity-50" />
-         <span className="text-[10px] font-black uppercase tracking-widest text-primary/60">{rightLabel}</span>
+      <div className="flex items-center gap-2 px-3 shrink-0">
+         <BarChart3 className="h-4 w-4 text-muted-foreground shrink-0" />
+         <span className="text-xs font-medium text-muted-foreground">{rightLabel}</span>
       </div>
     </div>
   );
