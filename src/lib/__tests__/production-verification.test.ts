@@ -160,6 +160,26 @@ describeProd('Suite de Verificación en Producción (Live Matrix - btechacademy-
       );
       expect([401, 403]).toContain(res.status);
     });
+
+    it('(-) 2.7 /api/campaign/resume sin token de autenticacion retorna 401 en Produccion', async () => {
+      const res = await httpProd(
+        '/api/campaign/resume',
+        'POST',
+        { 'Content-Type': 'application/json' },
+        JSON.stringify({ campaignId: 'test-camp' })
+      );
+      expect(res.status).toBe(401);
+    });
+
+    it('(-) 2.8 /api/campaign/estimate-budget sin token de autenticacion retorna 401 en Produccion', async () => {
+      const res = await httpProd(
+        '/api/campaign/estimate-budget',
+        'POST',
+        { 'Content-Type': 'application/json' },
+        JSON.stringify({ campaignId: 'test-camp' })
+      );
+      expect(res.status).toBe(401);
+    });
   });
 
   /* ─────────────────────────────────────────────────────────────

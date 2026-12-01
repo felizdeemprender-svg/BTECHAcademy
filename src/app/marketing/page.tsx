@@ -335,6 +335,8 @@ export default function CampaignsDashboardPage() {
                       'ready_to_publish': { label: 'Lista p/ Despliegue', color: 'bg-indigo-500' },
                       'active': { label: 'En Emisión', color: 'bg-success' },
                       'paused': { label: 'Pausada', color: 'bg-danger' },
+                      'paused_insufficient_credits': { label: 'Pausada: Saldo Insuficiente', color: 'bg-amber-600 text-white' },
+                      'partially_generated': { label: 'Generación Parcial', color: 'bg-amber-500 text-white' },
                       'finished': { label: 'Finalizada', color: 'bg-slate-700' }
                     };
                     estadoCfg = map[camp.status] || estadoCfg;
@@ -361,6 +363,14 @@ export default function CampaignsDashboardPage() {
                             {camp.progress.total > 0 && (
                               <span className="text-[10px] font-bold text-muted-foreground bg-muted px-2 py-0.5 rounded-full">
                                 {camp.progress.sealed} / {camp.progress.total} Sellados
+                              </span>
+                            )}
+                            {camp.source?.statusMessage && (
+                              <span 
+                                className="text-[10px] font-medium text-amber-900 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md max-w-xs line-clamp-2 mt-0.5"
+                                title={camp.source.statusMessage}
+                              >
+                                {camp.source.statusMessage}
                               </span>
                             )}
                           </div>

@@ -34,6 +34,7 @@ export async function getAiConsumptionData() {
       if (action.includes('image')) engine = 'Imágenes';
       else if (action.includes('video_omni') || action.includes('omni')) engine = 'Video (Omni)';
       else if (action.includes('video_render') || action.includes('video_carousel') || action.includes('ffmpeg')) engine = 'Video (FFmpeg)';
+      else if (action.includes('tts') || action.includes('audio') || action.includes('voice')) engine = 'Audio (TTS)';
       else if (action.includes('generation') || action.includes('text') || action.includes('assistant') || action.includes('audit')) engine = 'Texto (Gemini)';
       else if (action.includes('embed')) engine = 'Embeddings';
 
@@ -65,6 +66,7 @@ export async function getAiConsumption24h() {
       'Texto (Gemini)': 0,
       'Video (Omni)': 0,
       'Video (FFmpeg)': 0,
+      'Audio (TTS)': 0,
       'Imágenes': 0,
       'Embeddings': 0,
       'Total': 0
@@ -89,6 +91,7 @@ export async function getAiConsumption24h() {
       if (action.includes('image')) engine = 'Imágenes';
       else if (action.includes('video_omni') || action.includes('omni')) engine = 'Video (Omni)';
       else if (action.includes('video_render') || action.includes('video_carousel') || action.includes('ffmpeg')) engine = 'Video (FFmpeg)';
+      else if (action.includes('tts') || action.includes('audio') || action.includes('voice')) engine = 'Audio (TTS)';
       else if (action.includes('generation') || action.includes('text') || action.includes('assistant') || action.includes('audit')) engine = 'Texto (Gemini)';
       else if (action.includes('embed')) engine = 'Embeddings';
       
