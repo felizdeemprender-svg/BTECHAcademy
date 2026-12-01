@@ -63,51 +63,52 @@ export function CourseCard({ course, showTutor = true, onAction }: CourseCardPro
   };
 
   return (
-    <Card className="group border-none shadow-lg transition-all duration-500 overflow-hidden flex flex-col rounded-2xl bg-white">
-      <div className="relative aspect-video overflow-hidden">
+    <Card className="group overflow-hidden flex flex-col bg-card hover:border-foreground/20">
+      <div className="relative aspect-video overflow-hidden bg-muted/50">
         <Image 
           src={course.thumbnail || '/assets/presets/01-academy-auth.png'} 
           alt={course.title} 
           fill 
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-          className="object-cover group-hover:scale-110 transition-transform duration-700" 
+          className="object-cover group-hover:scale-[1.03] transition-transform duration-300 ease-out" 
           unoptimized 
         />
-        <div className="absolute top-4 left-4 flex flex-wrap gap-1 max-w-[80%]">
-          {course.tags?.slice(0, 2).map((tag, idx) => (
-            <Badge key={idx} className="bg-white/90 text-primary hover:bg-white backdrop-blur-md shadow-sm border-none font-bold text-[10px] py-0.5 h-5">
-              {tag}
-            </Badge>
-          ))}
-        </div>
-        <div className="absolute top-4 right-4">
+        <div className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-black/[0.06]" />
+        <div className="absolute top-3 left-3 right-3 flex items-start justify-between gap-2">
+          <div className="flex flex-wrap gap-1 min-w-0">
+            {course.tags?.slice(0, 2).map((tag, idx) => (
+              <Badge key={idx} className="bg-card/95 text-foreground hover:bg-card backdrop-blur-sm border-border/80 font-medium text-[11px] py-0.5 max-w-[140px] truncate">
+                {tag}
+              </Badge>
+            ))}
+          </div>
           <Badge className={
-            course.price === undefined ? "bg-muted-foreground text-white shadow-lg" :
-            course.price === 0 ? "bg-success text-white" : 
-            "bg-blue-500 text-white shadow-lg"
+            course.price == null ? "bg-muted-foreground text-white border-transparent shrink-0" :
+            Number(course.price) === 0 ? "bg-success text-white border-transparent shrink-0" : 
+            "bg-primary text-primary-foreground border-transparent shrink-0"
           }>
-            {course.price === undefined ? 'Precio a consultar' : course.price === 0 ? 'Gratis' : `$${course.price}`}
+            {course.price == null ? 'A consultar' : Number(course.price) === 0 ? 'Gratis' : `$${Number(course.price).toLocaleString('es-AR')}`}
           </Badge>
         </div>
       </div>
       
-      <CardContent className="p-6 flex-1 space-y-4">
-        <div className="flex justify-between items-center text-xs font-bold text-muted-foreground uppercase tracking-widest">
+      <CardContent className="p-5 flex-1 space-y-3.5">
+        <div className="flex justify-between items-center text-xs font-medium text-muted-foreground tabular-nums">
           <span className="flex items-center gap-1">
             <Clock className="h-3.5 w-3.5" /> 
-            {course.duration}h
+            {course.duration ? `${course.duration}h` : 'A tu ritmo'}
           </span>
           <span className="flex items-center gap-1">
             <Star className="h-3.5 w-3.5 text-warn fill-warn" /> 
-            {course.rating}
+            {course.rating || 'Nuevo'}
           </span>
           <span className="flex items-center gap-1">
             <Users className="h-3.5 w-3.5" /> 
-            {course.students}
+            {course.students || 0}
           </span>
         </div>
         
-        <h3 className="text-xl font-headline font-bold text-primary group-hover:text-accent transition-colors leading-tight line-clamp-2">
+        <h3 className="text-lg font-headline font-semibold text-foreground group-hover:text-primary transition-colors duration-150 leading-snug line-clamp-2">
           {course.title}
         </h3>
         
@@ -116,36 +117,36 @@ export function CourseCard({ course, showTutor = true, onAction }: CourseCardPro
         </p>
         
         {showTutor && course.tutor && (
-          <div className="flex items-center gap-3 pt-2">
-            <div className="relative w-10 h-10 rounded-full overflow-hidden">
+          <div className="flex items-center gap-3 pt-1">
+            <div className="relative w-9 h-9 rounded-full overflow-hidden bg-muted ring-1 ring-inset ring-black/[0.08] shrink-0">
               <Image 
                 src={course.tutor.photo || `https://api.dicebear.com/7.x/adventurer/svg?seed=${course.tutor.displayName || 'tutor'}`} 
                 alt={course.tutor.displayName}
                 fill
-                sizes="40px"
+                sizes="36px"
                 className="object-cover"
                 unoptimized
               />
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-bold text-primary truncate">
+              <p className="text-sm font-semibold text-foreground truncate">
                 {course.tutor.displayName}
               </p>
               {course.tutor.username ? (
                 <Link 
                   href={`/tutor/${course.tutor.username}`}
-                  className="text-[10px] font-bold text-accent uppercase tracking-wider hover:underline"
+                  className="text-xs font-medium text-accent hover:underline"
                 >
-                  Perfil
+                  Ver perfil
                 </Link>
               ) : (
-                <span className="text-[10px] font-bold text-border uppercase tracking-wider">
-                  Sin Perfil
+                <span className="text-xs font-medium text-muted-foreground">
+                  Tutor verificado
                 </span>
               )}
             </div>
             {course.tutor.subscription?.status === 'active' && (
-              <Badge className="text-[9px] bg-success/10 text-success border-success/15 font-bold">
+              <Badge variant="outline" className="text-[11px] bg-success/10 text-success border-success/20 font-semibold shrink-0">
                 Verificado
               </Badge>
             )}
@@ -153,9 +154,9 @@ export function CourseCard({ course, showTutor = true, onAction }: CourseCardPro
         )}
       </CardContent>
       
-    <CardFooter className="p-6 pt-0">
+      <CardFooter className="p-5 pt-0">
         <Link href={course.salesPageId ? `/v/${course.salesPageId}?v=2` : `/courses/${course.id}`} className="w-full">
-          <Button className="w-full rounded-xl h-12 font-bold bg-primary hover:bg-primary/90 shadow-lg shadow-primary/20 transition-all hover:scale-[1.02]">
+          <Button className="w-full h-10 font-semibold bg-primary hover:bg-primary/90">
             {course.salesPageId ? 'Ver Landing y Matricularse' : 'Ver Detalles'}
           </Button>
         </Link>

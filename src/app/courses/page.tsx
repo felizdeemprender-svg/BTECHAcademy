@@ -144,25 +144,25 @@ export default function CoursesPage() {
       <LandingHeader />
       
       {/* Search & Filter Bar */}
-      <div className="bg-white/80 backdrop-blur-md border-b sticky top-[84px] z-40 py-4">
+      <div className="bg-card/90 backdrop-blur-md border-b border-border sticky top-[76px] z-40 py-3.5">
         <div className="container mx-auto px-6">
-          <div className="flex flex-col lg:flex-row gap-6 items-center">
+          <div className="flex flex-col lg:flex-row gap-4 items-center">
             <div className="flex-1 w-full">
               <SmartFilterBar 
                 placeholder="Buscar cursos, tutores, especialidades..."
                 value={searchTerm}
                 onChange={setSearchTerm}
-                className="bg-white shadow-sm border-solid"
+                className="bg-card"
               />
             </div>
             
-            <div className="flex items-center gap-4 bg-secondary/10 px-6 h-14 rounded-lg border border-dashed border-primary/20 shrink-0">
-              <label htmlFor="course-sort" className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Ordenar:</label>
+            <div className="flex items-center gap-3 bg-card px-4 h-[66px] rounded-xl border border-border shrink-0 w-full lg:w-auto justify-between lg:justify-start">
+              <label htmlFor="course-sort" className="text-xs font-semibold text-muted-foreground">Ordenar:</label>
               <select 
                 id="course-sort"
                 value={sortBy} 
                 onChange={(e) => setSortBy(e.target.value)}
-                className="bg-transparent font-bold text-sm focus:outline-none text-primary cursor-pointer"
+                className="bg-transparent font-semibold text-sm focus:outline-none text-foreground cursor-pointer"
               >
                 <option value="newest">Más nuevos</option>
                 <option value="rating">Mejor calificados</option>
@@ -177,56 +177,72 @@ export default function CoursesPage() {
 
       <main className="flex-1 container mx-auto px-6 py-8">
         <div className="flex flex-col lg:flex-row gap-8">
-          <aside className="lg:w-64 space-y-6">
-            <Card className="rounded-lg overflow-hidden">
-              <CardContent className="p-6 space-y-6">
-                <div className="flex items-center gap-2 text-primary font-bold">
-                  <Filter className="h-5 w-5" />
+          <aside className="lg:w-64 shrink-0 space-y-6">
+            <Card className="overflow-hidden bg-card">
+              <CardContent className="p-5 space-y-5">
+                <div className="flex items-center gap-2 text-foreground font-headline font-semibold text-base">
+                  <Filter className="h-4 w-4 text-primary" />
                   <h3>Filtros Avanzados</h3>
                 </div>
 
-                <div className="space-y-4">
-                  <h4 className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Categoría</h4>
-                  <div className="flex flex-wrap gap-2">
-                    {categories.map(cat => (
-                      <Badge 
-                        key={cat} 
-                        onClick={() => setSelectedCategory(cat)}
-                        variant={selectedCategory === cat ? 'default' : 'outline'}
-                        className="cursor-pointer px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider transition-all"
-                      >
-                        {cat}
-                      </Badge>
-                    ))}
-                  </div>
+                <div className="space-y-3">
+                  <h4 className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">Categoría</h4>
+                  {loading ? (
+                    <div className="flex flex-wrap gap-2">
+                      {[72, 96, 84, 110, 88].map((w, idx) => (
+                        <div key={idx} className="h-7 rounded-full bg-muted/70" style={{ width: `${w}px` }} />
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="flex flex-wrap gap-1.5">
+                      {categories.map(cat => (
+                        <Badge 
+                          key={cat} 
+                          onClick={() => setSelectedCategory(cat)}
+                          variant={selectedCategory === cat ? 'default' : 'outline'}
+                          className="cursor-pointer px-2.5 py-1 rounded-full text-[11px] font-medium transition-[color,background-color,border-color,transform] duration-150 ease-out active:scale-95"
+                        >
+                          {cat}
+                        </Badge>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
-                <div className="space-y-4 pt-4 border-t border-dashed">
-                  <h4 className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Nivel Académico</h4>
-                  <div className="flex flex-wrap gap-2">
-                    {levels.map(lvl => (
-                      <Badge 
-                        key={lvl} 
-                        onClick={() => setSelectedLevel(lvl)}
-                        variant={selectedLevel === lvl ? 'default' : 'outline'}
-                        className="cursor-pointer px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider transition-all"
-                      >
-                        {lvl}
-                      </Badge>
-                    ))}
-                  </div>
+                <div className="space-y-3 pt-4 border-t border-border">
+                  <h4 className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">Nivel Académico</h4>
+                  {loading ? (
+                    <div className="flex flex-wrap gap-2">
+                      {[64, 86, 78].map((w, idx) => (
+                        <div key={idx} className="h-7 rounded-full bg-muted/70" style={{ width: `${w}px` }} />
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="flex flex-wrap gap-1.5">
+                      {levels.map(lvl => (
+                        <Badge 
+                          key={lvl} 
+                          onClick={() => setSelectedLevel(lvl)}
+                          variant={selectedLevel === lvl ? 'default' : 'outline'}
+                          className="cursor-pointer px-2.5 py-1 rounded-full text-[11px] font-medium transition-[color,background-color,border-color,transform] duration-150 ease-out active:scale-95"
+                        >
+                          {lvl}
+                        </Badge>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
-                <div className="space-y-4 pt-4 border-t border-dashed">
-                  <h4 className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Presupuesto</h4>
-                  <div className="space-y-2">
+                <div className="space-y-3 pt-4 border-t border-border">
+                  <h4 className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">Presupuesto</h4>
+                  <div className="space-y-2.5">
                     {['all', 'free', 'paid'].map((val) => (
-                      <label key={val} className="flex items-center gap-3 cursor-pointer group">
-                        <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all ${priceFilter === val ? 'border-primary bg-primary shadow-lg shadow-primary/20' : 'border-border group-hover:border-primary/40'}`}>
+                      <label key={val} className="flex items-center gap-2.5 cursor-pointer group">
+                        <div className={`w-4 h-4 rounded-full border flex items-center justify-center transition-colors duration-150 ${priceFilter === val ? 'border-primary bg-primary' : 'border-input bg-card group-hover:border-primary/60'}`}>
                           {priceFilter === val && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
                         </div>
                         <input type="radio" className="hidden" checked={priceFilter === val} onChange={() => setPriceFilter(val as any)} />
-                        <span className={`text-xs font-bold transition-colors ${priceFilter === val ? 'text-foreground' : 'text-muted-foreground'}`}>
+                        <span className={`text-sm font-medium transition-colors duration-150 ${priceFilter === val ? 'text-foreground' : 'text-muted-foreground group-hover:text-foreground'}`}>
                           {val === 'all' ? 'Todos' : val === 'free' ? 'Gratuitos' : 'Inversión'}
                         </span>
                       </label>
@@ -239,19 +255,43 @@ export default function CoursesPage() {
 
           <div className="flex-1">
             {loading ? (
-              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6" aria-busy="true" aria-label="Cargando catálogo de cursos">
                 {Array(6).fill(0).map((_, i) => (
-                  <Card key={i} className="h-[400px] animate-pulse bg-muted rounded-lg" />
+                  <Card key={i} className="overflow-hidden flex flex-col bg-card">
+                    <div className="aspect-video bg-muted/60" />
+                    <div className="p-5 flex-1 space-y-3.5">
+                      <div className="flex justify-between">
+                        <div className="h-3.5 w-12 rounded-sm bg-muted/70" />
+                        <div className="h-3.5 w-10 rounded-sm bg-muted/70" />
+                        <div className="h-3.5 w-10 rounded-sm bg-muted/70" />
+                      </div>
+                      <div className="h-5 w-4/5 rounded-sm bg-muted/80" />
+                      <div className="space-y-1.5">
+                        <div className="h-3.5 w-full rounded-sm bg-muted/60" />
+                        <div className="h-3.5 w-2/3 rounded-sm bg-muted/60" />
+                      </div>
+                      <div className="flex items-center gap-3 pt-2">
+                        <div className="h-9 w-9 rounded-full bg-muted/70 shrink-0" />
+                        <div className="space-y-1.5 flex-1">
+                          <div className="h-3.5 w-28 rounded-sm bg-muted/70" />
+                          <div className="h-3 w-16 rounded-sm bg-muted/50" />
+                        </div>
+                      </div>
+                    </div>
+                    <div className="p-5 pt-0">
+                      <div className="h-10 w-full rounded-sm bg-muted/70" />
+                    </div>
+                  </Card>
                 ))}
               </div>
             ) : sortedCourses.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-24 bg-muted rounded-lg border-2 border-dashed border-border">
-                <BookOpen className="h-20 w-20 text-border mb-6" />
-                <h3 className="text-xl font-bold text-foreground mb-2">No encontramos coincidencias</h3>
-                <p className="text-sm text-muted-foreground max-w-xs text-center font-medium">Intenta ajustar los filtros o los términos de tu búsqueda.</p>
+              <div className="flex flex-col items-center justify-center py-20 bg-card rounded-xl border border-dashed border-border">
+                <BookOpen className="h-14 w-14 text-muted-foreground/40 mb-4" />
+                <h3 className="text-lg font-headline font-semibold text-foreground mb-1.5">No encontramos coincidencias</h3>
+                <p className="text-sm text-muted-foreground max-w-xs text-center">Intenta ajustar los filtros o los términos de tu búsqueda.</p>
               </div>
             ) : (
-              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 animate-in fade-in duration-200">
                 {sortedCourses.map((course) => (
                   <CourseCard 
                     key={course.salesPageId} 

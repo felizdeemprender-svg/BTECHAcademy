@@ -151,13 +151,13 @@ function applyBrandTokens(tokens: any) {
   setHslCSS('--border', h.border?.$value ?? c.border?.$value);
   setHslCSS('--input', h.input?.$value);
   setHslCSS('--ring', h.ring?.$value);
-  setCSS('--radius', h.radius?.$value);
+  setCSS('--radius', '0.75rem');
 
   const e = t.radius || {};
   setCSS('--radius-sm', e.sm?.$value);
   setCSS('--radius-md', e.md?.$value);
   setCSS('--radius-lg', e.lg?.$value);
-  setCSS('--card-radius', e.card?.$value);
+  setCSS('--card-radius', '0.75rem');
 
   const v = t.elevation || {};
   setCSS('--prof-shadow', v.shadow?.$value);
@@ -165,9 +165,18 @@ function applyBrandTokens(tokens: any) {
   setCSS('--prof-border-width', v['border-width']?.$value);
 
   const p = t.typography || {};
-  if (p['font-display']?.$value) setCSS('--font-display', `"${p['font-display'].$value}", sans-serif`);
-  if (p['font-body']?.$value) setCSS('--font-body', `"${p['font-body'].$value}", sans-serif`);
-  if (p['font-mono']?.$value) setCSS('--font-mono', `"${p['font-mono'].$value}", monospace`);
+  if (p['font-display']?.$value) {
+    const val = p['font-display'].$value;
+    setCSS('--font-display', val === 'Lexend' ? `var(--font-lexend), "${val}", system-ui, sans-serif` : `"${val}", sans-serif`);
+  }
+  if (p['font-body']?.$value) {
+    const val = p['font-body'].$value;
+    setCSS('--font-body', val === 'Inter' ? `var(--font-inter), "${val}", system-ui, sans-serif` : `"${val}", sans-serif`);
+  }
+  if (p['font-mono']?.$value) {
+    const val = p['font-mono'].$value;
+    setCSS('--font-mono', val === 'Source Code Pro' ? `var(--font-source-code-pro), "${val}", monospace` : `"${val}", monospace`);
+  }
 
   const l = t.theme || {};
   if (l['logo-selected']?.$value) setCSS('--logo-type', l['logo-selected'].$value);
@@ -187,10 +196,10 @@ function applyBrandTokens(tokens: any) {
   setHslCSS('--sidebar-primary', b.primary?.$value);
   setHslCSS('--sidebar-primary-foreground', b['primary-foreground']?.$value);
 
-  setCSS('--card-bg', '#ffffff');
-  setCSS('--card-border', 'none');
-  if (e.card?.$value) setCSS('--card-radius', e.card.$value);
-  if (v['card-shadow']?.$value) setCSS('--card-shadow', v['card-shadow'].$value);
+  setCSS('--card-bg', 'hsl(var(--card))');
+  setCSS('--card-border', '1px solid hsl(var(--border))');
+  setCSS('--card-shadow', 'none');
+  setCSS('--card-radius', '0.75rem');
 }
 
 function buildThemeConfig(tokens: any): ThemeConfig {

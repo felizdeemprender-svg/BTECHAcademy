@@ -3,7 +3,11 @@ import { describe, expect, it, vi, beforeEach } from 'vitest';
 // ── ESTADO SIMULADO EN MEMORIA ──
 interface MockUserData {
   uid: string;
+  email?: string;
   roles?: string[];
+  companyId?: string;
+  companyRole?: 'owner' | 'tutor';
+  isEnterprise?: boolean;
   subscription?: {
     status: 'active' | 'trial' | 'past_due' | 'canceled';
     aiQuotas?: {
@@ -18,6 +22,7 @@ interface MockUserData {
 }
 
 let mockUsers: Record<string, MockUserData> = {};
+let mockCompanies: Record<string, { id: string; ownerId: string; name?: string }> = {};
 let mockCampaigns: Record<string, any> = {};
 let mockAuditLogs: any[] = [];
 
@@ -25,11 +30,19 @@ vi.mock('@/firebase/admin', () => {
   const getAdminFirestoreMock = () => ({
     collection: (collName: string) => ({
       doc: (docId?: string) => ({
+        _collName: collName,
+        _docId: docId,
         get: vi.fn(async () => {
           if (collName === 'users' && docId) {
             return {
               exists: !!mockUsers[docId],
               data: () => mockUsers[docId],
+            };
+          }
+          if (collName === 'companies' && docId) {
+            return {
+              exists: !!mockCompanies[docId],
+              data: () => mockCompanies[docId],
             };
           }
           if (collName === 'campaigns' && docId) {
@@ -87,18 +100,17 @@ vi.mock('@/firebase/admin', () => {
         },
         update: (docRef: any, data: any) => {
           ops.push(() => {
-            // Actualizar usuario
-            for (const [targetUid, user] of Object.entries(mockUsers)) {
-              if (data['subscription.aiQuotas.usedCredits']) {
-                if (user.subscription?.aiQuotas) {
-                  user.subscription.aiQuotas.usedCredits += data['subscription.aiQuotas.usedCredits'];
-                }
+            const targetUid = docRef?._docId;
+            const user = targetUid ? mockUsers[targetUid] : undefined;
+            if (!user) return;
+            if (data['subscription.aiQuotas.usedCredits']) {
+              if (user.subscription?.aiQuotas) {
+                user.subscription.aiQuotas.usedCredits += data['subscription.aiQuotas.usedCredits'];
               }
-              if (data['credits.balance']) {
-                if (user.credits) {
-                  user.credits.balance += data['credits.balance'];
-                }
-              }
+            }
+            if (data['credits.balance']) {
+              if (!user.credits) user.credits = { balance: 0 };
+              user.credits.balance += data['credits.balance'];
             }
           });
         },
@@ -128,6 +140,7 @@ import { checkSufficientCredits, deductCredits } from '../credits';
 describe('Suite de Pruebas: Manejo Exhaustivo de Falta de Créditos (Insufficient Credits)', () => {
   beforeEach(() => {
     mockUsers = {};
+    mockCompanies = {};
     mockCampaigns = {};
     mockAuditLogs = [];
   });
@@ -328,6 +341,111 @@ describe('Suite de Pruebas: Manejo Exhaustivo de Falta de Créditos (Insufficien
       expect(mockAuditLogs[0].amount).toBe(0.08);
       expect(mockAuditLogs[0].providerCost).toBe(0.05);
       expect(mockAuditLogs[0].profit).toBeCloseTo(0.03, 5);
+    });
+  });
+
+  describe('5. Aislamiento Estricto: Tutor de Empresa usa Créditos de la Empresa (no individuales)', () => {
+    it('5.1 Tutor corporativo con 0 créditos individuales usa los créditos de la empresa titular y descuenta de la empresa', async () => {
+      const companyId = 'comp_acme';
+      const ownerUid = 'empresa_owner_1';
+      const tutorUid = 'tutor_corp_1';
+
+      mockCompanies[companyId] = { id: companyId, ownerId: ownerUid, name: 'Academia ACME' };
+      mockUsers[ownerUid] = {
+        uid: ownerUid,
+        roles: ['empresa', 'mentor'],
+        companyId,
+        companyRole: 'owner',
+        subscription: {
+          status: 'active',
+          aiQuotas: { totalCredits: 2000, usedCredits: 10 },
+        },
+      };
+      mockUsers[tutorUid] = {
+        uid: tutorUid,
+        roles: ['mentor', 'marketing'],
+        companyId,
+        companyRole: 'tutor',
+        // Sin créditos ni suscripción propios
+      };
+
+      const check = await checkSufficientCredits(tutorUid, 0.001, 'mentor');
+      expect(check.ok).toBe(true);
+      expect(check.balance).toBe(1990);
+      expect(check.billingUid).toBe(ownerUid);
+      expect(check.isCorporateTutor).toBe(true);
+
+      const deducted = await deductCredits(tutorUid, { providerCost: 0.1, billedCost: 0.15 }, 'generate_tutor_profile', 'mentor');
+      expect(deducted).toBe(true);
+      // Descontó de la empresa titular, NO del tutor individual
+      expect(mockUsers[ownerUid].subscription?.aiQuotas?.usedCredits).toBeCloseTo(10.15, 5);
+      expect(mockUsers[tutorUid].credits).toBeUndefined();
+      // Auditoría trazable: actor = tutor, target = empresa, companyId presente
+      expect(mockAuditLogs[0].actorUid).toBe(tutorUid);
+      expect(mockAuditLogs[0].targetUid).toBe(ownerUid);
+      expect(mockAuditLogs[0].companyId).toBe(companyId);
+      expect(mockAuditLogs[0].isCorporateBilling).toBe(true);
+    });
+
+    it('5.2 Nunca mezcla saldos: si la empresa tiene 0 créditos, bloquea aunque el tutor tuviera saldo residual propio', async () => {
+      const companyId = 'comp_empty';
+      const ownerUid = 'empresa_sin_saldo';
+      const tutorUid = 'tutor_corp_con_residual';
+
+      mockCompanies[companyId] = { id: companyId, ownerId: ownerUid };
+      mockUsers[ownerUid] = {
+        uid: ownerUid,
+        roles: ['empresa'],
+        companyId,
+        companyRole: 'owner',
+        subscription: { status: 'active', aiQuotas: { totalCredits: 100, usedCredits: 100 } },
+        credits: { balance: 0 },
+      };
+      mockUsers[tutorUid] = {
+        uid: tutorUid,
+        roles: ['mentor'],
+        companyId,
+        companyRole: 'tutor',
+        credits: { balance: 500 }, // Residual que NO debe mezclarse
+      };
+
+      const check = await checkSufficientCredits(tutorUid, 0.001, 'mentor');
+      expect(check.ok).toBe(false);
+      expect(check.balance).toBe(0);
+      expect(check.isCorporateTutor).toBe(true);
+    });
+
+    it('5.3 Alumno de un tutor corporativo escala la verificación y el cobro hasta la empresa titular', async () => {
+      const companyId = 'comp_scale';
+      const ownerUid = 'empresa_owner_scale';
+      const tutorUid = 'tutor_corp_scale';
+      const studentUid = 'alumno_corp_1';
+
+      mockCompanies[companyId] = { id: companyId, ownerId: ownerUid };
+      mockUsers[ownerUid] = {
+        uid: ownerUid,
+        roles: ['empresa', 'mentor'],
+        companyId,
+        companyRole: 'owner',
+        subscription: { status: 'active', aiQuotas: { totalCredits: 50, usedCredits: 0 } },
+      };
+      mockUsers[tutorUid] = {
+        uid: tutorUid,
+        roles: ['mentor'],
+        companyId,
+        companyRole: 'tutor',
+      };
+
+      // En genkit.ts cuando un alumno llama con ownerUid = tutorUid:
+      const check = await checkSufficientCredits(tutorUid, 1.0, 'mentor');
+      expect(check.ok).toBe(true);
+      expect(check.billingUid).toBe(ownerUid);
+
+      const deducted = await deductCredits(studentUid, { providerCost: 0.2, billedCost: 0.3 }, 'student_chat', 'alumno', tutorUid);
+      expect(deducted).toBe(true);
+      expect(mockUsers[ownerUid].subscription?.aiQuotas?.usedCredits).toBeCloseTo(0.3, 5);
+      expect(mockAuditLogs[0].actorUid).toBe(studentUid);
+      expect(mockAuditLogs[0].targetUid).toBe(ownerUid);
     });
   });
 });

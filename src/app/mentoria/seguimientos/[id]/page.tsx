@@ -1046,7 +1046,7 @@ export default function FollowUpDetailPage({ params }: { params: Promise<{ id: s
           </div>
           <div className="flex gap-3">
             <div className="bg-white px-6 py-3 rounded-2xl shadow-sm border text-center">
-              <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Cumplimiento Plan</p>
+              <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-[0.08em]">Cumplimiento Plan</p>
               <p className="text-2xl font-black text-primary">{Math.round((completedPlanned / (totalPlanned || 1)) * 100)}%</p>
             </div>
           </div>
@@ -1075,7 +1075,7 @@ export default function FollowUpDetailPage({ params }: { params: Promise<{ id: s
                   )}
                 </TabsList>
                 {activeTab === 'sessions' && isMentor && !isSuspended && (
-                  <Button onClick={handleAddAdditionalSession} disabled={loading} className="h-12 px-6 rounded-xl font-bold bg-accent text-white shadow-lg gap-2 shrink-0">
+                  <Button onClick={handleAddAdditionalSession} disabled={loading} className="h-12 px-6 rounded-xl font-bold bg-accent text-white gap-2 shrink-0">
                     <Plus className="h-4 w-4" /> Sesión Extra
                   </Button>
                 )}
@@ -1085,8 +1085,8 @@ export default function FollowUpDetailPage({ params }: { params: Promise<{ id: s
                 <div className="grid gap-4">
                   {sortedSessions.map((session) => (
                     <Card key={session.id} className={cn(
-                      "border-none shadow-md rounded-lg overflow-hidden transition-all",
-                      session.isCompleted ? "bg-white" : "bg-muted border-2 border-dashed opacity-70",
+                      "border-none shadow-md rounded-lg overflow-hidden transition-[color,background-color,border-color,transform] duration-150 ease-out",
+                      session.isCompleted ? "bg-white" : "bg-muted border border-dashed opacity-70",
                       session.isAdditional && !session.isCompleted && "bg-warn/10 border-warn/20"
                     )}>
                       <div className="p-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
@@ -1111,7 +1111,7 @@ export default function FollowUpDetailPage({ params }: { params: Promise<{ id: s
                                     : session.isAdditional ? 'Sesión Extra - Por Programar' : `Sesión ${session.orderIndex} - Pendiente`
                                 }
                               </h3>
-                              {session.isAdditional && <Badge className="bg-warn/15 text-warn border-none text-[8px] uppercase tracking-widest font-black">Adicional</Badge>}
+                              {session.isAdditional && <Badge className="bg-warn/15 text-warn border-none text-[11px] uppercase tracking-[0.08em] font-black">Adicional</Badge>}
                             </div>
                             <p className="text-xs font-medium text-muted-foreground">
                               {session.isCompleted ? `${session.duration} min • ${session.topics.length} temas tratados` : 'Agenda tu próximo encuentro'}
@@ -1132,7 +1132,7 @@ export default function FollowUpDetailPage({ params }: { params: Promise<{ id: s
                       {session.isCompleted && (
                         <div className="px-6 pb-6 pt-0 space-y-4">
                           <div className="flex flex-wrap gap-2">
-                            {session.topics.map((t: string, i: number) => <Badge key={i} className="bg-primary/10 text-primary border-none text-[9px] uppercase font-bold">{t}</Badge>)}
+                            {session.topics.map((t: string, i: number) => <Badge key={i} className="bg-primary/10 text-primary border-none text-[11px] uppercase font-bold">{t}</Badge>)}
                           </div>
                           <p className="text-sm text-muted-foreground italic line-clamp-2 bg-muted/20 p-4 rounded-xl border border-black/5 leading-relaxed">"{session.minutes}"</p>
                           {session.files && session.files.length > 0 && (
@@ -1204,20 +1204,20 @@ export default function FollowUpDetailPage({ params }: { params: Promise<{ id: s
                     }
 
                     return (
-                      <Card key={task.id} className="p-6 rounded-3xl border-none shadow-sm bg-white hover:shadow-md transition-all relative group">
+                      <Card key={task.id} className="p-6 rounded-xl shadow-sm bg-white hover:shadow-md transition-[color,background-color,border-color,transform] duration-150 ease-out relative group">
                         {isMentor && !isSuspended && displayStatus !== 'completed' && <Button variant="ghost" size="icon" onClick={() => handleDeleteTask(task.id)} className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 text-destructive rounded-full hover:bg-destructive/10"><X className="h-4 w-4" /></Button>}
                         <div className="flex justify-between items-start mb-4">
                           <div className="space-y-1">
                             <h4 className="font-bold text-primary text-lg leading-tight">{task.title || task.description}</h4>
                             <div className="flex items-center gap-3">
-                              <Badge variant="secondary" className="text-[9px] uppercase font-bold tracking-widest bg-secondary/50 border-none">
+                              <Badge variant="secondary" className="text-[11px] uppercase font-bold tracking-[0.08em] bg-secondary/50 border-none">
                                 {isLinkedModule ? `MÓDULO VINCULADO` : isLinkedCourse ? `VINCULADO: ${task.courseTitle}` : 'CONSIGNA LIBRE'}
                               </Badge>
-                              {task.deadline && <span className="text-[10px] font-bold text-muted-foreground uppercase flex items-center gap-1"><Clock className="h-3 w-3" /> Límite: {format(new Date(task.deadline), 'dd/MM/yyyy')}</span>}
+                              {task.deadline && <span className="text-[11px] font-bold text-muted-foreground uppercase flex items-center gap-1"><Clock className="h-3 w-3" /> Límite: {format(new Date(task.deadline), 'dd/MM/yyyy')}</span>}
                             </div>
                           </div>
                           <Badge className={cn(
-                            "px-3 py-1 rounded-full text-[10px] font-bold uppercase border-none shadow-sm",
+                            "px-3 py-1 rounded-full text-[11px] font-bold uppercase border-none shadow-sm",
                             displayStatus === 'completed' ? "bg-success text-white" : displayStatus === 'in_progress' ? "bg-blue-500 text-white" : "bg-warn text-white"
                           )}>
                             {displayStatus === 'completed' ? 'Completada' : displayStatus === 'in_progress' ? 'En Progreso' : 'Pendiente'}
@@ -1226,26 +1226,26 @@ export default function FollowUpDetailPage({ params }: { params: Promise<{ id: s
                         
                         <div className="space-y-3 pt-4 border-t border-dashed border-black/5">
                           <div className="flex justify-between items-end mb-1">
-                            <span className="text-[9px] font-bold uppercase text-muted-foreground tracking-widest">Estado de Avance: {displayProgress}%</span>
+                            <span className="text-[11px] font-bold uppercase text-muted-foreground tracking-[0.08em]">Estado de Avance: {displayProgress}%</span>
                             {isMentor && !isLinkedCourse && !isSuspended && (
                               <div className="flex gap-1">
-                                <Button size="sm" variant="ghost" className="h-6 text-[9px] font-bold uppercase px-2 hover:bg-muted" onClick={() => handleUpdateTaskProgress(task.id, 0, 'pending')}>Reset</Button>
-                                <Button size="sm" variant="ghost" className="h-6 text-[9px] font-bold uppercase px-2 text-blue-600 hover:bg-blue-50" onClick={() => handleUpdateTaskProgress(task.id, 50, 'in_progress')}>50%</Button>
-                                <Button size="sm" variant="ghost" className="h-6 text-[9px] font-bold uppercase px-2 text-success hover:bg-success/10" onClick={() => handleUpdateTaskProgress(task.id, 100, 'completed')}>Listo</Button>
+                                <Button size="sm" variant="ghost" className="h-6 text-[11px] font-bold uppercase px-2 hover:bg-muted" onClick={() => handleUpdateTaskProgress(task.id, 0, 'pending')}>Reset</Button>
+                                <Button size="sm" variant="ghost" className="h-6 text-[11px] font-bold uppercase px-2 text-blue-600 hover:bg-blue-50" onClick={() => handleUpdateTaskProgress(task.id, 50, 'in_progress')}>50%</Button>
+                                <Button size="sm" variant="ghost" className="h-6 text-[11px] font-bold uppercase px-2 text-success hover:bg-success/10" onClick={() => handleUpdateTaskProgress(task.id, 100, 'completed')}>Listo</Button>
                               </div>
                             )}
                             {isStudent && isLinkedModule && task.courseId && !isSuspended && (
-                              <Button size="sm" onClick={() => window.open(`/courses/${task.courseId}?isolated=${task.moduleId}`, '_blank')} className="h-8 rounded-lg font-bold text-[10px] gap-2 shadow-md bg-primary">
+                              <Button size="sm" onClick={() => window.open(`/courses/${task.courseId}?isolated=${task.moduleId}`, '_blank')} className="h-8 rounded-lg font-bold text-[11px] gap-2 shadow-md bg-primary">
                                 <Play className="h-3 w-3" /> {displayStatus === 'completed' ? 'Repasar Módulo' : 'Comenzar Módulo'}
                               </Button>
                             )}
                             {isStudent && isLinkedCourse && !isLinkedModule && task.courseId && !isSuspended && (
-                              <Button size="sm" onClick={() => router.push(`/courses/${task.courseId}`)} className="h-8 rounded-lg font-bold text-[10px] gap-2 shadow-md bg-primary">
+                              <Button size="sm" onClick={() => router.push(`/courses/${task.courseId}`)} className="h-8 rounded-lg font-bold text-[11px] gap-2 shadow-md bg-primary">
                                 <Play className="h-3 w-3" /> {displayStatus === 'completed' ? 'Repasar Curso' : 'Ir al Curso'}
                               </Button>
                             )}
                             {isStudent && !isLinkedCourse && task.status !== 'completed' && !isSuspended && (
-                              <Button size="sm" onClick={() => { setAnsweringTaskId(task.id); setStudentAnswer(''); setStudentFile(null); }} className="h-8 rounded-lg font-bold text-[10px] gap-2 shadow-md bg-primary">
+                              <Button size="sm" onClick={() => { setAnsweringTaskId(task.id); setStudentAnswer(''); setStudentFile(null); }} className="h-8 rounded-lg font-bold text-[11px] gap-2 shadow-md bg-primary">
                                 <Plus className="h-3 w-3" /> Responder Desafío
                               </Button>
                             )}
@@ -1257,10 +1257,10 @@ export default function FollowUpDetailPage({ params }: { params: Promise<{ id: s
                           <div className="mt-4 space-y-4 pt-4 border-t border-dashed border-black/5">
                             {!isLinkedCourse && task.answer && (
                               <div className="bg-secondary/10 p-4 rounded-xl border border-black/5">
-                                <span className="text-[9px] font-bold uppercase text-muted-foreground block mb-1">Respuesta del Alumno</span>
+                                <span className="text-[11px] font-bold uppercase text-muted-foreground block mb-1">Respuesta del Alumno</span>
                                 <p className="text-sm font-medium text-foreground leading-relaxed">{task.answer}</p>
                                 {task.fileUrl && (
-                                  <Button variant="link" size="sm" className="h-auto p-0 text-[10px] font-bold mt-2 text-primary" onClick={() => window.open(task.fileUrl, '_blank')}>
+                                  <Button variant="link" size="sm" className="h-auto p-0 text-[11px] font-bold mt-2 text-primary" onClick={() => window.open(task.fileUrl, '_blank')}>
                                     <FileText className="h-3 w-3 mr-1" /> Ver Documento Adjunto
                                   </Button>
                                 )}
@@ -1269,15 +1269,15 @@ export default function FollowUpDetailPage({ params }: { params: Promise<{ id: s
                             {(displayScore !== undefined || displayFeedback) && (
                               <div className="bg-success/10/50 p-4 rounded-xl border border-success/15 relative overflow-hidden">
                                 <BrainCircuit className="absolute -right-2 -top-2 h-16 w-16 opacity-5 text-success" />
-                                <h5 className="text-[10px] font-bold uppercase text-success mb-2 flex items-center gap-2">
+                                <h5 className="text-[11px] font-bold uppercase text-success mb-2 flex items-center gap-2">
                                   {isLinkedCourse ? <CheckCircle2 className="h-3 w-3" /> : <BrainCircuit className="h-3 w-3" />} 
                                   {isLinkedCourse ? 'Resultado Académico' : 'Evaluación IA'}
                                 </h5>
                                 {displayFeedback && <p className="text-sm italic text-success leading-relaxed font-medium">"{displayFeedback}"</p>}
                                 {displayScore !== undefined && (
                                   <div className="mt-3 flex justify-between items-center">
-                                    <Badge className="bg-success text-white border-none h-5 text-[9px] font-black">Puntaje: {displayScore}%</Badge>
-                                    {task.completedAt && <span className="text-[9px] text-muted-foreground font-bold uppercase tracking-tighter">{format(new Date(task.completedAt), 'dd/MM/yyyy HH:mm')}</span>}
+                                    <Badge className="bg-success text-white border-none h-5 text-[11px] font-black">Puntaje: {displayScore}%</Badge>
+                                    {task.completedAt && <span className="text-[11px] text-muted-foreground font-bold uppercase tracking-tighter">{format(new Date(task.completedAt), 'dd/MM/yyyy HH:mm')}</span>}
                                   </div>
                                 )}
                               </div>
@@ -1291,35 +1291,35 @@ export default function FollowUpDetailPage({ params }: { params: Promise<{ id: s
               </TabsContent>
 
               <TabsContent value="report" className="space-y-8">
-                <Card className="border-none rounded-lg bg-foreground text-white overflow-hidden p-12 relative">
+                <Card className="rounded-lg bg-foreground text-white overflow-hidden p-12 relative">
                   <div className="absolute top-0 right-0 p-12 opacity-5 pointer-events-none"><Sparkles className="h-64 w-64" /></div>
                   <header className="flex justify-between items-start mb-12 relative z-10">
                     <div>
                       <h2 className="text-3xl font-headline font-bold text-white tracking-tight">Informe de Evolución</h2>
                       <p className="text-muted-foreground font-medium">Análisis de acompañamiento institucional</p>
                     </div>
-                    <Badge className="bg-white/10 text-white border-white/20 h-8 px-4 font-bold uppercase tracking-widest text-[10px]">REPORTE MENTORED v1.5</Badge>
+                    <Badge className="bg-white/10 text-white border-white/20 h-8 px-4 font-bold uppercase tracking-[0.08em] text-[11px]">REPORTE MENTORED v1.5</Badge>
                   </header>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-6 mb-12 relative z-10">
-                    <div className="p-6 bg-white/5 rounded-3xl border border-white/10 text-center backdrop-blur-md">
-                      <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-2">Plan Original</p>
+                    <div className="p-6 bg-white/5 rounded-xl border border-white/10 text-center backdrop-blur-md">
+                      <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-[0.08em] mb-2">Plan Original</p>
                       <p className="text-4xl font-black text-white">{completedPlanned} / {totalPlanned}</p>
                     </div>
-                    <div className="p-6 bg-warn/10 rounded-3xl border border-warn/20 text-center backdrop-blur-md">
-                      <p className="text-[10px] font-bold text-warn uppercase tracking-widest mb-2">Sesiones Extras</p>
+                    <div className="p-6 bg-warn/10 rounded-xl border border-warn/20 text-center backdrop-blur-md">
+                      <p className="text-[11px] font-bold text-warn uppercase tracking-[0.08em] mb-2">Sesiones Extras</p>
                       <p className="text-4xl font-black text-warn">{completedExtra} / {totalExtra}</p>
                     </div>
-                    <div className="p-6 bg-white/5 rounded-3xl border border-white/10 text-center backdrop-blur-md">
-                      <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-2">Tareas Completadas</p>
+                    <div className="p-6 bg-white/5 rounded-xl border border-white/10 text-center backdrop-blur-md">
+                      <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-[0.08em] mb-2">Tareas Completadas</p>
                       <p className="text-4xl font-black text-white">{completedTasks} / {totalTasks}</p>
                     </div>
-                    <div className="p-6 bg-white/5 rounded-3xl border border-white/10 text-center backdrop-blur-md">
-                      <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-2">Progreso General</p>
+                    <div className="p-6 bg-white/5 rounded-xl border border-white/10 text-center backdrop-blur-md">
+                      <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-[0.08em] mb-2">Progreso General</p>
                       <p className="text-4xl font-black text-success">{Math.round(avgProgress)}%</p>
                     </div>
-                    <div className="p-6 bg-success text-foreground rounded-3xl shadow-success/20 text-center transform hover:scale-105 transition-transform">
-                      <p className="text-[10px] font-bold opacity-60 uppercase tracking-widest mb-2">Estado del Plan</p>
+                    <div className="p-6 bg-success text-foreground rounded-xl text-center transform transition-transform">
+                      <p className="text-[11px] font-bold opacity-60 uppercase tracking-[0.08em] mb-2">Estado del Plan</p>
                       <p className="text-2xl font-black uppercase">Consistente</p>
                     </div>
                   </div>
@@ -1348,8 +1348,8 @@ export default function FollowUpDetailPage({ params }: { params: Promise<{ id: s
                           ) : sessions?.filter(s => s.isCompleted).map(s => (
                             <div key={s.id} className="p-6 bg-white/5 rounded-2xl border border-white/5 hover:bg-white/8 transition-colors">
                               <div className="flex justify-between items-center mb-3">
-                                <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Sesión {s.isAdditional ? 'Extra' : s.orderIndex} • {format(new Date(s.date + 'T' + s.time), 'dd/MM/yyyy')}</p>
-                                {s.isAdditional && <Badge className="bg-warn/20 text-warn border-none h-4 text-[8px]">Adicional</Badge>}
+                                <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-[0.08em]">Sesión {s.isAdditional ? 'Extra' : s.orderIndex} • {format(new Date(s.date + 'T' + s.time), 'dd/MM/yyyy')}</p>
+                                {s.isAdditional && <Badge className="bg-warn/20 text-warn border-none h-4 text-[11px]">Adicional</Badge>}
                               </div>
                               <p className="text-sm text-border italic leading-relaxed">"{s.minutes}"</p>
                             </div>
@@ -1376,14 +1376,14 @@ export default function FollowUpDetailPage({ params }: { params: Promise<{ id: s
                   </div>
                   <div className="grid gap-4">
                     {groupEnrollments.length === 0 ? (
-                      <div className="text-center py-12 bg-secondary/5 rounded-3xl border-2 border-dashed">
+                      <div className="text-center py-12 bg-secondary/5 rounded-xl border border-dashed">
                         <Users className="h-12 w-12 text-muted-foreground/30 mx-auto mb-4" />
                         <h4 className="text-lg font-bold">Sin alumnos inscritos</h4>
                         <p className="text-muted-foreground">Todavía no hay alumnos asignados a esta mentoría grupal.</p>
                       </div>
                     ) : (
                       groupEnrollments.map((enroll) => (
-                        <Card key={enroll.id} className="border-none shadow-sm rounded-2xl">
+                        <Card key={enroll.id} className="shadow-sm rounded-2xl">
                           <div className="p-6 flex items-center justify-between">
                             <div className="flex items-center gap-4">
                               <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center font-bold text-primary text-xl">
@@ -1414,21 +1414,21 @@ export default function FollowUpDetailPage({ params }: { params: Promise<{ id: s
                 <CardTitle className="text-lg font-bold flex items-center gap-3 relative z-10"><Target className="h-5 w-5 text-accent" /> Objetivo del Programa</CardTitle>
               </CardHeader>
               <CardContent className="p-8 space-y-6">
-                <div className="bg-secondary/10 p-6 rounded-3xl border-l-4 border-primary">
+                <div className="bg-secondary/10 p-6 rounded-xl border-l-4 border-primary">
                   <p className="text-sm leading-relaxed text-foreground font-medium italic">"{followUp?.goal}"</p>
                 </div>
 
                 {followUp?.planGuideUrl ? (
                   <Button 
                     onClick={() => window.open(followUp.planGuideUrl, '_blank')}
-                    className="w-full h-12 rounded-xl font-bold bg-success hover:bg-success text-white gap-2 shadow-lg shadow-success/20 transition-all hover:scale-[1.02]"
+                    className="w-full h-11 font-semibold bg-success hover:bg-success/90 text-white gap-2"
                   >
                     <Download className="h-4 w-4" /> Ver Guía del Plan
                   </Button>
                 ) : isMentor && !isSuspended && (
                   <div className="space-y-2">
-                    <Label className="text-[10px] font-bold uppercase text-muted-foreground ml-1">Documento Maestro (Plan)</Label>
-                    <div className="p-4 border-2 border-dashed rounded-xl bg-secondary/5 flex flex-col items-center gap-2 relative hover:bg-secondary/10 transition-all border-primary/10">
+                    <Label className="text-[11px] font-bold uppercase text-muted-foreground ml-1">Documento Maestro (Plan)</Label>
+                    <div className="p-4 border border-dashed rounded-xl bg-secondary/5 flex flex-col items-center gap-2 relative hover:bg-secondary/10 transition-[color,background-color,border-color,transform] duration-150 ease-out border-primary/10">
                       <input 
                         type="file" 
                         className="absolute inset-0 opacity-0 cursor-pointer" 
@@ -1440,7 +1440,7 @@ export default function FollowUpDetailPage({ params }: { params: Promise<{ id: s
                       ) : (
                         <>
                           <Upload className="h-6 w-6 text-primary/40" />
-                          <p className="text-[10px] font-bold text-primary/60 text-center">Subir guía institucional para el alumno</p>
+                          <p className="text-[11px] font-bold text-primary/60 text-center">Subir guía institucional para el alumno</p>
                         </>
                       )}
                     </div>
@@ -1448,12 +1448,12 @@ export default function FollowUpDetailPage({ params }: { params: Promise<{ id: s
                 )}
 
                 <div className="space-y-4 pt-4 border-t border-dashed border-black/5">
-                  <div className="flex justify-between items-center text-xs font-bold text-muted-foreground uppercase tracking-widest">
+                  <div className="flex justify-between items-center text-xs font-bold text-muted-foreground uppercase tracking-[0.08em]">
                     <span>Cronograma Plan</span>
                     <span className="text-primary font-black">{Math.round((completedPlanned/(totalPlanned || 1))*100)}%</span>
                   </div>
                   <Progress value={(completedPlanned/(totalPlanned || 1))*100} className="h-2 bg-secondary/50" />
-                  <div className="flex flex-col gap-2 text-[10px] font-bold text-muted-foreground uppercase mt-4">
+                  <div className="flex flex-col gap-2 text-[11px] font-bold text-muted-foreground uppercase mt-4">
                     <p className="flex items-center gap-2 bg-muted p-2 rounded-lg border border-black/5"><Calendar className="h-3.5 w-3.5 text-primary/40" /> Inicio: {followUp?.startDate ? format(new Date(followUp.startDate), 'dd/MM/yyyy') : '-'}</p>
                     <p className="flex items-center gap-2 bg-muted p-2 rounded-lg border border-black/5"><Clock className="h-3.5 w-3.5 text-primary/40" /> Fin Previsto: {followUp?.endDate ? format(new Date(followUp.endDate), 'dd/MM/yyyy') : '-'}</p>
                   </div>
@@ -1480,15 +1480,15 @@ export default function FollowUpDetailPage({ params }: { params: Promise<{ id: s
           <div className="space-y-8 px-8 pb-8 pt-8">
             <div className="grid sm:grid-cols-3 gap-6 relative">
               <div className="space-y-2">
-                <Label className="text-[10px] font-bold uppercase text-muted-foreground ml-1">Fecha Encuentro</Label>
+                <Label className="text-[11px] font-bold uppercase text-muted-foreground ml-1">Fecha Encuentro</Label>
                 <Input type="date" value={sessionForm.date} onChange={e => setSessionData({...sessionForm, date: e.target.value})} className="bg-secondary/5 border font-bold rounded-xl"  size="lg" />
               </div>
               <div className="space-y-2">
-                <Label className="text-[10px] font-bold uppercase text-muted-foreground ml-1">Hora Inicio</Label>
+                <Label className="text-[11px] font-bold uppercase text-muted-foreground ml-1">Hora Inicio</Label>
                 <Input type="time" value={sessionForm.time} onChange={e => setSessionData({...sessionForm, time: e.target.value})} className="bg-secondary/5 border font-bold rounded-xl"  size="lg" />
               </div>
               <div className="space-y-2">
-                <Label className="text-[10px] font-bold uppercase text-muted-foreground ml-1">Duración (Min)</Label>
+                <Label className="text-[11px] font-bold uppercase text-muted-foreground ml-1">Duración (Min)</Label>
                 <Input type="number" value={sessionForm.duration} onChange={e => setSessionData({...sessionForm, duration: parseInt(e.target.value) || 0})} className="bg-secondary/5 border font-bold rounded-xl"  size="lg" />
               </div>
             </div>
@@ -1521,14 +1521,14 @@ export default function FollowUpDetailPage({ params }: { params: Promise<{ id: s
             </div>
 
             <div className="space-y-4 pt-2">
-              <Label className="text-[10px] font-bold uppercase text-muted-foreground ml-1">Temas Tratados / Por Tratar</Label>
+              <Label className="text-[11px] font-bold uppercase text-muted-foreground ml-1">Temas Tratados / Por Tratar</Label>
               <div className="flex gap-2">
                 <Input value={sessionForm.newTopic} onChange={e => setSessionData({...sessionForm, newTopic: e.target.value})} onKeyDown={e => e.key === 'Enter' && sessionForm.newTopic && setSessionData({...sessionForm, topics: [...sessionForm.topics, sessionForm.newTopic], newTopic: ''})} placeholder="Ej: Análisis FODA..." className="flex-1 bg-secondary/5 border rounded-xl"  size="lg" />
                 <Button onClick={() => sessionForm.newTopic && setSessionData({...sessionForm, topics: [...sessionForm.topics, sessionForm.newTopic], newTopic: ''})} className="h-12 px-6 rounded-xl font-bold bg-primary shadow-md"><Plus className="h-4 w-4" /></Button>
               </div>
               <div className="flex flex-wrap gap-2 min-h-[40px]">
                 {sessionForm.topics.length === 0 ? (
-                  <p className="text-[10px] text-muted-foreground italic ml-1">No se han definido temas aún.</p>
+                  <p className="text-[11px] text-muted-foreground italic ml-1">No se han definido temas aún.</p>
                 ) : sessionForm.topics.map((t, i) => (
                   <Badge key={i} className="bg-primary/10 text-primary border-none py-1.5 px-4 rounded-xl gap-2 font-bold group shadow-sm">
                     {t}
@@ -1539,12 +1539,12 @@ export default function FollowUpDetailPage({ params }: { params: Promise<{ id: s
             </div>
 
             <div className="space-y-2">
-              <Label className="text-[10px] font-bold uppercase text-muted-foreground ml-1">Minuta / Conclusiones Académicas</Label>
+              <Label className="text-[11px] font-bold uppercase text-muted-foreground ml-1">Minuta / Conclusiones Académicas</Label>
               <Textarea value={sessionForm.minutes} onChange={e => setSessionData({...sessionForm, minutes: e.target.value})} placeholder="Registra las conclusiones una vez terminada la sesión..." className="min-h-[150px] p-6 bg-secondary/5 border rounded-xl leading-relaxed text-sm" />
             </div>
 
             <div className="space-y-2">
-              <Label className="text-[10px] font-bold uppercase text-muted-foreground ml-1">Archivos Adjuntos (Minuta)</Label>
+              <Label className="text-[11px] font-bold uppercase text-muted-foreground ml-1">Archivos Adjuntos (Minuta)</Label>
               <div className="flex flex-col gap-2">
                 {sessionForm.files && sessionForm.files.length > 0 && (
                   <div className="flex flex-wrap gap-2 mb-2">
@@ -1610,12 +1610,12 @@ export default function FollowUpDetailPage({ params }: { params: Promise<{ id: s
           </div>
           <div className="space-y-6 px-8 pb-8">
             <div className="bg-accent/5 p-6 rounded-xl border border-accent/10">
-              <p className="text-xs font-black text-accent uppercase tracking-[0.2em] mb-2">Consigna Académica:</p>
+              <p className="text-xs font-black text-accent uppercase tracking-[0.1em] mb-2">Consigna Académica:</p>
               <p className="text-sm font-medium italic text-foreground leading-relaxed">"{tasks?.find(t => t.id === answeringTaskId)?.description}"</p>
             </div>
 
             <div className="space-y-2">
-              <Label className="text-[10px] font-bold uppercase text-muted-foreground ml-1">Tu Análisis / Desarrollo</Label>
+              <Label className="text-[11px] font-bold uppercase text-muted-foreground ml-1">Tu Análisis / Desarrollo</Label>
               <Textarea 
                 value={studentAnswer} 
                 onChange={e => setStudentAnswer(e.target.value)} 
@@ -1626,20 +1626,20 @@ export default function FollowUpDetailPage({ params }: { params: Promise<{ id: s
 
             {tasks?.find(t => t.id === answeringTaskId)?.allowFileUpload && (
               <div className="space-y-2">
-                <Label className="text-[10px] font-bold uppercase text-muted-foreground ml-1">Documento de Respaldo (PDF)</Label>
-                <div className="p-8 border-2 border-dashed rounded-xl flex flex-col items-center gap-3 relative bg-muted/5 group hover:bg-muted/10 transition-all border-accent/20">
+                <Label className="text-[11px] font-bold uppercase text-muted-foreground ml-1">Documento de Respaldo (PDF)</Label>
+                <div className="p-8 border border-dashed rounded-xl flex flex-col items-center gap-3 relative bg-muted/5 group hover:bg-muted/10 transition-[color,background-color,border-color,transform] duration-150 ease-out border-accent/20">
                   <input 
                     type="file" 
                     accept=".pdf" 
                     className="absolute inset-0 opacity-0 cursor-pointer" 
                     onChange={e => setStudentFile(e.target.files?.[0] || null)} 
                   />
-                  <div className="w-14 h-14 rounded-xl bg-accent/10 flex items-center justify-center group-hover:scale-110 transition-all duration-300">
+                  <div className="w-14 h-14 rounded-xl bg-accent/10 flex items-center justify-center group- transition-[color,background-color,border-color,transform] duration-150 ease-out">
                     {studentFile ? <FileText className="text-accent h-7 w-7" /> : <Upload className="text-accent h-7 w-7" />}
                   </div>
                   <div className="text-center">
                     <p className="text-sm font-bold text-foreground">{studentFile ? studentFile.name : 'Seleccionar Archivo PDF'}</p>
-                    <p className="text-[10px] text-muted-foreground mt-1 max-w-[200px]">El archivo será leído por Gemini para integrarlo a tu feedback.</p>
+                    <p className="text-[11px] text-muted-foreground mt-1 max-w-[200px]">El archivo será leído por Gemini para integrarlo a tu feedback.</p>
                   </div>
                   {studentFile && (
                     <Button 
@@ -1656,7 +1656,7 @@ export default function FollowUpDetailPage({ params }: { params: Promise<{ id: s
             )}
 
             <DialogFooter className="pt-4">
-              <Button onClick={() => handleSubmitStudentTask(answeringTaskId!)} disabled={isSubmittingTask || !studentAnswer.trim()} className="w-full h-16 rounded-xl font-bold text-xl bg-accent hover:bg-accent/90 transition-all hover:scale-[1.01] shadow-none">
+              <Button onClick={() => handleSubmitStudentTask(answeringTaskId!)} disabled={isSubmittingTask || !studentAnswer.trim()} className="w-full h-16 rounded-xl font-bold text-xl bg-accent hover:bg-accent/90 transition-[color,background-color,border-color,transform] duration-150 ease-out hover:scale-[1.01] shadow-none">
                 {isSubmittingTask ? <><Loader2 className="animate-spin mr-2 h-6 w-6" /> Procesando con Gemini...</> : <><Send className="mr-3 h-6 w-6" /> Enviar para Evaluación IA</>}
               </Button>
             </DialogFooter>
@@ -1683,7 +1683,7 @@ export default function FollowUpDetailPage({ params }: { params: Promise<{ id: s
               <div className="space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label className="text-[10px] font-bold uppercase text-muted-foreground ml-1">Buscar Alumno</Label>
+                    <Label className="text-[11px] font-bold uppercase text-muted-foreground ml-1">Buscar Alumno</Label>
                     <div className="relative">
                       <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                       <Input 
@@ -1695,7 +1695,7 @@ export default function FollowUpDetailPage({ params }: { params: Promise<{ id: s
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-[10px] font-bold uppercase text-muted-foreground ml-1">Filtrar por Programa</Label>
+                    <Label className="text-[11px] font-bold uppercase text-muted-foreground ml-1">Filtrar por Programa</Label>
                     <Select onValueChange={setStudentProgramFilter} value={studentProgramFilter}>
                       <SelectTrigger className="h-12 bg-secondary/5 border-2 rounded-xl px-4">
                         <SelectValue placeholder="Todos los programas" />
@@ -1726,7 +1726,7 @@ export default function FollowUpDetailPage({ params }: { params: Promise<{ id: s
                             key={s.id} 
                             onClick={() => setSelectedStudentIds(prev => prev.includes(s.id) ? prev.filter(id => id !== s.id) : [...prev, s.id])}
                             className={cn(
-                              "flex items-center gap-3 p-3 rounded-xl cursor-pointer transition-all border",
+                              "flex items-center gap-3 p-3 rounded-xl cursor-pointer transition-[color,background-color,border-color,transform] duration-150 ease-out border",
                               selectedStudentIds.includes(s.id) ? "bg-primary text-white border-primary shadow-md" : "hover:bg-white border-transparent hover:border-black/5"
                             )}
                           >
@@ -1739,7 +1739,7 @@ export default function FollowUpDetailPage({ params }: { params: Promise<{ id: s
                             <div className="flex-1 min-w-0">
                               <p className="font-bold text-sm truncate">{s.displayName}</p>
                               {s.displayName !== s.email && (
-                                <p className={cn("text-[10px] truncate", selectedStudentIds.includes(s.id) ? "text-white/70" : "text-muted-foreground")}>{s.email}</p>
+                                <p className={cn("text-[11px] truncate", selectedStudentIds.includes(s.id) ? "text-white/70" : "text-muted-foreground")}>{s.email}</p>
                               )}
                             </div>
                             {selectedStudentIds.includes(s.id) && <CheckCircle2 className="h-5 w-5 shrink-0" />}
@@ -1752,7 +1752,7 @@ export default function FollowUpDetailPage({ params }: { params: Promise<{ id: s
               </div>
             ) : (
               <div className="space-y-2">
-                <Label className="text-[10px] font-bold uppercase text-muted-foreground ml-1">Correo Electrónico (Email)</Label>
+                <Label className="text-[11px] font-bold uppercase text-muted-foreground ml-1">Correo Electrónico (Email)</Label>
                 <Input 
                   type="email" 
                   value={manualStudentEmail} 
@@ -1760,7 +1760,7 @@ export default function FollowUpDetailPage({ params }: { params: Promise<{ id: s
                   placeholder="alumno@ejemplo.com" 
                   className="h-14 bg-secondary/5 border-2 rounded-2xl px-4" 
                 />
-                <p className="text-[10px] text-muted-foreground italic ml-1">Si el correo no existe, se creará un acceso temporal para el alumno.</p>
+                <p className="text-[11px] text-muted-foreground italic ml-1">Si el correo no existe, se creará un acceso temporal para el alumno.</p>
               </div>
             )}
 

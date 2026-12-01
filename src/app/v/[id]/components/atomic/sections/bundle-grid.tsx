@@ -159,7 +159,7 @@ export function BundleGridSection({ sec, ctx, isEven }: SectionProps) {
                   </div>
                   
                   <div className="flex justify-center pt-8">
-                    <button onClick={onPurchase} className="od-fs-btn od-fs-btn-primary px-8 py-4">
+                    <button onClick={onPurchase} className="od-fs-btn od-fs-btn-primary px-8 py-4 transition-[transform,opacity] duration-150 ease-out active:scale-[0.98]">
                       Comprar Todo el Combo
                     </button>
                   </div>

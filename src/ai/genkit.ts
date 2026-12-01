@@ -136,10 +136,13 @@ export async function generateWithAuditing(options: any, actionName: string = 'i
   const roleToCheck = ownerUid ? 'mentor' : role; // If it's delegated, we treat the owner as a mentor (paying)
 
   // 1. Verificar saldo
-  if (!options.skipBilling && targetUidToCheck && (roleToCheck === 'mentor' || roleToCheck === 'marketing')) {
+  if (!options.skipBilling && targetUidToCheck && (roleToCheck === 'mentor' || roleToCheck === 'marketing' || roleToCheck === 'empresa')) {
     const minRequired = 0.001; 
-    const { ok, balance } = await checkSufficientCredits(targetUidToCheck, minRequired, roleToCheck);
+    const { ok, balance, isCorporateTutor } = await checkSufficientCredits(targetUidToCheck, minRequired, roleToCheck);
     if (!ok) {
+      if (isCorporateTutor) {
+        throw new Error(`SALDO_INSUFICIENTE: La cuenta de tu empresa se ha quedado sin créditos de IA (Saldo actual: ${balance}). Por favor, solicita al titular de tu organización que recargue saldo para continuar.`);
+      }
       throw new Error(`SALDO_INSUFICIENTE: Tu cuenta (o la del tutor) se ha quedado sin créditos de IA (Saldo actual: ${balance}). Por favor, dirígete a la pestaña "Suscripción" en el panel lateral para recargar saldo y continuar.`);
     }
   }
@@ -217,10 +220,13 @@ export async function embedWithAuditing(options: any, actionName: string = 'ia_e
   const targetUidToCheck = ownerUid || uid;
   const roleToCheck = ownerUid ? 'mentor' : role;
 
-  if (targetUidToCheck && (roleToCheck === 'mentor' || roleToCheck === 'marketing')) {
+  if (targetUidToCheck && (roleToCheck === 'mentor' || roleToCheck === 'marketing' || roleToCheck === 'empresa')) {
     const minRequired = 0.0001; 
-    const { ok, balance } = await checkSufficientCredits(targetUidToCheck, minRequired, roleToCheck);
+    const { ok, balance, isCorporateTutor } = await checkSufficientCredits(targetUidToCheck, minRequired, roleToCheck);
     if (!ok) {
+      if (isCorporateTutor) {
+        throw new Error(`SALDO_INSUFICIENTE: La cuenta de tu empresa se ha quedado sin créditos de IA (Saldo actual: ${balance}).`);
+      }
       throw new Error(`SALDO_INSUFICIENTE: Tu cuenta (o la del tutor) se ha quedado sin créditos de IA (Saldo actual: ${balance}).`);
     }
   }

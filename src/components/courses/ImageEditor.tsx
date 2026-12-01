@@ -26,8 +26,9 @@ interface ImageEditorProps {
   url: string;
   onUpdate: (url: string) => void;
   label: string;
-  courseId: string;
+  courseId?: string;
   channel: string;
+  storageFolder?: string;
   keywords?: string;
   description?: string;
   aiPromptHint?: string;
@@ -43,8 +44,9 @@ export function ImageEditor({
   url, 
   onUpdate, 
   label,
-  courseId,
+  courseId = 'general',
   channel,
+  storageFolder,
   keywords,
   description,
   aiPromptHint,
@@ -62,8 +64,13 @@ export function ImageEditor({
   const [suggestingPrompt, setSuggestingPrompt] = useState(false);
   const [showPromptEditor, setShowPromptEditor] = useState(false);
   const [customPrompt, setCustomPrompt] = useState(promptValue || '');
+  const [imgError, setImgError] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
+
+  useEffect(() => {
+    setImgError(false);
+  }, [url]);
 
   useEffect(() => {
     if (promptValue !== undefined && promptValue !== customPrompt) {
@@ -71,12 +78,14 @@ export function ImageEditor({
     }
   }, [promptValue]);
 
+  const baseStorageFolder = storageFolder || `courses/${courseId}/${channel}`;
+
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     setUploading(true);
     try {
-      const storagePath = `courses/${courseId}/${channel}/${Date.now()}_${file.name}`;
+      const storagePath = `${baseStorageFolder}/${Date.now()}_${file.name}`;
       const sRef = ref(storage, storagePath);
       const snapshot = await uploadBytes(sRef, file);
       const downloadUrl = await getDownloadURL(snapshot.ref);
@@ -86,6 +95,7 @@ export function ImageEditor({
       toast({ variant: 'destructive', title: 'Error al subir la imagen' });
     } finally {
       setUploading(false);
+      e.target.value = '';
     }
   };
 
@@ -159,7 +169,7 @@ export function ImageEditor({
 
       // Subir a Firebase Storage para no exceder el límite de 1MB de Firestore (Data URI)
       toast({ title: 'Subiendo a la nube...', description: 'Optimizando la imagen generada...' });
-      const storagePath = `courses/${courseId}/${channel}/ai_${Date.now()}.jpg`;
+      const storagePath = `${baseStorageFolder}/ai_${Date.now()}.jpg`;
       const sRef = ref(storage, storagePath);
       await uploadString(sRef, data.imageDataUrl, 'data_url');
       const downloadUrl = await getDownloadURL(sRef);
@@ -276,9 +286,9 @@ export function ImageEditor({
         <div className="p-4 rounded-xl border border-border bg-secondary/20 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <p className="text-xs font-bold text-foreground">Dirección Visual ({channel === 'landing' ? 'Prompt de la Sección' : (channel === 'social' ? 'Prompt de la Escena' : 'Prompt de Portada')})</p>
+              <p className="text-xs font-bold text-foreground">Dirección Visual ({channel === 'landing' ? 'Prompt de la Sección' : channel === 'social' ? 'Prompt de la Escena' : channel === 'pillar' ? 'Prompt del Pilar' : 'Prompt de Portada'})</p>
               <p className="text-[11px] text-muted-foreground">
-                Pedile a la IA una propuesta basada en tu curso o escribí tu propia escena antes de renderizar.
+                Pedile a la IA una propuesta basada en tu contenido o escribí tu propia escena antes de renderizar.
               </p>
             </div>
             <Button
@@ -322,13 +332,22 @@ export function ImageEditor({
           Procesando con Motor IA Inteligente...
         </div>
       )}
-      <div className="relative aspect-video rounded-2xl overflow-hidden border-2 border-muted bg-muted">
-        {(url && typeof url === 'string') ? (
-          <Image src={url} alt="Preview" fill className="object-cover" unoptimized />
+      <div className="relative aspect-video rounded-xl overflow-hidden border border-border bg-muted">
+        {(url && typeof url === 'string' && !imgError) ? (
+          <Image
+            src={url}
+            alt={label || 'Preview'}
+            fill
+            className="object-cover"
+            unoptimized
+            onError={() => setImgError(true)}
+          />
         ) : (
-          <div className="absolute inset-0 flex flex-col items-center justify-center text-border gap-2">
-            <ImageIcon className="h-8 w-8 opacity-20" />
-            <span className="text-[9px] font-bold uppercase tracking-widest opacity-40">Sin imagen</span>
+          <div className="absolute inset-0 flex flex-col items-center justify-center text-muted-foreground gap-2 px-4 text-center">
+            <ImageIcon className="h-7 w-7 opacity-30" />
+            <span className="text-[10px] font-bold uppercase tracking-widest opacity-60">
+              {imgError ? 'No se pudo cargar la imagen' : 'Sin imagen'}
+            </span>
           </div>
         )}
       </div>

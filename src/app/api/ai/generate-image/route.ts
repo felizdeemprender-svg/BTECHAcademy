@@ -72,7 +72,7 @@ export async function POST(req: NextRequest) {
     const apiKey = process.env.GOOGLE_GENAI_API_KEY;
     if (!apiKey) throw new Error('No se ha configurado la API Key de Google para Imagen.');
 
-    const aspectRatio = channel === 'landing' || channel === 'thumbnails' ? '16:9' : '9:16';
+    const aspectRatio = channel === 'landing' || channel === 'thumbnails' || channel === 'pillar' ? '16:9' : '9:16';
     const adnDirective = getAdnVisualDirective(adnId);
     const landingDirective = await getLandingStyleDirective(styleId);
     const resolvedDirective = adnDirective || landingDirective;

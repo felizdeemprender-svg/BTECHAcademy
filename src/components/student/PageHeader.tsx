@@ -27,22 +27,22 @@ export function StudentPageHeader({
   badges = []
 }: PageHeaderProps) {
   return (
-    <header className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 border-b pb-8 mb-10">
-      <div className="space-y-1">
-        <div className="flex items-center gap-2 text-accent mb-2">
-          <Icon className="h-5 w-5" />
-          <span className="text-xs font-bold uppercase tracking-[0.3em]">
+    <header className="flex flex-col md:flex-row justify-between items-start md:items-end gap-5 border-b border-border pb-6 mb-8">
+      <div className="space-y-1.5">
+        <div className="flex items-center gap-2 text-accent">
+          <Icon className="h-4 w-4 shrink-0" />
+          <span className="text-xs font-semibold uppercase tracking-[0.14em]">
             {category}
           </span>
         </div>
-        <h1 className="text-3xl md:text-4xl font-headline font-bold text-foreground tracking-tight">
+        <h1 className="text-2xl sm:text-3xl md:text-4xl font-headline font-bold text-foreground tracking-tight [text-wrap:balance]">
           {title}
         </h1>
         {description && (
-          <p className="text-muted-foreground font-medium mt-1 flex flex-wrap items-center gap-2">
+          <p className="text-sm md:text-base text-muted-foreground leading-relaxed [text-wrap:pretty] mt-1 flex flex-wrap items-center gap-2">
             {description}
             {version && (
-              <span className="text-[10px] bg-border text-muted-foreground px-1.5 py-0.5 rounded-md font-mono">
+              <span className="text-[11px] bg-muted text-muted-foreground border border-border/70 px-2 py-0.5 rounded-sm font-code tabular-nums">
                 {version}
               </span>
             )}
@@ -57,12 +57,12 @@ export function StudentPageHeader({
               key={idx}
               variant={badge.variant || 'default'}
               className={cn(
-                "px-4 py-1.5 rounded-xl font-bold uppercase tracking-widest text-[9px] shadow-sm",
-                badge.variant === 'default' && !badge.className && "bg-foreground text-white border-none",
+                "px-3 py-1 rounded-full font-semibold text-xs tracking-normal",
+                badge.variant === 'default' && !badge.className && "bg-foreground text-white border-transparent",
                 badge.className
               )}
             >
-              <badge.icon className={cn("h-3.5 w-3.5 mr-2", badge.iconClassName)} />
+              <badge.icon className={cn("h-3.5 w-3.5 mr-1.5", badge.iconClassName)} />
               {badge.label}
             </Badge>
           ))}

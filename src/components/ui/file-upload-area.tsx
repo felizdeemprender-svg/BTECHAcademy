@@ -23,7 +23,7 @@ export function FileUploadArea({
   className = ""
 }: FileUploadAreaProps) {
   return (
-    <div className={`p-12 border-2 border-dashed rounded-lg flex flex-col items-center gap-4 relative bg-muted/5 hover:bg-muted/10 transition-all group ${className}`}>
+    <div className={`p-8 md:p-10 border border-dashed border-border hover:border-primary/50 rounded-xl flex flex-col items-center gap-3.5 relative bg-card hover:bg-muted/30 transition-[border-color,background-color] duration-150 ease-out group ${className}`}>
       <input 
         type="file" 
         multiple={multiple} 
@@ -31,12 +31,12 @@ export function FileUploadArea({
         className="absolute inset-0 opacity-0 cursor-pointer" 
         onChange={onChange} 
       />
-      <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center group-hover:scale-110 transition-transform">
-        {isProcessing ? <Loader2 className="animate-spin text-primary" /> : icon}
+      <div className="w-12 h-12 rounded-sm bg-primary/10 flex items-center justify-center group-hover:scale-105 transition-transform duration-150 ease-out">
+        {isProcessing ? <Loader2 className="h-5 w-5 animate-spin text-primary" /> : icon}
       </div>
-      <div className="text-center">
-        <p className="font-bold text-lg">{title}</p>
-        <p className="text-sm text-muted-foreground">{description}</p>
+      <div className="text-center space-y-1">
+        <p className="font-headline font-semibold text-base text-foreground">{title}</p>
+        <p className="text-sm text-muted-foreground leading-relaxed [text-wrap:pretty]">{description}</p>
       </div>
     </div>
   );

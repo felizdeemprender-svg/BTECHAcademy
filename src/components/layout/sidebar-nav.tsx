@@ -269,27 +269,27 @@ export function SidebarNav() {
           <div key={sIdx} className="space-y-1">
             <button
               onClick={() => toggleSection(section.label)}
-              className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-[10px] font-black uppercase tracking-[0.2em] text-[hsl(var(--sidebar-foreground)/0.4)] hover:text-white hover:bg-white/5 transition-all"
+              className="w-full flex items-center justify-between px-3 py-2 rounded-sm text-[11px] font-semibold uppercase tracking-[0.12em] text-[hsl(var(--sidebar-foreground)/0.68)] hover:text-white hover:bg-white/[0.06] transition-[color,background-color] duration-150 ease-out"
             >
               <div className="flex items-center gap-2">
                 {section.label}
               </div>
-              {isOpen ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
+              {isOpen ? <ChevronDown className="h-3.5 w-3.5 opacity-80" /> : <ChevronRight className="h-3.5 w-3.5 opacity-80" />}
             </button>
 
             <div className={cn(
-              "space-y-1 transition-all duration-300 overflow-hidden",
+              "space-y-1 transition-[max-height,opacity] duration-200 ease-out overflow-hidden",
               isOpen ? "max-h-[800px] opacity-100" : "max-h-0 opacity-0 pointer-events-none"
             )}>
-              <div className="pt-1.5 space-y-1">
+              <div className="pt-1 space-y-0.5">
                 {section.items.map((item, index) => {
                   const prevGroup = index > 0 ? section.items[index - 1].group : undefined;
                   const showGroupHeader = item.group && item.group !== prevGroup;
                   return (
                     <div key={`${item.href}-${index}`}>
                       {showGroupHeader && (
-                        <div className="px-4 pt-4 pb-1">
-                          <span className="text-[8px] font-black uppercase tracking-[0.25em] text-[hsl(var(--sidebar-foreground)/0.25)]">
+                        <div className="px-3.5 pt-3.5 pb-1">
+                          <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[hsl(var(--sidebar-foreground)/0.55)]">
                             {item.group}
                           </span>
                         </div>
@@ -300,16 +300,16 @@ export function SidebarNav() {
                           <button
                             onClick={() => handleNavigation(item.href)}
                             className={cn(
-                              "group flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-bold transition-all duration-200 ml-1 w-full text-left",
+                              "group flex items-center gap-3 px-3.5 py-2.5 rounded-sm text-sm font-medium transition-[color,background-color,transform] duration-150 ease-out active:scale-[0.98] w-full text-left",
                               isItemActive
-                                ? "bg-white/10 text-white shadow-sm ring-1 ring-white/10"
-                                : "text-[hsl(var(--sidebar-foreground)/0.6)] hover:bg-white/5 hover:text-white"
+                                ? "bg-white/[0.11] text-white ring-1 ring-white/[0.12]"
+                                : "text-[hsl(var(--sidebar-foreground)/0.78)] hover:bg-white/[0.06] hover:text-white"
                             )}
                           >
-                            <item.icon className={cn("h-4 w-4 shrink-0 transition-colors", isItemActive ? "text-accent" : "opacity-40 group-hover:opacity-100")} />
+                            <item.icon className={cn("h-4 w-4 shrink-0 transition-colors duration-150", isItemActive ? "text-accent" : "opacity-65 group-hover:opacity-100")} />
                             <span className="flex-1 truncate">{item.name}</span>
                             {isItemActive && (
-                              <div className="h-1.5 w-1.5 rounded-full bg-accent animate-pulse shadow-[0_0_8px_rgba(var(--accent),0.8)]" />
+                              <span className="h-1.5 w-1.5 rounded-full bg-accent shrink-0" aria-hidden="true" />
                             )}
                           </button>
                         );

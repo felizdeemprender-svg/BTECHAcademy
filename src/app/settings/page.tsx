@@ -74,6 +74,7 @@ import { differenceInDays, format } from 'date-fns';
 import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
 import { isCompanyTutorProfile } from '@/domain/company';
+import { ImageEditor } from '@/components/courses/ImageEditor';
 
 const TikTokIcon = ({ className }: { className?: string }) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
@@ -95,11 +96,8 @@ export default function SettingsPage() {
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [uploadingLogo, setUploadingLogo] = useState(false);
-  const [uploadingPillarIdx, setUploadingPillarIdx] = useState<number | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const logoInputRef = useRef<HTMLInputElement>(null);
-  const pillarFileInputRef = useRef<HTMLInputElement>(null);
-  const activePillarIdxRef = useRef<number>(0);
 
   const [formData, setFormData] = useState({
     displayName: '',
@@ -125,10 +123,10 @@ export default function SettingsPage() {
       mission: '',
       aboutUs: '',
       pilares: [
-        { titulo: '', descripcion: '', imageUrl: DEFAULT_PILLAR_IMAGES[0] },
-        { titulo: '', descripcion: '', imageUrl: DEFAULT_PILLAR_IMAGES[1] },
-        { titulo: '', descripcion: '', imageUrl: DEFAULT_PILLAR_IMAGES[2] }
-      ] as { titulo: string; descripcion: string; imageUrl?: string }[],
+        { titulo: '', descripcion: '', imageUrl: DEFAULT_PILLAR_IMAGES[0], imagePrompt: '' },
+        { titulo: '', descripcion: '', imageUrl: DEFAULT_PILLAR_IMAGES[1], imagePrompt: '' },
+        { titulo: '', descripcion: '', imageUrl: DEFAULT_PILLAR_IMAGES[2], imagePrompt: '' }
+      ] as { titulo: string; descripcion: string; imageUrl?: string; imagePrompt?: string }[],
       badges: [] as { label: string; description: string }[],
       showStats: true,
       theme: 'professional-light',
@@ -186,11 +184,12 @@ export default function SettingsPage() {
           pilares: (config?.pilares || []).map((p: any, idx: number) => ({
             titulo: p.titulo || '',
             descripcion: p.descripcion || '',
-            imageUrl: p.imageUrl || DEFAULT_PILLAR_IMAGES[idx] || ''
+            imageUrl: p.imageUrl ?? DEFAULT_PILLAR_IMAGES[idx] ?? '',
+            imagePrompt: p.imagePrompt || ''
           })).concat([
-            { titulo: '', descripcion: '', imageUrl: DEFAULT_PILLAR_IMAGES[0] },
-            { titulo: '', descripcion: '', imageUrl: DEFAULT_PILLAR_IMAGES[1] },
-            { titulo: '', descripcion: '', imageUrl: DEFAULT_PILLAR_IMAGES[2] }
+            { titulo: '', descripcion: '', imageUrl: DEFAULT_PILLAR_IMAGES[0], imagePrompt: '' },
+            { titulo: '', descripcion: '', imageUrl: DEFAULT_PILLAR_IMAGES[1], imagePrompt: '' },
+            { titulo: '', descripcion: '', imageUrl: DEFAULT_PILLAR_IMAGES[2], imagePrompt: '' }
           ]).slice(0, 3),
           badges: (config?.badges || []).map((b: any) => ({
             label: b.label || '',
@@ -266,11 +265,12 @@ export default function SettingsPage() {
         pilares: (data.pilares || []).map((p: any, idx: number) => ({
           titulo: p.titulo || '',
           descripcion: p.descripcion || '',
-          imageUrl: p.imageUrl || formData.websiteConfig.pilares?.[idx]?.imageUrl || DEFAULT_PILLAR_IMAGES[idx] || ''
+          imageUrl: p.imageUrl || formData.websiteConfig.pilares?.[idx]?.imageUrl || DEFAULT_PILLAR_IMAGES[idx] || '',
+          imagePrompt: formData.websiteConfig.pilares?.[idx]?.imagePrompt || ''
         })).concat([
-          { titulo: '', descripcion: '', imageUrl: DEFAULT_PILLAR_IMAGES[0] },
-          { titulo: '', descripcion: '', imageUrl: DEFAULT_PILLAR_IMAGES[1] },
-          { titulo: '', descripcion: '', imageUrl: DEFAULT_PILLAR_IMAGES[2] }
+          { titulo: '', descripcion: '', imageUrl: DEFAULT_PILLAR_IMAGES[0], imagePrompt: '' },
+          { titulo: '', descripcion: '', imageUrl: DEFAULT_PILLAR_IMAGES[1], imagePrompt: '' },
+          { titulo: '', descripcion: '', imageUrl: DEFAULT_PILLAR_IMAGES[2], imagePrompt: '' }
         ]).slice(0, 3),
         badges: (data.badges || []).map((b: any) => ({
           label: b.label || '',
@@ -442,32 +442,6 @@ export default function SettingsPage() {
   const handleDeleteAsset = (type: 'avatar' | 'logo') => {
     setFormData(prev => ({ ...prev, [type === 'avatar' ? 'photoURL' : 'logoUrl']: '' }));
     toast({ title: `${type === 'avatar' ? 'Foto de perfil' : 'Logo'} marcado para eliminación` });
-  };
-
-  const handlePillarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file || !user) return;
-    const targetIdx = activePillarIdxRef.current;
-    setUploadingPillarIdx(targetIdx);
-    try {
-      const storageRef = ref(storage, `users/${user.uid}/pillar_${targetIdx}_${Date.now()}`);
-      const snapshot = await uploadBytes(storageRef, file);
-      const url = await getDownloadURL(snapshot.ref);
-      setFormData(prev => {
-        const newPilares = [...prev.websiteConfig.pilares];
-        newPilares[targetIdx] = { ...newPilares[targetIdx], imageUrl: url };
-        return {
-          ...prev,
-          websiteConfig: { ...prev.websiteConfig, pilares: newPilares }
-        };
-      });
-      toast({ title: `Imagen del Pilar ${targetIdx + 1} actualizada` });
-    } catch (err: any) {
-      toast({ variant: 'destructive', title: 'Error al subir imagen', description: err.message });
-    } finally {
-      setUploadingPillarIdx(null);
-      e.target.value = '';
-    }
   };
 
   const brandFileInputRef = useRef<HTMLInputElement>(null);
@@ -1005,14 +979,6 @@ export default function SettingsPage() {
 
                     {/* Pillars Edit */}
                     <div className="space-y-6">
-                      <input 
-                        type="file" 
-                        ref={pillarFileInputRef} 
-                        className="hidden" 
-                        accept="image/*" 
-                        onChange={handlePillarUpload} 
-                      />
-
                       <div className="flex items-center gap-4">
                         <div className="w-10 h-10 rounded-xl bg-warn/10 flex items-center justify-center text-warn">
                           <Layers className="h-5 w-5" />
@@ -1022,59 +988,65 @@ export default function SettingsPage() {
                             {isEnterprise ? 'Tus 3 Pilares Institucionales con Imágenes' : 'Tus 3 Pilares Metodológicos'}
                           </h4>
                           <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest">
-                            {isEnterprise ? 'Ejes estratégicos con fotografía representativa de alta calidad' : 'Tu propuesta diferencial de enseñanza'}
+                            {isEnterprise ? 'Ejes estratégicos con fotografía representativa de alta calidad' : 'Tu propuesta diferencial de enseñanza con imágenes'}
                           </p>
                         </div>
                       </div>
 
                       <div className="grid md:grid-cols-3 gap-6">
                         {formData.websiteConfig.pilares.map((pilar, idx) => (
-                          <div key={idx} className="bg-white p-6 rounded-xl border border-muted shadow-sm space-y-4 flex flex-col justify-between">
+                          <div key={idx} className="bg-card p-6 rounded-xl border border-border space-y-4 flex flex-col justify-between">
                             <div className="space-y-4">
                               <div className="flex items-center justify-between">
-                                <div className="w-8 h-8 rounded-full bg-foreground text-white flex items-center justify-center font-black text-xs">
+                                <div className="w-8 h-8 rounded-full bg-foreground text-background flex items-center justify-center font-black text-xs tabular-nums">
                                   0{idx + 1}
                                 </div>
-                                <Button
-                                  type="button"
-                                  variant="ghost"
-                                  size="sm"
-                                  className="text-[11px] h-7 px-2 text-muted-foreground hover:text-foreground"
-                                  onClick={() => {
-                                    const newPilares = [...formData.websiteConfig.pilares];
-                                    newPilares[idx] = { ...newPilares[idx], imageUrl: DEFAULT_PILLAR_IMAGES[idx] };
-                                    setFormData({ ...formData, websiteConfig: { ...formData.websiteConfig, pilares: newPilares } });
-                                  }}
-                                >
-                                  Restaurar Imagen
-                                </Button>
-                              </div>
-
-                              {/* Pillar Image Preview & Upload */}
-                              <div className="relative w-full h-36 rounded-lg overflow-hidden bg-slate-100 border border-border group">
-                                {/* eslint-disable-next-line @next/next/no-img-element */}
-                                <img 
-                                  src={pilar.imageUrl || DEFAULT_PILLAR_IMAGES[idx]} 
-                                  alt={pilar.titulo || `Pilar ${idx + 1}`}
-                                  className="w-full h-full object-cover"
-                                />
-                                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                                {pilar.imageUrl !== DEFAULT_PILLAR_IMAGES[idx] && (
                                   <Button
                                     type="button"
+                                    variant="ghost"
                                     size="sm"
-                                    variant="secondary"
-                                    className="h-8 px-3 text-xs font-bold"
-                                    disabled={uploadingPillarIdx === idx}
+                                    className="text-[11px] h-7 px-2 text-muted-foreground hover:text-foreground"
                                     onClick={() => {
-                                      activePillarIdxRef.current = idx;
-                                      pillarFileInputRef.current?.click();
+                                      const newPilares = [...formData.websiteConfig.pilares];
+                                      newPilares[idx] = { ...newPilares[idx], imageUrl: DEFAULT_PILLAR_IMAGES[idx] };
+                                      setFormData({ ...formData, websiteConfig: { ...formData.websiteConfig, pilares: newPilares } });
                                     }}
                                   >
-                                    {uploadingPillarIdx === idx ? <Loader2 className="animate-spin h-3.5 w-3.5 mr-1" /> : <Upload className="h-3.5 w-3.5 mr-1" />}
-                                    Subir Imagen
+                                    Restaurar predeterminada
                                   </Button>
-                                </div>
+                                )}
                               </div>
+
+                              {/* Selector común de imágenes del sistema */}
+                              <ImageEditor
+                                label={`Imagen del Pilar 0${idx + 1}`}
+                                url={pilar.imageUrl || ''}
+                                onUpdate={(newUrl) => {
+                                  const newPilares = [...formData.websiteConfig.pilares];
+                                  newPilares[idx] = { ...newPilares[idx], imageUrl: newUrl };
+                                  setFormData({
+                                    ...formData,
+                                    websiteConfig: { ...formData.websiteConfig, pilares: newPilares }
+                                  });
+                                }}
+                                channel="pillar"
+                                storageFolder={user ? `users/${user.uid}/pillars` : undefined}
+                                courseTitle={formData.websiteConfig.headline || formData.displayName}
+                                keywords={pilar.titulo || formData.websiteConfig.headline || formData.displayName}
+                                description={pilar.descripcion || formData.websiteConfig.subheadline}
+                                aiPromptHint={`Pilar formativo "${pilar.titulo || `Pilar ${idx + 1}`}". ${pilar.descripcion || ''}. Contexto: ${formData.websiteConfig.headline || formData.displayName}. Fotografía editorial limpia y profesional, sin texto ni letras.`}
+                                allowPromptEdit={true}
+                                promptValue={pilar.imagePrompt || ''}
+                                onPromptChange={(prompt) => {
+                                  const newPilares = [...formData.websiteConfig.pilares];
+                                  newPilares[idx] = { ...newPilares[idx], imagePrompt: prompt };
+                                  setFormData({
+                                    ...formData,
+                                    websiteConfig: { ...formData.websiteConfig, pilares: newPilares }
+                                  });
+                                }}
+                              />
 
                               <div className="space-y-2">
                                 <Label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Título del Pilar</Label>
@@ -1085,7 +1057,7 @@ export default function SettingsPage() {
                                     newPilares[idx] = { ...newPilares[idx], titulo: e.target.value };
                                     setFormData({ ...formData, websiteConfig: { ...formData.websiteConfig, pilares: newPilares } });
                                   }}
-                                  className="font-bold border-none bg-muted rounded-xl h-10 text-sm"
+                                  className="font-bold h-10 text-sm"
                                   placeholder={isEnterprise ? "Título del Pilar Institucional" : "Título del Pilar"}
                                 />
                               </div>
@@ -1099,22 +1071,8 @@ export default function SettingsPage() {
                                     newPilares[idx] = { ...newPilares[idx], descripcion: e.target.value };
                                     setFormData({ ...formData, websiteConfig: { ...formData.websiteConfig, pilares: newPilares } });
                                   }}
-                                  className="text-xs border-none bg-muted rounded-xl min-h-[90px]"
+                                  className="text-xs min-h-[90px]"
                                   placeholder={isEnterprise ? "Descripción del pilar corporativo..." : "Descripción corta..."}
-                                />
-                              </div>
-
-                              <div className="space-y-1">
-                                <Label className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground">URL de Imagen</Label>
-                                <Input 
-                                  value={pilar.imageUrl || ''}
-                                  onChange={e => {
-                                    const newPilares = [...formData.websiteConfig.pilares];
-                                    newPilares[idx] = { ...newPilares[idx], imageUrl: e.target.value };
-                                    setFormData({ ...formData, websiteConfig: { ...formData.websiteConfig, pilares: newPilares } });
-                                  }}
-                                  className="text-[11px] border-none bg-muted/60 rounded-lg h-8 font-mono"
-                                  placeholder="https://..."
                                 />
                               </div>
                             </div>

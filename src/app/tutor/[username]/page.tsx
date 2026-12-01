@@ -42,6 +42,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { CourseCard } from '@/components/courses/course-card';
 import { cn } from '@/lib/utils';
+import { buildTutorPublicHref } from '@/lib/tutor-url';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   Dialog,
@@ -57,11 +58,17 @@ interface CompanyTutor {
   displayName: string;
   email?: string;
   photo?: string;
+  headline?: string;
+  subheadline?: string;
+  mission?: string;
   bio?: string;
+  pilares?: { titulo: string; descripcion: string; imageUrl?: string }[];
+  badges?: { label: string; description: string }[];
   expertise?: string[];
   assignedStudentsCount?: number;
   status: string;
   permissions?: Record<string, boolean>;
+  hasPublicPage?: boolean;
 }
 
 interface CompanyInfo {
@@ -237,6 +244,7 @@ export default function TutorProfilePage({ params }: { params: Promise<{ usernam
   const [searchTerm, setSearchTerm] = useState('');
   const [activeTab, setActiveTab] = useState('academia');
   const [selectedTutorPresentation, setSelectedTutorPresentation] = useState<CompanyTutor | null>(null);
+  const [heroAvatarError, setHeroAvatarError] = useState(false);
 
   const filteredCourses = courses.filter(course => 
     course.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -312,7 +320,7 @@ export default function TutorProfilePage({ params }: { params: Promise<{ usernam
     return (
       <div className="min-h-screen bg-background flex items-center justify-center px-6">
         <div className="max-w-2xl w-full space-y-8">
-          <Card className="border-none">
+          <Card className="">
             <CardContent className="p-8 text-center space-y-6">
               <div className="w-16 h-16 bg-warn/15 rounded-full flex items-center justify-center mx-auto">
                 <AlertCircle className="h-8 w-8 text-warn" />
@@ -444,7 +452,7 @@ export default function TutorProfilePage({ params }: { params: Promise<{ usernam
         <div className={cn("border-b sticky top-0 z-50 transition-colors duration-500 backdrop-blur-md", isDark ? "bg-foreground/90 border-foreground" : "bg-white/90 border-border")}>
           <div className="container mx-auto px-6 h-12 flex items-center justify-between text-xs md:text-sm">
             <div className="flex items-center gap-4 overflow-x-auto no-scrollbar">
-              <Badge variant="outline" className="text-[10px] uppercase font-bold tracking-wider py-0.5 px-2 bg-emerald-500/10 text-emerald-600 border-emerald-500/30 whitespace-nowrap">
+              <Badge variant="outline" className="text-[11px] uppercase font-bold tracking-wider py-0.5 px-2 bg-emerald-500/10 text-emerald-600 border-emerald-500/30 whitespace-nowrap">
                 Institución Educativa Verificada
               </Badge>
               {tutorData.email && (
@@ -510,7 +518,7 @@ export default function TutorProfilePage({ params }: { params: Promise<{ usernam
             <div className="flex flex-col lg:flex-row items-center lg:items-start gap-10">
               {/* Institutional Logo / Shield */}
               <div className="relative shrink-0">
-                <div className="w-40 h-40 lg:w-48 lg:h-48 rounded-xl overflow-hidden border-2 border-white/20 bg-slate-900 shadow-2xl flex items-center justify-center p-3 relative">
+                <div className="w-40 h-40 lg:w-48 lg:h-48 rounded-xl overflow-hidden border-2 border-white/20 bg-slate-900 flex items-center justify-center p-3 relative">
                   {tutorData.company?.logoUrl || tutorData.photo ? (
                     <Image 
                       src={tutorData.company?.logoUrl || tutorData.photo} 
@@ -530,13 +538,13 @@ export default function TutorProfilePage({ params }: { params: Promise<{ usernam
               {/* Institutional Summary */}
               <div className="flex-1 space-y-5 text-center lg:text-left">
                 <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2.5">
-                  <Badge className="bg-primary/20 text-white border border-primary/40 px-3 py-1 uppercase text-[10px] font-black tracking-widest backdrop-blur-md">
+                  <Badge className="bg-primary/20 text-white border border-primary/40 px-3 py-1 uppercase text-[11px] font-black tracking-[0.08em] backdrop-blur-md">
                     <ShieldCheck className="h-3.5 w-3.5 mr-1.5 text-primary" /> Organización Acreditada
                   </Badge>
-                  <Badge className="bg-white/10 text-white/90 border border-white/20 px-3 py-1 uppercase text-[10px] font-black tracking-widest backdrop-blur-md">
+                  <Badge className="bg-white/10 text-white/90 border border-white/20 px-3 py-1 uppercase text-[11px] font-black tracking-[0.08em] backdrop-blur-md">
                     <Users className="h-3.5 w-3.5 mr-1.5 text-white/80" /> Claustro Docente ({tutorsList.length})
                   </Badge>
-                  <Badge className="bg-white/10 text-white/90 border border-white/20 px-3 py-1 uppercase text-[10px] font-black tracking-widest backdrop-blur-md">
+                  <Badge className="bg-white/10 text-white/90 border border-white/20 px-3 py-1 uppercase text-[11px] font-black tracking-[0.08em] backdrop-blur-md">
                     <Award className="h-3.5 w-3.5 mr-1.5 text-amber-400" /> Multi-Tenant Academic Core
                   </Badge>
                 </div>
@@ -559,7 +567,7 @@ export default function TutorProfilePage({ params }: { params: Promise<{ usernam
                   <div className="p-4 sm:p-5 rounded-xl bg-white/10 border border-white/20 backdrop-blur-md max-w-3xl flex items-start gap-3 text-left">
                     <Sparkles className="w-5 h-5 text-amber-300 shrink-0 mt-0.5" />
                     <div className="space-y-1">
-                      <p className="text-[10px] font-black uppercase tracking-widest text-white/70">Misión Corporativa</p>
+                      <p className="text-[11px] font-black uppercase tracking-[0.08em] text-white/70">Misión Corporativa</p>
                       <p className="text-sm font-medium text-white italic">
                         &ldquo;{tutorData.websiteConfig.mission}&rdquo;
                       </p>
@@ -679,31 +687,31 @@ export default function TutorProfilePage({ params }: { params: Promise<{ usernam
         </div>
 
         {/* Institutional Navigation Tabs */}
-        <div className={cn("sticky top-12 z-40 border-b mt-10 transition-all duration-500", isDark ? "bg-foreground/95 border-foreground" : "bg-white/95 border-border")}>
+        <div className={cn("sticky top-12 z-40 border-b mt-10 transition-[color,background-color,border-color,transform] duration-150 ease-out", isDark ? "bg-foreground/95 border-foreground" : "bg-white/95 border-border")}>
           <div className="container mx-auto px-6">
             <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
               <TabsList className="bg-transparent h-16 w-full justify-start gap-4 sm:gap-8 overflow-x-auto no-scrollbar">
                 <TabsTrigger 
                   value="institucion" 
-                  className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-primary data-[state=active]:text-primary rounded-none h-full px-4 gap-2 font-bold uppercase tracking-wider text-xs transition-all"
+                  className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-primary data-[state=active]:text-primary rounded-none h-full px-4 gap-2 font-bold uppercase tracking-wider text-xs transition-[color,background-color,border-color,transform] duration-150 ease-out"
                 >
                   <Building2 className="h-4 w-4" /> Presentación Institucional
                 </TabsTrigger>
                 <TabsTrigger 
                   value="programas" 
-                  className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-primary data-[state=active]:text-primary rounded-none h-full px-4 gap-2 font-bold uppercase tracking-wider text-xs transition-all"
+                  className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-primary data-[state=active]:text-primary rounded-none h-full px-4 gap-2 font-bold uppercase tracking-wider text-xs transition-[color,background-color,border-color,transform] duration-150 ease-out"
                 >
                   <BookOpen className="h-4 w-4" /> Catálogo Académico ({courses.length})
                 </TabsTrigger>
                 <TabsTrigger 
                   value="staff" 
-                  className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-primary data-[state=active]:text-primary rounded-none h-full px-4 gap-2 font-bold uppercase tracking-wider text-xs transition-all"
+                  className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-primary data-[state=active]:text-primary rounded-none h-full px-4 gap-2 font-bold uppercase tracking-wider text-xs transition-[color,background-color,border-color,transform] duration-150 ease-out"
                 >
                   <Users className="h-4 w-4" /> Staff Docente ({tutorsList.length})
                 </TabsTrigger>
                 <TabsTrigger 
                   value="calidad" 
-                  className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-primary data-[state=active]:text-primary rounded-none h-full px-4 gap-2 font-bold uppercase tracking-wider text-xs transition-all"
+                  className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-primary data-[state=active]:text-primary rounded-none h-full px-4 gap-2 font-bold uppercase tracking-wider text-xs transition-[color,background-color,border-color,transform] duration-150 ease-out"
                 >
                   <ShieldCheck className="h-4 w-4" /> Calidad & Acreditaciones
                 </TabsTrigger>
@@ -735,7 +743,7 @@ export default function TutorProfilePage({ params }: { params: Promise<{ usernam
                     placeholder="Buscar curso o programa..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2.5 border rounded-lg outline-none text-sm font-medium bg-background border-border focus:border-primary transition-all"
+                    className="w-full pl-10 pr-4 py-2.5 border rounded-lg outline-none text-sm font-medium bg-background border-border focus:border-primary transition-[color,background-color,border-color,transform] duration-150 ease-out"
                   />
                 </div>
               </div>
@@ -743,7 +751,7 @@ export default function TutorProfilePage({ params }: { params: Promise<{ usernam
               {filteredCourses.length > 0 ? (
                 <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
                   {filteredCourses.map((course) => (
-                    <div key={course.salesPageId || course.id} className="transition-all">
+                    <div key={course.salesPageId || course.id} className="transition-[color,background-color,border-color,transform] duration-150 ease-out">
                       <CourseCard course={course} showTutor={true} />
                     </div>
                   ))}
@@ -779,23 +787,43 @@ export default function TutorProfilePage({ params }: { params: Promise<{ usernam
 
               {tutorsList.length > 0 ? (
                 <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {tutorsList.map((tutor) => (
-                    <Card key={tutor.id} className="rounded-xl border border-border bg-card hover:border-primary/40 transition-all duration-300 shadow-none flex flex-col justify-between">
+                  {tutorsList.map((tutor) => {
+                    const tutorInitials = (tutor.displayName || 'T')
+                      .split(/\s+/)
+                      .filter(Boolean)
+                      .slice(0, 2)
+                      .map((p) => p[0]?.toUpperCase() || '')
+                      .join('') || 'T';
+                    const staffVirtues =
+                      tutor.expertise && tutor.expertise.length > 0
+                        ? tutor.expertise
+                        : (tutor.pilares || []).map((p) => p.titulo).slice(0, 3);
+                    const staffSummary =
+                      tutor.subheadline?.trim() ||
+                      tutor.bio?.trim() ||
+                      'Docente especializado y miembro activo del equipo académico de la organización.';
+
+                    return (
+                    <Card key={tutor.id} className="rounded-xl border border-border bg-card hover:border-primary/40 transition-[color,background-color,border-color,transform] duration-150 ease-out shadow-none flex flex-col justify-between">
                       <CardContent className="p-6 flex flex-col justify-between h-full space-y-4">
-                        <div>
+                        <div className="space-y-4">
                           <div className="flex items-start gap-4">
-                            <div className="relative w-16 h-16 rounded-xl overflow-hidden border border-border shrink-0 bg-muted">
-                              <Image 
-                                src={tutor.photo || `https://api.dicebear.com/7.x/adventurer/svg?seed=${tutor.username || tutor.id}`} 
-                                alt={tutor.displayName} 
-                                fill 
-                                className="object-cover" 
-                                sizes="64px" 
-                                unoptimized 
-                              />
+                            <div className="relative w-16 h-16 rounded-xl overflow-hidden border border-border shrink-0 bg-primary/10 text-primary flex items-center justify-center font-headline font-bold text-lg">
+                              {tutor.photo ? (
+                                <Image 
+                                  src={tutor.photo} 
+                                  alt={tutor.displayName} 
+                                  fill 
+                                  className="object-cover" 
+                                  sizes="64px" 
+                                  unoptimized 
+                                />
+                              ) : (
+                                <span>{tutorInitials}</span>
+                              )}
                             </div>
                             <div className="flex-1 min-w-0">
-                              <Badge variant="outline" className="text-[10px] font-semibold bg-emerald-500/10 text-emerald-600 border-emerald-500/30">
+                              <Badge variant="outline" className="text-[11px] font-semibold bg-emerald-500/10 text-emerald-600 border-emerald-500/30">
                                 Docente Acreditado
                               </Badge>
                               <h3 className="font-headline font-bold text-lg text-foreground mt-1 truncate">
@@ -807,14 +835,20 @@ export default function TutorProfilePage({ params }: { params: Promise<{ usernam
                             </div>
                           </div>
 
-                          <p className="text-sm text-muted-foreground line-clamp-3 mt-4 leading-relaxed">
-                            {tutor.bio || 'Docente especializado y miembro activo del equipo académico de la organización.'}
+                          {tutor.headline && (
+                            <p className="font-headline text-sm font-bold text-foreground leading-snug line-clamp-2">
+                              {tutor.headline}
+                            </p>
+                          )}
+
+                          <p className="text-sm text-muted-foreground line-clamp-3 leading-relaxed">
+                            {staffSummary}
                           </p>
 
-                          {tutor.expertise && tutor.expertise.length > 0 && (
-                            <div className="flex flex-wrap gap-1.5 mt-4">
-                              {tutor.expertise.map((exp: string) => (
-                                <Badge key={exp} variant="secondary" className="text-[11px] font-normal">
+                          {staffVirtues.length > 0 && (
+                            <div className="flex flex-wrap gap-1.5">
+                              {staffVirtues.slice(0, 3).map((exp: string) => (
+                                <Badge key={exp} variant="secondary" className="text-[11px] font-medium">
                                   {exp}
                                 </Badge>
                               ))}
@@ -824,7 +858,7 @@ export default function TutorProfilePage({ params }: { params: Promise<{ usernam
 
                         <div className="pt-4 border-t border-border space-y-3">
                           <div className="flex items-center justify-between text-xs text-muted-foreground">
-                            <span className="flex items-center gap-1.5 font-medium">
+                            <span className="flex items-center gap-1.5 font-medium tabular-nums">
                               <Users className="h-3.5 w-3.5 text-primary" /> {tutor.assignedStudentsCount || 0} alumnos asesorados
                             </span>
                             <span className="flex items-center gap-1 text-emerald-600 font-medium">
@@ -847,16 +881,17 @@ export default function TutorProfilePage({ params }: { params: Promise<{ usernam
                               size="sm" 
                               className="w-full font-bold text-xs group bg-primary text-primary-foreground hover:bg-primary/90"
                             >
-                              <Link href={`/tutor/${tutor.username}`}>
+                              <a href={buildTutorPublicHref(tutor.username)}>
                                 <span>Ver Página</span>
                                 <ArrowRight className="h-3.5 w-3.5 ml-1 group-hover:translate-x-0.5 transition-transform" />
-                              </Link>
+                              </a>
                             </Button>
                           </div>
                         </div>
                       </CardContent>
                     </Card>
-                  ))}
+                    );
+                  })}
                 </div>
               ) : (
                 <div className="p-12 text-center rounded-xl border border-dashed border-border bg-card space-y-4">
@@ -920,7 +955,7 @@ export default function TutorProfilePage({ params }: { params: Promise<{ usernam
                       {((tutorData.websiteConfig?.pilares && tutorData.websiteConfig.pilares.length > 0 && tutorData.websiteConfig.pilares.some(p => p.titulo))
                         ? tutorData.websiteConfig.pilares.filter(p => p.titulo).map((p, idx) => ({
                             ...p,
-                            imageUrl: p.imageUrl || DEFAULT_PILLAR_IMAGES[idx] || DEFAULT_PILLAR_IMAGES[0]
+                            imageUrl: p.imageUrl ?? DEFAULT_PILLAR_IMAGES[idx] ?? DEFAULT_PILLAR_IMAGES[0]
                           }))
                         : [
                             {
@@ -940,22 +975,29 @@ export default function TutorProfilePage({ params }: { params: Promise<{ usernam
                             }
                           ]
                       ).map((pilar, idx) => (
-                        <Card key={idx} className="rounded-xl border border-border bg-card overflow-hidden shadow-none flex flex-col justify-between hover:border-primary/40 transition-all duration-300">
+                        <Card key={idx} className="rounded-xl border border-border bg-card overflow-hidden shadow-none flex flex-col justify-between hover:border-primary/40 transition-[color,background-color,border-color,transform] duration-150 ease-out">
                           <div>
-                            <div className="relative w-full h-44 bg-muted overflow-hidden">
-                              <Image 
-                                src={pilar.imageUrl || DEFAULT_PILLAR_IMAGES[idx] || DEFAULT_PILLAR_IMAGES[0]} 
-                                alt={pilar.titulo}
-                                fill
-                                className="object-cover transition-transform duration-500 hover:scale-105"
-                                sizes="(max-width: 768px) 100vw, 33vw"
-                                unoptimized
-                              />
-                              <div className="absolute top-3 left-3 w-8 h-8 rounded-lg bg-slate-950/80 backdrop-blur-md text-white flex items-center justify-center font-black text-xs border border-white/20">
-                                0{idx + 1}
+                            {pilar.imageUrl && (
+                              <div className="relative w-full h-44 bg-muted overflow-hidden">
+                                <Image 
+                                  src={pilar.imageUrl} 
+                                  alt={pilar.titulo}
+                                  fill
+                                  className="object-cover transition-transform duration-500 "
+                                  sizes="(max-width: 768px) 100vw, 33vw"
+                                  unoptimized
+                                />
+                                <div className="absolute top-3 left-3 w-8 h-8 rounded-lg bg-slate-950/80 backdrop-blur-md text-white flex items-center justify-center font-black text-xs border border-white/20 tabular-nums">
+                                  0{idx + 1}
+                                </div>
                               </div>
-                            </div>
+                            )}
                             <CardContent className="p-5 space-y-2">
+                              {!pilar.imageUrl && (
+                                <div className="w-8 h-8 rounded-sm bg-primary/10 text-primary flex items-center justify-center font-bold text-xs tabular-nums mb-2">
+                                  0{idx + 1}
+                                </div>
+                              )}
                               <h4 className="font-headline font-bold text-base text-foreground leading-snug">
                                 {pilar.titulo}
                               </h4>
@@ -1072,17 +1114,28 @@ export default function TutorProfilePage({ params }: { params: Promise<{ usernam
               <div>
                 <div className="p-6 bg-primary text-white relative">
                   <div className="flex items-center gap-4">
-                    <div className="relative w-16 h-16 rounded-xl overflow-hidden border-2 border-white/30 bg-muted shrink-0">
-                      <Image 
-                        src={selectedTutorPresentation.photo || `https://api.dicebear.com/7.x/adventurer/svg?seed=${selectedTutorPresentation.username || selectedTutorPresentation.id}`}
-                        alt={selectedTutorPresentation.displayName}
-                        fill
-                        className="object-cover"
-                        unoptimized
-                      />
+                    <div className="relative w-16 h-16 rounded-xl overflow-hidden border-2 border-white/30 bg-white/15 text-white shrink-0 flex items-center justify-center font-headline font-bold text-lg">
+                      {selectedTutorPresentation.photo ? (
+                        <Image 
+                          src={selectedTutorPresentation.photo}
+                          alt={selectedTutorPresentation.displayName}
+                          fill
+                          className="object-cover"
+                          unoptimized
+                        />
+                      ) : (
+                        <span>
+                          {(selectedTutorPresentation.displayName || 'T')
+                            .split(/\s+/)
+                            .filter(Boolean)
+                            .slice(0, 2)
+                            .map((p) => p[0]?.toUpperCase() || '')
+                            .join('') || 'T'}
+                        </span>
+                      )}
                     </div>
                     <div className="space-y-1 min-w-0">
-                      <Badge className="bg-white/20 text-white border-white/30 text-[10px] font-bold uppercase tracking-wider">
+                      <Badge className="bg-white/20 text-white border-white/30 text-[11px] font-bold uppercase tracking-wider">
                         Docente Acreditado
                       </Badge>
                       <DialogTitle className="font-headline font-bold text-xl text-white truncate">
@@ -1095,9 +1148,34 @@ export default function TutorProfilePage({ params }: { params: Promise<{ usernam
                   </div>
                 </div>
 
-                <div className="p-6 space-y-6">
+                <div className="p-6 space-y-5 max-h-[70vh] overflow-y-auto">
+                  {selectedTutorPresentation.headline && (
+                    <div className="space-y-1">
+                      <h4 className="font-headline font-bold text-lg text-foreground leading-snug">
+                        {selectedTutorPresentation.headline}
+                      </h4>
+                      {selectedTutorPresentation.subheadline && (
+                        <p className="text-sm text-muted-foreground leading-relaxed">
+                          {selectedTutorPresentation.subheadline}
+                        </p>
+                      )}
+                    </div>
+                  )}
+
+                  {selectedTutorPresentation.mission && (
+                    <div className="p-4 rounded-xl bg-primary/5 border border-primary/20 space-y-1">
+                      <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-primary">
+                        <Sparkles className="h-3.5 w-3.5 text-amber-500" />
+                        Misión Docente
+                      </div>
+                      <p className="text-sm font-medium italic text-foreground">
+                        &ldquo;{selectedTutorPresentation.mission}&rdquo;
+                      </p>
+                    </div>
+                  )}
+
                   <div className="space-y-2">
-                    <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                    <p className="text-[11px] font-black uppercase tracking-[0.08em] text-muted-foreground">
                       Trayectoria y Presentación
                     </p>
                     <p className="text-sm text-foreground/90 leading-relaxed whitespace-pre-line">
@@ -1105,9 +1183,27 @@ export default function TutorProfilePage({ params }: { params: Promise<{ usernam
                     </p>
                   </div>
 
+                  {selectedTutorPresentation.pilares && selectedTutorPresentation.pilares.length > 0 && (
+                    <div className="space-y-2">
+                      <p className="text-[11px] font-black uppercase tracking-[0.08em] text-muted-foreground">
+                        Pilares de Formación
+                      </p>
+                      <div className="space-y-2">
+                        {selectedTutorPresentation.pilares.slice(0, 3).map((p, idx) => (
+                          <div key={idx} className="p-3 rounded-lg border border-border bg-muted/30">
+                            <p className="text-xs font-bold text-foreground">{p.titulo}</p>
+                            {p.descripcion && (
+                              <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">{p.descripcion}</p>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
                   {selectedTutorPresentation.expertise && selectedTutorPresentation.expertise.length > 0 && (
                     <div className="space-y-2">
-                      <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                      <p className="text-[11px] font-black uppercase tracking-[0.08em] text-muted-foreground">
                         Áreas de Especialidad
                       </p>
                       <div className="flex flex-wrap gap-1.5">
@@ -1143,10 +1239,10 @@ export default function TutorProfilePage({ params }: { params: Promise<{ usernam
                       asChild 
                       className="rounded-xl font-bold bg-primary text-primary-foreground hover:bg-primary/90"
                     >
-                      <Link href={`/tutor/${selectedTutorPresentation.username}`}>
+                      <a href={buildTutorPublicHref(selectedTutorPresentation.username)}>
                         <span>Ver Página Completa</span>
                         <ArrowRight className="h-4 w-4 ml-1.5" />
-                      </Link>
+                      </a>
                     </Button>
                   </div>
                 </div>
@@ -1319,16 +1415,25 @@ export default function TutorProfilePage({ params }: { params: Promise<{ usernam
                   className="absolute -inset-4 rounded-lg blur-2xl opacity-40 animate-pulse" 
                   style={{ backgroundColor: primaryColor }}
                 />
-                <div className={cn("relative w-48 h-48 lg:w-64 lg:h-64 rounded-lg overflow-hidden border-8 transition-transform duration-500 group-hover:scale-[1.02]", isDark ? "border-foreground" : "border-white")}>
-                  <Image 
-                    src={tutorData.photo || `https://api.dicebear.com/7.x/adventurer/svg?seed=${tutorData.displayName || 'tutor'}`} 
-                    alt={tutorData.displayName}
-                    fill
-                    sizes="256px"
-                    className="object-cover"
-                    priority
-                    unoptimized
-                  />
+                <div className={cn("relative w-44 h-44 lg:w-56 lg:h-56 rounded-xl overflow-hidden border-4 bg-white/10 backdrop-blur-sm flex items-center justify-center transition-transform duration-300 group-hover:scale-[1.02]", isDark ? "border-foreground" : "border-white/90")}>
+                  {!heroAvatarError && tutorData.photo ? (
+                    <Image 
+                      src={tutorData.photo} 
+                      alt={tutorData.displayName}
+                      fill
+                      sizes="224px"
+                      className="object-cover"
+                      priority
+                      unoptimized
+                      onError={() => setHeroAvatarError(true)}
+                    />
+                  ) : (
+                    <div className="flex flex-col items-center justify-center gap-2 text-white/90">
+                      <span className="font-headline text-5xl lg:text-6xl font-bold tracking-tight uppercase">
+                        {(tutorData.displayName || 'T').split(' ').map((w) => w[0]).slice(0, 2).join('')}
+                      </span>
+                    </div>
+                  )}
                 </div>
               </div>
               
@@ -1337,13 +1442,13 @@ export default function TutorProfilePage({ params }: { params: Promise<{ usernam
                   <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3">
                     {tutorData.isCompanyTutor && tutorData.company ? (
                       <Link href={`/tutor/${tutorData.company.slug || tutorData.company.id}`}>
-                        <Badge className="bg-white/20 text-white border border-white/30 backdrop-blur-md px-4 py-1 uppercase text-[10px] font-black tracking-widest hover:bg-white/30 transition-all cursor-pointer flex items-center gap-1.5">
+                        <Badge className="bg-white/20 text-white border border-white/30 backdrop-blur-md px-4 py-1 uppercase text-[11px] font-black tracking-[0.08em] hover:bg-white/30 transition-[color,background-color,border-color,transform] duration-150 ease-out cursor-pointer flex items-center gap-1.5">
                           <Building2 className="h-3.5 w-3.5 text-amber-300" />
                           Docente Oficial • {tutorData.company.name}
                         </Badge>
                       </Link>
                     ) : (
-                      <Badge className="bg-white/20 text-white border-none backdrop-blur-md px-4 py-1 uppercase text-[10px] font-black tracking-widest">
+                      <Badge className="bg-white/20 text-white border-none backdrop-blur-md px-4 py-1 uppercase text-[11px] font-black tracking-[0.08em]">
                         Mentor Certificado BTECH
                       </Badge>
                     )}
@@ -1380,9 +1485,9 @@ export default function TutorProfilePage({ params }: { params: Promise<{ usernam
                           asChild
                           className="h-14 px-8 rounded-2xl border-2 border-white/40 bg-white/10 text-white backdrop-blur-md hover:bg-white/20 font-bold"
                         >
-                          <Link href={`/tutor/${tutorData.company.slug || tutorData.company.id}`}>
+                          <a href={buildTutorPublicHref(tutorData.company.slug || tutorData.company.id)}>
                             <Building2 className="h-5 w-5 mr-2 text-amber-300" /> Portal de la Empresa
-                          </Link>
+                          </a>
                         </Button>
                       )}
                     </>
@@ -1421,7 +1526,7 @@ export default function TutorProfilePage({ params }: { params: Promise<{ usernam
       </div>
 
       {/* Main Navigation Tabs - Premium Sticky */}
-      <div className={cn("sticky top-12 z-40 border-b transition-all duration-500", isDark ? "bg-foreground/90 border-foreground" : "bg-white/90 border-border")}>
+      <div className={cn("sticky top-12 z-40 border-b transition-[color,background-color,border-color,transform] duration-150 ease-out", isDark ? "bg-foreground/90 border-foreground" : "bg-white/90 border-border")}>
         <div className="container mx-auto px-6">
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
             <TabsList className="bg-transparent h-20 w-full justify-center lg:justify-start gap-8">
@@ -1429,19 +1534,19 @@ export default function TutorProfilePage({ params }: { params: Promise<{ usernam
                 <>
                   <TabsTrigger 
                     value="presentacion" 
-                    className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-4 data-[state=active]:border-brand rounded-none h-full px-4 gap-2 font-black uppercase tracking-widest text-[10px] md:text-xs transition-all"
+                    className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-4 data-[state=active]:border-brand rounded-none h-full px-4 gap-2 font-black uppercase tracking-[0.08em] text-[11px] md:text-xs transition-[color,background-color,border-color,transform] duration-150 ease-out"
                   >
                     <Users className="h-4 w-4" /> Presentación y Trayectoria
                   </TabsTrigger>
                   <TabsTrigger 
                     value="metodologia" 
-                    className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-4 data-[state=active]:border-brand rounded-none h-full px-4 gap-2 font-black uppercase tracking-widest text-[10px] md:text-xs transition-all"
+                    className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-4 data-[state=active]:border-brand rounded-none h-full px-4 gap-2 font-black uppercase tracking-[0.08em] text-[11px] md:text-xs transition-[color,background-color,border-color,transform] duration-150 ease-out"
                   >
                     <Sparkles className="h-4 w-4" /> Metodología de Formación
                   </TabsTrigger>
                   <TabsTrigger 
                     value="acreditacion" 
-                    className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-4 data-[state=active]:border-brand rounded-none h-full px-4 gap-2 font-black uppercase tracking-widest text-[10px] md:text-xs transition-all"
+                    className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-4 data-[state=active]:border-brand rounded-none h-full px-4 gap-2 font-black uppercase tracking-[0.08em] text-[11px] md:text-xs transition-[color,background-color,border-color,transform] duration-150 ease-out"
                   >
                     <ShieldCheck className="h-4 w-4" /> Acreditación y Autoridad
                   </TabsTrigger>
@@ -1450,19 +1555,19 @@ export default function TutorProfilePage({ params }: { params: Promise<{ usernam
                 <>
                   <TabsTrigger 
                     value="academia" 
-                    className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-4 data-[state=active]:border-brand rounded-none h-full px-4 gap-2 font-black uppercase tracking-widest text-[10px] md:text-xs transition-all"
+                    className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-4 data-[state=active]:border-brand rounded-none h-full px-4 gap-2 font-black uppercase tracking-[0.08em] text-[11px] md:text-xs transition-[color,background-color,border-color,transform] duration-150 ease-out"
                   >
                     <LayoutGrid className="h-4 w-4" /> Academia
                   </TabsTrigger>
                   <TabsTrigger 
                     value="mentor" 
-                    className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-4 data-[state=active]:border-brand rounded-none h-full px-4 gap-2 font-black uppercase tracking-widest text-[10px] md:text-xs transition-all"
+                    className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-4 data-[state=active]:border-brand rounded-none h-full px-4 gap-2 font-black uppercase tracking-[0.08em] text-[11px] md:text-xs transition-[color,background-color,border-color,transform] duration-150 ease-out"
                   >
                     <Users className="h-4 w-4" /> El Mentor
                   </TabsTrigger>
                   <TabsTrigger 
                     value="resultados" 
-                    className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-4 data-[state=active]:border-brand rounded-none h-full px-4 gap-2 font-black uppercase tracking-widest text-[10px] md:text-xs transition-all"
+                    className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-4 data-[state=active]:border-brand rounded-none h-full px-4 gap-2 font-black uppercase tracking-[0.08em] text-[11px] md:text-xs transition-[color,background-color,border-color,transform] duration-150 ease-out"
                   >
                     <TrendingUp className="h-4 w-4" /> Resultados
                   </TabsTrigger>
@@ -1494,7 +1599,7 @@ export default function TutorProfilePage({ params }: { params: Promise<{ usernam
                         </div>
                       )}
                       <div className="space-y-1">
-                        <Badge variant="outline" className="text-[10px] font-bold uppercase tracking-wider bg-primary/10 text-primary border-primary/30">
+                        <Badge variant="outline" className="text-[11px] font-bold uppercase tracking-wider bg-primary/10 text-primary border-primary/30">
                           Claustro Académico Corporativo
                         </Badge>
                         <h3 className="font-headline font-bold text-xl text-foreground">
@@ -1506,29 +1611,52 @@ export default function TutorProfilePage({ params }: { params: Promise<{ usernam
                       </div>
                     </div>
                     <Button asChild variant="outline" className="shrink-0 font-bold border-primary/40 hover:bg-primary hover:text-primary-foreground">
-                      <Link href={`/tutor/${tutorData.company.slug || tutorData.company.id}`}>
+                      <a href={buildTutorPublicHref(tutorData.company.slug || tutorData.company.id)}>
                         <Building2 className="h-4 w-4 mr-2" /> Visitar Portal Institucional
-                      </Link>
+                      </a>
                     </Button>
                   </div>
                 )}
 
-                <div className="grid lg:grid-cols-3 gap-12">
-                  <div className="lg:col-span-2 space-y-10">
-                    {/* Bio Section */}
-                    <div className={cn("p-8 lg:p-12 rounded-xl border relative overflow-hidden transition-all duration-500", isDark ? "bg-foreground/40 border-foreground" : "bg-white border-border shadow-sm")}>
-                      <div className="space-y-2 mb-6">
-                        <p className="text-[10px] font-black uppercase tracking-[0.3em] text-brand/80">Trayectoria & Visión</p>
-                        <h2 className="font-headline text-3xl font-black text-foreground dark:text-white tracking-tight">
-                          Acerca del <span className="text-brand">Docente</span>
+                <div className="grid lg:grid-cols-3 gap-8">
+                  <div className="lg:col-span-2 space-y-8">
+                    {/* Perfil & Misión Docente Card (alineado a la Página de Presentación) */}
+                    <div className={cn("p-8 lg:p-10 rounded-xl border relative overflow-hidden space-y-6 transition-[color,background-color,border-color,transform] duration-150 ease-out", isDark ? "bg-foreground/40 border-foreground" : "bg-card border-border")}>
+                      <div className="space-y-2">
+                        <p className="text-xs font-bold uppercase tracking-wider text-brand">Perfil & Misión Docente</p>
+                        <h2 className="font-headline text-2xl lg:text-3xl font-bold text-foreground dark:text-white tracking-tight">
+                          {tutorData.websiteConfig?.headline || `Acerca de ${tutorData.displayName}`}
                         </h2>
+                        {tutorData.websiteConfig?.subheadline && (
+                          <p className="text-base font-medium text-foreground/85 leading-relaxed">
+                            {tutorData.websiteConfig.subheadline}
+                          </p>
+                        )}
                       </div>
-                      <div className={cn("text-base md:text-lg leading-relaxed whitespace-pre-wrap font-medium", isDark ? "text-border" : "text-muted-foreground")}>
-                        {tutorData.bio || 'Docente especializado y miembro activo del equipo de formación académica.'}
+
+                      {tutorData.websiteConfig?.mission && (
+                        <div className="p-5 rounded-xl bg-primary/5 border border-primary/20 space-y-1.5">
+                          <div className="flex items-center gap-2 text-primary font-bold text-xs uppercase tracking-wider">
+                            <Sparkles className="h-4 w-4 text-amber-500" />
+                            Misión Docente
+                          </div>
+                          <p className="text-base font-medium text-foreground italic leading-relaxed">
+                            &ldquo;{tutorData.websiteConfig.mission}&rdquo;
+                          </p>
+                        </div>
+                      )}
+
+                      <div className="space-y-2 pt-4 border-t border-border">
+                        <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Acerca del Docente</p>
+                        <div className={cn("text-sm sm:text-base leading-relaxed whitespace-pre-line", isDark ? "text-border" : "text-muted-foreground")}>
+                          {tutorData.websiteConfig?.aboutUs?.trim()
+                            ? tutorData.websiteConfig.aboutUs.trim()
+                            : (tutorData.bio || 'Docente especializado y miembro activo del equipo de formación académica.')}
+                        </div>
                       </div>
 
                       {tutorData.expertise && tutorData.expertise.length > 0 && (
-                        <div className="mt-8 pt-8 border-t border-border space-y-3">
+                        <div className="pt-4 border-t border-border space-y-3">
                           <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Especialidades & Disciplinas</p>
                           <div className="flex flex-wrap gap-2">
                             {tutorData.expertise.map((exp: string) => (
@@ -1540,6 +1668,89 @@ export default function TutorProfilePage({ params }: { params: Promise<{ usernam
                         </div>
                       )}
                     </div>
+
+                    {/* Pilares Pedagógicos con 3 Imágenes Profesionales */}
+                    <div className="space-y-5">
+                      <div>
+                        <p className="text-xs font-bold uppercase tracking-wider text-brand">Pilares Pedagógicos</p>
+                        <h3 className="font-headline text-2xl font-bold text-foreground">
+                          Metodología & Enfoque Formativo
+                        </h3>
+                      </div>
+
+                      <div className="grid md:grid-cols-3 gap-5">
+                        {((tutorData.websiteConfig?.pilares && tutorData.websiteConfig.pilares.length > 0 && tutorData.websiteConfig.pilares.some(p => p.titulo))
+                          ? tutorData.websiteConfig.pilares.filter(p => p.titulo).map((p, idx) => ({
+                              ...p,
+                              imageUrl: p.imageUrl ?? DEFAULT_PILLAR_IMAGES[idx] ?? DEFAULT_PILLAR_IMAGES[0]
+                            }))
+                          : [
+                              { titulo: 'Fundamentos Rigurosos', descripcion: 'Transferencia directa de marcos teóricos y prácticos orientados a resultados medibles.', imageUrl: DEFAULT_PILLAR_IMAGES[0] },
+                              { titulo: 'Acompañamiento Práctico', descripcion: 'Resolución de dudas en tiempo real y orientación continua a los alumnos.', imageUrl: DEFAULT_PILLAR_IMAGES[1] },
+                              { titulo: 'Excelencia y Ética', descripcion: 'Garantía de calidad académica y apego a los estándares del programa corporativo.', imageUrl: DEFAULT_PILLAR_IMAGES[2] }
+                            ]
+                        ).map((pilar, idx) => (
+                          <Card key={idx} className="rounded-xl border border-border bg-card overflow-hidden flex flex-col justify-between hover:border-primary/40 transition-[border-color] duration-150">
+                            <div>
+                              {pilar.imageUrl && (
+                                <div className="relative w-full h-40 bg-muted overflow-hidden">
+                                  <Image
+                                    src={pilar.imageUrl}
+                                    alt={pilar.titulo}
+                                    fill
+                                    className="object-cover"
+                                    sizes="(max-width: 768px) 100vw, 33vw"
+                                    unoptimized
+                                  />
+                                  <div className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-black/[0.06]" />
+                                  <div className="absolute top-3 left-3 w-7 h-7 rounded-sm bg-slate-950/80 backdrop-blur-sm text-white flex items-center justify-center font-bold text-xs border border-white/20 tabular-nums">
+                                    0{idx + 1}
+                                  </div>
+                                </div>
+                              )}
+                              <CardContent className="p-5 space-y-2">
+                                {!pilar.imageUrl && (
+                                  <div className="w-7 h-7 rounded-sm bg-primary/10 text-primary flex items-center justify-center font-bold text-xs tabular-nums mb-2">
+                                    0{idx + 1}
+                                  </div>
+                                )}
+                                <h4 className="font-headline font-bold text-base text-foreground leading-snug">
+                                  {pilar.titulo}
+                                </h4>
+                                <p className="text-xs text-muted-foreground leading-relaxed">
+                                  {pilar.descripcion}
+                                </p>
+                              </CardContent>
+                            </div>
+                          </Card>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Sellos de Autoridad / Badges */}
+                    {tutorData.websiteConfig?.badges && tutorData.websiteConfig.badges.some(b => b.label) && (
+                      <div className="space-y-5">
+                        <div>
+                          <p className="text-xs font-bold uppercase tracking-wider text-brand">Respaldo & Diferenciales</p>
+                          <h3 className="font-headline text-2xl font-bold text-foreground">
+                            Acreditación y Autoridad
+                          </h3>
+                        </div>
+                        <div className="grid md:grid-cols-3 gap-5">
+                          {tutorData.websiteConfig.badges.filter(b => b.label).map((badge, idx) => (
+                            <Card key={idx} className="rounded-xl border border-border bg-card">
+                              <CardContent className="p-5 space-y-2.5">
+                                <div className="w-10 h-10 rounded-sm bg-primary/10 text-primary flex items-center justify-center">
+                                  <ShieldCheck className="h-5 w-5" />
+                                </div>
+                                <h4 className="font-headline font-bold text-base text-foreground leading-snug">{badge.label}</h4>
+                                <p className="text-xs text-muted-foreground leading-relaxed">{badge.description}</p>
+                              </CardContent>
+                            </Card>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
 
                   <div className="lg:col-span-1 space-y-6">
@@ -1549,7 +1760,7 @@ export default function TutorProfilePage({ params }: { params: Promise<{ usernam
                         <div className="space-y-4">
                           {tutorData.email && (
                             <a href={`mailto:${tutorData.email}`} className="flex items-center gap-3 p-3.5 rounded-xl hover:bg-brand/5 transition-colors group">
-                              <div className="w-10 h-10 rounded-lg bg-brand/10 flex items-center justify-center text-brand group-hover:bg-brand group-hover:text-white transition-all">
+                              <div className="w-10 h-10 rounded-lg bg-brand/10 flex items-center justify-center text-brand group-hover:bg-brand group-hover:text-white transition-[color,background-color,border-color,transform] duration-150 ease-out">
                                 <Mail className="h-5 w-5" />
                               </div>
                               <span className="text-sm font-medium truncate">{tutorData.email}</span>
@@ -1557,7 +1768,7 @@ export default function TutorProfilePage({ params }: { params: Promise<{ usernam
                           )}
                           {tutorData.socialLinks.whatsapp && (
                             <a href={`https://wa.me/${tutorData.socialLinks.whatsapp.replace(/\D/g, '')}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 p-3.5 rounded-xl hover:bg-emerald-500/10 transition-colors group">
-                              <div className="w-10 h-10 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white transition-all">
+                              <div className="w-10 h-10 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white transition-[color,background-color,border-color,transform] duration-150 ease-out">
                                 <MessageCircle className="h-5 w-5" />
                               </div>
                               <span className="text-sm font-medium">WhatsApp Directo</span>
@@ -1565,7 +1776,7 @@ export default function TutorProfilePage({ params }: { params: Promise<{ usernam
                           )}
                           {tutorData.socialLinks.calendly && (
                             <a href={ensureAbsoluteUrl(tutorData.socialLinks.calendly)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 p-3.5 rounded-xl hover:bg-brand/5 transition-colors group">
-                              <div className="w-10 h-10 rounded-lg bg-brand/10 flex items-center justify-center text-brand group-hover:bg-brand group-hover:text-white transition-all">
+                              <div className="w-10 h-10 rounded-lg bg-brand/10 flex items-center justify-center text-brand group-hover:bg-brand group-hover:text-white transition-[color,background-color,border-color,transform] duration-150 ease-out">
                                 <Calendar className="h-5 w-5" />
                               </div>
                               <span className="text-sm font-medium">Agendar Llamada</span>
@@ -1593,7 +1804,7 @@ export default function TutorProfilePage({ params }: { params: Promise<{ usernam
               <TabsContent value="metodologia" className="m-0 space-y-12 animate-in fade-in duration-500">
                 <div className="space-y-4">
                   <div className="space-y-1">
-                    <p className="text-[10px] font-black uppercase tracking-[0.3em] text-brand/80">Pilares Pedagógicos</p>
+                    <p className="text-[11px] font-black uppercase tracking-[0.1em] text-brand/80">Pilares Pedagógicos</p>
                     <h2 className="font-headline text-3xl font-black text-foreground dark:text-white tracking-tight">
                       Metodología de <span className="text-brand">Enseñanza & Acompañamiento</span>
                     </h2>
@@ -1609,28 +1820,53 @@ export default function TutorProfilePage({ params }: { params: Promise<{ usernam
                 </div>
 
                 <div className="grid md:grid-cols-3 gap-6">
-                  {(tutorData.websiteConfig?.pilares && tutorData.websiteConfig.pilares.length > 0 ? tutorData.websiteConfig.pilares : [
-                    { titulo: 'Fundamentos Rigurosos', descripcion: 'Transferencia directa de marcos teóricos y prácticos orientados a resultados medibles.' },
-                    { titulo: 'Acompañamiento Práctico', descripcion: 'Resolución de dudas en tiempo real y orientación continua a los alumnos.' },
-                    { titulo: 'Excelencia y Ética', descripcion: 'Garantía de calidad académica y apego a los estándares del programa corporativo.' }
-                  ]).map((pilar, i) => (
-                    <div 
+                  {((tutorData.websiteConfig?.pilares && tutorData.websiteConfig.pilares.length > 0 && tutorData.websiteConfig.pilares.some(p => p.titulo))
+                    ? tutorData.websiteConfig.pilares.filter(p => p.titulo).map((p, idx) => ({
+                        ...p,
+                        imageUrl: p.imageUrl ?? DEFAULT_PILLAR_IMAGES[idx] ?? DEFAULT_PILLAR_IMAGES[0]
+                      }))
+                    : [
+                        { titulo: 'Fundamentos Rigurosos', descripcion: 'Transferencia directa de marcos teóricos y prácticos orientados a resultados medibles.', imageUrl: DEFAULT_PILLAR_IMAGES[0] },
+                        { titulo: 'Acompañamiento Práctico', descripcion: 'Resolución de dudas en tiempo real y orientación continua a los alumnos.', imageUrl: DEFAULT_PILLAR_IMAGES[1] },
+                        { titulo: 'Excelencia y Ética', descripcion: 'Garantía de calidad académica y apego a los estándares del programa corporativo.', imageUrl: DEFAULT_PILLAR_IMAGES[2] }
+                      ]
+                  ).map((pilar, i) => (
+                    <Card 
                       key={i} 
                       className={cn(
-                        "p-8 rounded-xl border transition-all duration-300 relative overflow-hidden",
-                        isDark ? "bg-foreground/60 border-foreground" : "bg-white border-border shadow-sm"
+                        "rounded-xl border overflow-hidden transition-[border-color] duration-150",
+                        isDark ? "bg-foreground/60 border-foreground" : "bg-card border-border hover:border-primary/40"
                       )}
                     >
-                      <div className="w-12 h-12 rounded-xl bg-brand/10 text-brand flex items-center justify-center font-black text-xl mb-6">
-                        0{i + 1}
-                      </div>
-                      <h3 className="font-headline text-xl font-bold mb-3 text-foreground dark:text-white">
-                        {pilar.titulo}
-                      </h3>
-                      <p className="text-sm text-muted-foreground leading-relaxed">
-                        {pilar.descripcion}
-                      </p>
-                    </div>
+                      {pilar.imageUrl && (
+                        <div className="relative w-full h-44 bg-muted overflow-hidden">
+                          <Image
+                            src={pilar.imageUrl}
+                            alt={pilar.titulo}
+                            fill
+                            className="object-cover"
+                            sizes="(max-width: 768px) 100vw, 33vw"
+                            unoptimized
+                          />
+                          <div className="absolute top-3 left-3 w-8 h-8 rounded-sm bg-slate-950/80 backdrop-blur-sm text-white flex items-center justify-center font-bold text-xs border border-white/20 tabular-nums">
+                            0{i + 1}
+                          </div>
+                        </div>
+                      )}
+                      <CardContent className="p-6 space-y-2.5">
+                        {!pilar.imageUrl && (
+                          <div className="w-8 h-8 rounded-sm bg-primary/10 text-primary flex items-center justify-center font-bold text-xs tabular-nums mb-1">
+                            0{i + 1}
+                          </div>
+                        )}
+                        <h3 className="font-headline text-lg font-bold text-foreground dark:text-white">
+                          {pilar.titulo}
+                        </h3>
+                        <p className="text-sm text-muted-foreground leading-relaxed">
+                          {pilar.descripcion}
+                        </p>
+                      </CardContent>
+                    </Card>
                   ))}
                 </div>
               </TabsContent>
@@ -1691,7 +1927,7 @@ export default function TutorProfilePage({ params }: { params: Promise<{ usernam
                   <div id="programas" className="space-y-12">
                     <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b pb-12 border-border dark:border-foreground">
                       <div className="space-y-3">
-                        <p className="text-[10px] font-black uppercase tracking-[0.3em] text-brand/60">Catálogo Premium</p>
+                        <p className="text-[11px] font-black uppercase tracking-[0.1em] text-brand/60">Catálogo Premium</p>
                         <h2 className="font-headline text-3xl md:text-5xl font-black text-foreground dark:text-white tracking-tighter leading-none">
                           Programas de <span className="text-brand">Formación</span>
                         </h2>
@@ -1704,7 +1940,7 @@ export default function TutorProfilePage({ params }: { params: Promise<{ usernam
                           value={searchTerm}
                           onChange={(e) => setSearchTerm(e.target.value)}
                           className={cn(
-                            "w-full pl-12 pr-4 py-4 border rounded-[1.5rem] outline-none transition-all text-sm font-medium focus:border-brand",
+                            "w-full pl-12 pr-4 py-4 border rounded-[1.5rem] outline-none transition-[color,background-color,border-color,transform] duration-150 ease-out text-sm font-medium focus:border-brand",
                             isDark 
                               ? "bg-foreground/50 border-foreground text-muted placeholder:text-muted-foreground focus:bg-foreground" 
                               : "bg-white border-border focus:ring-4 focus:ring-brand/10"
@@ -1715,7 +1951,7 @@ export default function TutorProfilePage({ params }: { params: Promise<{ usernam
 
                     <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
                       {filteredCourses.map((course) => (
-                        <div key={course.salesPageId || course.id} className={cn("transition-all", isDark && "[&>div]:bg-foreground [&>div]:border-foreground [&_h3]:text-muted [&_p]:text-muted-foreground [&_.text-primary]:!text-brand")}>
+                        <div key={course.salesPageId || course.id} className={cn("transition-[color,background-color,border-color,transform] duration-150 ease-out", isDark && "[&>div]:bg-foreground [&>div]:border-foreground [&_h3]:text-muted [&_p]:text-muted-foreground [&_.text-primary]:!text-brand")}>
                           <CourseCard course={course} showTutor={false} />
                         </div>
                       ))}
@@ -1729,10 +1965,10 @@ export default function TutorProfilePage({ params }: { params: Promise<{ usernam
                 <div className="grid lg:grid-cols-3 gap-12">
                   <div className="lg:col-span-2 space-y-20">
                     {/* Bio Section */}
-                    <div className={cn("p-10 lg:p-16 rounded-lg border relative overflow-hidden transition-all duration-500 hover:shadow-brand/5", isDark ? "bg-foreground/40 border-foreground" : "bg-white border-muted shadow-border/50")}>
+                    <div className={cn("p-10 lg:p-16 rounded-lg border relative overflow-hidden transition-[color,background-color,border-color,transform] duration-150 ease-out hover:shadow-brand/5", isDark ? "bg-foreground/40 border-foreground" : "bg-white border-muted shadow-border/50")}>
                       <div className="absolute top-0 right-0 w-64 h-64 bg-brand/5 rounded-full -mr-32 -mt-32 blur-3xl opacity-50" />
                       <div className="space-y-2 mb-10">
-                        <p className="text-[10px] font-black uppercase tracking-[0.3em] text-brand/80">Historia & Visión</p>
+                        <p className="text-[11px] font-black uppercase tracking-[0.1em] text-brand/80">Historia & Visión</p>
                         <h2 className="font-headline text-3xl md:text-5xl font-black text-foreground dark:text-white tracking-tighter leading-none">
                           Acerca del <span className="text-brand drop-shadow-[0_0_15px_rgba(var(--brand-color-rgb),0.3)]">Mentor</span>
                         </h2>
@@ -1746,46 +1982,68 @@ export default function TutorProfilePage({ params }: { params: Promise<{ usernam
                     {tutorData.websiteConfig?.pilares && (
                       <div className="space-y-12">
                         <div className="space-y-2 text-center lg:text-left px-4">
-                          <p className="text-[10px] font-black uppercase tracking-[0.3em] text-brand/80">El camino al éxito</p>
+                          <p className="text-[11px] font-black uppercase tracking-[0.1em] text-brand/80">El camino al éxito</p>
                           <h2 className="font-headline text-3xl md:text-5xl font-black text-foreground dark:text-white tracking-tighter leading-none">
                             Mi Metodología de <span className="text-brand drop-shadow-[0_0_15px_rgba(var(--brand-color-rgb),0.3)]">Transformación</span>
                           </h2>
                         </div>
                         
                         <div className="grid md:grid-cols-3 gap-6">
-                          {tutorData.websiteConfig.pilares.map((pilar, i) => (
-                            <div 
-                              key={i} 
-                              className={cn(
-                                "group p-8 lg:p-10 rounded-lg border transition-all duration-700 hover:-translate-y-2 relative overflow-hidden",
-                                isDark ? "bg-foreground/60 border-foreground" : "bg-white border-muted shadow-sm shadow-border/40"
-                              )}
-                            >
-                              <div className="absolute top-0 right-0 w-24 h-24 bg-brand/5 rounded-full -mr-12 -mt-12 group-hover:scale-150 transition-transform duration-700" />
-                              <div className="w-14 h-14 rounded-2xl bg-brand/10 text-brand flex items-center justify-center font-black text-2xl mb-8 group-hover:bg-brand group-hover:text-white transition-all duration-500">
-                                {i + 1}
+                          {tutorData.websiteConfig.pilares.filter(p => p.titulo).map((pilar, i) => {
+                            const resolvedImg = pilar.imageUrl ?? DEFAULT_PILLAR_IMAGES[i] ?? DEFAULT_PILLAR_IMAGES[0];
+                            return (
+                              <div 
+                                key={i} 
+                                className={cn(
+                                  "group rounded-xl border transition-[color,background-color,border-color,transform] duration-150 ease-out relative overflow-hidden flex flex-col",
+                                  isDark ? "bg-foreground/60 border-foreground" : "bg-card border-border hover:border-primary/40"
+                                )}
+                              >
+                                {resolvedImg && (
+                                  <div className="relative w-full h-40 bg-muted overflow-hidden">
+                                    <Image
+                                      src={resolvedImg}
+                                      alt={pilar.titulo}
+                                      fill
+                                      className="object-cover"
+                                      sizes="(max-width: 768px) 100vw, 33vw"
+                                      unoptimized
+                                    />
+                                    <div className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-black/[0.06]" />
+                                    <div className="absolute top-3 left-3 w-8 h-8 rounded-sm bg-slate-950/80 backdrop-blur-sm text-white flex items-center justify-center font-bold text-xs border border-white/20 tabular-nums">
+                                      0{i + 1}
+                                    </div>
+                                  </div>
+                                )}
+                                <div className="p-6 flex-1 space-y-2.5">
+                                  {!resolvedImg && (
+                                    <div className="w-10 h-10 rounded-lg bg-brand/10 text-brand flex items-center justify-center font-bold text-sm mb-3 tabular-nums">
+                                      0{i + 1}
+                                    </div>
+                                  )}
+                                  <h3 className="font-headline text-lg md:text-xl font-bold text-foreground dark:text-white leading-tight">
+                                    {pilar.titulo}
+                                  </h3>
+                                  <p className="text-sm text-muted-foreground dark:text-border leading-relaxed">
+                                    {pilar.descripcion}
+                                  </p>
+                                </div>
                               </div>
-                              <h3 className="font-headline text-xl md:text-2xl font-bold mb-4 text-foreground dark:text-white leading-tight">
-                                {pilar.titulo}
-                              </h3>
-                              <p className="text-sm text-muted-foreground dark:text-border leading-relaxed">
-                                {pilar.descripcion}
-                              </p>
-                            </div>
-                          ))}
+                            );
+                          })}
                         </div>
                       </div>
                     )}
                   </div>
                   
                   <div className="lg:col-span-1 space-y-8">
-                    <Card className={cn("border-none shadow-lg", isDark ? "bg-foreground" : "bg-white")}>
+                    <Card className={cn("", isDark ? "bg-foreground" : "bg-white")}>
                       <CardContent className="p-8 space-y-6">
                         <h3 className="font-headline text-xl font-bold text-brand">Contacto Directo</h3>
                         <div className="space-y-4">
                           {tutorData.email && (
                             <a href={`mailto:${tutorData.email}`} className="flex items-center gap-3 p-4 rounded-2xl hover:bg-brand/5 transition-colors group">
-                              <div className="w-10 h-10 rounded-xl bg-brand/10 flex items-center justify-center text-brand group-hover:bg-brand group-hover:text-white transition-all">
+                              <div className="w-10 h-10 rounded-xl bg-brand/10 flex items-center justify-center text-brand group-hover:bg-brand group-hover:text-white transition-[color,background-color,border-color,transform] duration-150 ease-out">
                                 <Mail className="h-5 w-5" />
                               </div>
                               <span className="text-sm font-medium truncate">{tutorData.email}</span>
@@ -1793,7 +2051,7 @@ export default function TutorProfilePage({ params }: { params: Promise<{ usernam
                           )}
                           {tutorData.socialLinks.whatsapp && (
                             <a href={`https://wa.me/${tutorData.socialLinks.whatsapp.replace(/\D/g, '')}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 p-4 rounded-2xl hover:bg-success/10 transition-colors group">
-                              <div className="w-10 h-10 rounded-xl bg-success/10 flex items-center justify-center text-success group-hover:bg-success group-hover:text-white transition-all">
+                              <div className="w-10 h-10 rounded-xl bg-success/10 flex items-center justify-center text-success group-hover:bg-success group-hover:text-white transition-[color,background-color,border-color,transform] duration-150 ease-out">
                                 <MessageCircle className="h-5 w-5" />
                               </div>
                               <span className="text-sm font-medium">WhatsApp Directo</span>
@@ -1801,7 +2059,7 @@ export default function TutorProfilePage({ params }: { params: Promise<{ usernam
                           )}
                           {tutorData.socialLinks.calendly && (
                             <a href={ensureAbsoluteUrl(tutorData.socialLinks.calendly)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 p-4 rounded-2xl hover:bg-brand/5 transition-colors group">
-                              <div className="w-10 h-10 rounded-xl bg-brand/10 flex items-center justify-center text-brand group-hover:bg-brand group-hover:text-white transition-all">
+                              <div className="w-10 h-10 rounded-xl bg-brand/10 flex items-center justify-center text-brand group-hover:bg-brand group-hover:text-white transition-[color,background-color,border-color,transform] duration-150 ease-out">
                                 <Calendar className="h-5 w-5" />
                               </div>
                               <span className="text-sm font-medium">Agendar Llamada</span>
@@ -1819,20 +2077,20 @@ export default function TutorProfilePage({ params }: { params: Promise<{ usernam
                 <div className="grid lg:grid-cols-4 gap-8">
                   <div className="lg:col-span-1 space-y-8">
                     {tutorData.websiteConfig?.showStats !== false && (
-                      <Card className={cn("border-none shadow-lg", isDark ? "bg-foreground" : "bg-white")}>
+                      <Card className={cn("", isDark ? "bg-foreground" : "bg-white")}>
                         <CardContent className="p-8">
                           <div className="space-y-8">
                             <div>
                               <div className="font-headline text-4xl font-bold text-brand">{tutorData.stats.totalStudents}</div>
-                              <div className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Estudiantes</div>
+                              <div className="text-xs font-bold uppercase tracking-[0.08em] text-muted-foreground">Estudiantes</div>
                             </div>
                             <div>
                               <div className="font-headline text-4xl font-bold text-brand">{tutorData.stats.avgRating}</div>
-                              <div className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Rating Promedio</div>
+                              <div className="text-xs font-bold uppercase tracking-[0.08em] text-muted-foreground">Rating Promedio</div>
                             </div>
                             <div>
                               <div className="font-headline text-4xl font-bold text-brand">{tutorData.stats.totalHours}</div>
-                              <div className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Horas Dictadas</div>
+                              <div className="text-xs font-bold uppercase tracking-[0.08em] text-muted-foreground">Horas Dictadas</div>
                             </div>
                           </div>
                         </CardContent>
@@ -1846,11 +2104,11 @@ export default function TutorProfilePage({ params }: { params: Promise<{ usernam
                         <div 
                           key={i} 
                           className={cn(
-                            "p-10 rounded-lg border flex flex-col gap-6 transition-all duration-500 hover:border-brand/30 hover:bg-brand/[0.02]",
+                            "p-10 rounded-lg border flex flex-col gap-6 transition-[color,background-color,border-color,transform] duration-150 ease-out hover:border-brand/30 hover:bg-brand/[0.02]",
                             isDark ? "bg-foreground/60 border-foreground" : "bg-white border-muted shadow-sm"
                           )}
                         >
-                          <div className="w-14 h-14 rounded-2xl bg-brand/10 text-brand flex items-center justify-center group-hover:scale-110 transition-transform">
+                          <div className="w-14 h-14 rounded-2xl bg-brand/10 text-brand flex items-center justify-center group- transition-transform">
                             <ShieldCheck className="h-8 w-8 drop-shadow-[0_0_10px_rgba(var(--brand-color-rgb),0.5)]" />
                           </div>
                           <div className="space-y-3">
@@ -1862,7 +2120,7 @@ export default function TutorProfilePage({ params }: { params: Promise<{ usernam
                       <div className={cn("p-10 rounded-lg border border-dashed border-brand/20 flex items-center justify-center text-center", isDark ? "bg-foreground/30" : "bg-brand/5")}>
                         <div className="space-y-2">
                           <Trophy className="h-10 w-10 text-brand/30 mx-auto" />
-                          <p className="text-xs font-bold text-brand/50 uppercase tracking-widest">Testimonios y Casos de Éxito en Auditoría</p>
+                          <p className="text-xs font-bold text-brand/50 uppercase tracking-[0.08em]">Testimonios y Casos de Éxito en Auditoría</p>
                         </div>
                       </div>
                     </div>

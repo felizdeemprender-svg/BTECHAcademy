@@ -197,6 +197,113 @@ describe('handleGetTutorStatus', () => {
     expect(comp.slug).toBe('empresa-test');
   });
 
+  it('200 para empresa resuelve staff docente por email cuando el binding tiene ID legacy y toma virtudes del perfil', async () => {
+    const store = baseStore();
+    store.users['ent-owner'] = {
+      username: 'empresa_demo',
+      displayName: 'Empresa Demo',
+      email: 'owner@empresa.test',
+      isEnterprise: true,
+      companyId: 'comp-1',
+      companyRole: 'owner',
+      subscription: { status: 'active', isEnterprise: true },
+    };
+    store.users['tutor-real-uid'] = {
+      username: 'tutor-felizdeemprender',
+      displayName: 'Tutor Real',
+      email: 'tutor@empresa.test',
+      photoURL: 'https://cdn.example.com/tutor.jpg',
+      companyId: 'comp-1',
+      companyRole: 'tutor',
+      profile: {
+        bio: 'Bio borrador interna',
+        publicProfile: { enabled: true },
+        websiteConfig: {
+          headline: 'Potencia tu liderazgo',
+          subheadline: 'Transformo equipos en alto rendimiento.',
+          mission: 'Despertar el liderazgo sostenible.',
+          aboutUs: 'Mentor profesional especializado en liderazgo y equipos ágiles.',
+          pilares: [
+            { titulo: 'Liderazgo Estratégico', descripcion: 'Visión clara y toma de decisiones.' },
+            { titulo: 'Comunicación Ágil', descripcion: 'Feedback transparente y cohesión.' },
+          ],
+          badges: [
+            { label: 'Mentoría Aplicada', description: 'Casos reales en equipo.' },
+          ],
+        },
+      },
+    };
+    store['companies/comp-1/tutors'] = {
+      tutor_empresa_test: {
+        email: 'tutor@empresa.test',
+        displayName: 'tutor',
+        status: 'active',
+        assignedStudentsCount: 4,
+      },
+    };
+
+    const res = await handleGetTutorStatus(new FakeGateway(store), 'empresa_demo');
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as {
+      tutor: { companyTutors: Array<Record<string, unknown>> };
+    };
+    expect(body.tutor.companyTutors).toHaveLength(1);
+    const staff = body.tutor.companyTutors[0];
+    expect(staff.id).toBe('tutor-real-uid');
+    expect(staff.username).toBe('tutor-felizdeemprender');
+    expect(staff.displayName).toBe('Tutor Real');
+    expect(staff.photo).toBe('https://cdn.example.com/tutor.jpg');
+    expect(staff.headline).toBe('Potencia tu liderazgo');
+    expect(staff.mission).toBe('Despertar el liderazgo sostenible.');
+    expect(staff.bio).toBe('Mentor profesional especializado en liderazgo y equipos ágiles.');
+    expect(staff.expertise).toEqual(['Liderazgo Estratégico', 'Comunicación Ágil']);
+    expect(staff.hasPublicPage).toBe(true);
+  });
+
+  it('200 para empresa omite bindings inactivos y soporta fallback por email en minúsculas y publicProfile deshabilitado', async () => {
+    const store = baseStore();
+    store.users['ent-owner-2'] = {
+      username: 'empresa_demo_2',
+      displayName: 'Empresa Demo 2',
+      email: 'owner2@empresa.test',
+      isEnterprise: true,
+      companyId: 'comp-1',
+      companyRole: 'owner',
+      subscription: { status: 'active', isEnterprise: true },
+    };
+    store.users['tutor-privado-uid'] = {
+      username: 'tutor-privado',
+      displayName: 'Tutor Privado',
+      email: 'privado@empresa.test',
+      companyId: 'comp-1',
+      companyRole: 'tutor',
+      profile: {
+        bio: 'Bio privada',
+        publicProfile: { enabled: false },
+      },
+    };
+    store['companies/comp-1/tutors'] = {
+      legacy_privado: {
+        email: 'PRIVADO@empresa.test',
+        status: 'active',
+      },
+      legacy_inactivo: {
+        email: 'inactivo@empresa.test',
+        status: 'inactive',
+      },
+    };
+
+    const res = await handleGetTutorStatus(new FakeGateway(store), 'empresa_demo_2');
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as {
+      tutor: { companyTutors: Array<Record<string, unknown>> };
+    };
+    expect(body.tutor.companyTutors).toHaveLength(1);
+    expect(body.tutor.companyTutors[0].id).toBe('tutor-privado-uid');
+    expect(body.tutor.companyTutors[0].username).toBe('tutor-privado');
+    expect(body.tutor.companyTutors[0].hasPublicPage).toBe(false);
+  });
+
   it('rama local omite suscripción y usa stats.totalCourses', async () => {
     const res = await handleGetTutorStatus(new FakeGateway(baseStore()), 'off', false);
     expect(res.status).toBe(200);

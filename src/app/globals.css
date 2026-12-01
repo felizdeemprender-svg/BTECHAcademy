@@ -9,58 +9,56 @@
     --surface: oklch(97.5% 0 0);
     --fg: oklch(10% 0.02 260);
     --fg-2: oklch(25% 0.02 260);
-    --muted: oklch(88% 0.04 280);
-    --border: oklch(82% 0.03 280);
     --border-soft: oklch(90% 0.02 280);
-    --accent: oklch(60% 0.20 340);
     --accent-muted: oklch(75% 0.10 335);
     --accent-light: oklch(90% 0.04 330);
     --accent-on: oklch(100% 0 0);
-    --success: oklch(50% 0.12 145);
-    --warn: oklch(62% 0.12 85);
-    --danger: oklch(45% 0.16 30);
 
-    /* shadcn/ui Tailwind variables (HSL) — Fastoria rosa/púrpura */
+    /* shadcn/ui Tailwind variables (HSL tuples) — Fastoria rosa/púrpura */
     --background: 0 0% 98%;
     --foreground: 260 28% 10%;
     --card: 0 0% 100%;
     --card-foreground: 260 28% 10%;
     --popover: 0 0% 100%;
     --popover-foreground: 260 28% 10%;
-    --primary: 340 80% 60%;
+    --primary: 249 50% 35%;
     --primary-foreground: 0 0% 100%;
     --secondary: 270 20% 92%;
     --secondary-foreground: 260 28% 10%;
-    --muted: 270 20% 92%;
-    --muted-foreground: 270 10% 46%;
+    --muted: 270 20% 93%;
+    --muted-foreground: 260 12% 42%;
     --accent: 330 80% 60%;
     --accent-foreground: 0 0% 100%;
     --destructive: 0 72% 48%;
     --destructive-foreground: 0 0% 100%;
-    --success: 142 71% 45%;
+    --success: 142 71% 42%;
     --success-foreground: 0 0% 100%;
-    --warn: 38 92% 50%;
+    --warn: 38 92% 46%;
     --warn-foreground: 0 0% 100%;
     --danger: 0 72% 48%;
     --danger-foreground: 0 0% 100%;
-    --border: 270 18% 82%;
-    --input: 270 18% 82%;
+    --border: 260 18% 83%;
+    --input: 260 18% 83%;
     --ring: 330 80% 60%;
     --radius: 0.75rem;
 
+    /* Elevation shadows (solo overlays, modales y popovers — cards editorial-plano sin sombra) */
+    --shadow-popover: 0 0 0 1px rgba(15, 23, 42, 0.05), 0 8px 24px -6px rgba(15, 23, 42, 0.12), 0 2px 6px -2px rgba(15, 23, 42, 0.06);
+    --shadow-overlay: 0 0 0 1px rgba(15, 23, 42, 0.05), 0 20px 44px -12px rgba(15, 23, 42, 0.18), 0 6px 16px -6px rgba(15, 23, 42, 0.08);
+
     /* Card tokens (editorial-plano) */
     --card-radius: 0.75rem;
-    --card-bg: #ffffff;
+    --card-bg: hsl(var(--card));
     --card-shadow: none;
-    --card-border: 1px solid var(--border);
+    --card-border: 1px solid hsl(var(--border));
     --card-bg-muted: oklch(98.5% 0 0 / 0.5);
 
     /* Modal tokens */
-    --modal-overlay: rgba(0, 0, 0, 0.72);
-    --modal-bg: var(--bg);
-    --modal-border: 1px solid var(--border);
+    --modal-overlay: rgba(15, 17, 26, 0.62);
+    --modal-bg: hsl(var(--card));
+    --modal-border: 1px solid hsl(var(--border));
     --modal-radius: var(--radius);
-    --modal-shadow: none;
+    --modal-shadow: var(--shadow-overlay);
     --modal-padding: 1.5rem;
     --modal-max-width: 520px;
 
@@ -76,10 +74,10 @@
     --modal-w-6xl: 72rem;
     --modal-w-7xl: 80rem;
 
-    /* Typography Tokens */
-    --font-headline: 'Lexend', sans-serif;
-    --font-body: 'Inter', sans-serif;
-    --font-mono: 'Source Code Pro', 'SF Mono', monospace;
+    /* Typography Tokens (conectados a next/font) */
+    --font-headline: var(--font-lexend), 'Lexend', system-ui, sans-serif;
+    --font-body: var(--font-inter), 'Inter', system-ui, sans-serif;
+    --font-mono: var(--font-source-code-pro), 'Source Code Pro', 'SF Mono', monospace;
 
     /* Sidebar tokens (default theme) — Fastoria dark purple */
     --sidebar-background: 240 30% 10%;
@@ -130,29 +128,42 @@
   }
   body {
     font-family: var(--font-body);
-    @apply bg-background text-foreground antialiased transition-colors duration-300;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    @apply bg-background text-foreground antialiased;
   }
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-headline);
+    text-wrap: balance;
     @apply tracking-tight font-bold;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
 
 @layer components {
   .card-prof {
-    @apply bg-card transition-all;
+    @apply bg-card transition-[border-color,background-color,box-shadow] duration-150 ease-out;
     border-radius: var(--card-radius);
     box-shadow: var(--card-shadow);
     border: var(--card-border);
   }
 
   .btn-prof {
-    @apply font-bold transition-all active:scale-[0.98] rounded-[calc(var(--radius)*0.75)];
+    @apply font-bold transition-[color,background-color,border-color,box-shadow,transform] duration-150 ease-out active:scale-[0.98] rounded-sm;
     border-width: var(--prof-border-width);
   }
 
   .input-prof {
-    @apply border bg-background px-4 h-12 transition-all focus:ring-2 focus:ring-primary/20 rounded-[calc(var(--radius)*0.75)];
+    @apply border bg-background px-4 h-12 transition-[border-color,box-shadow,background-color] duration-150 ease-out focus:ring-2 focus:ring-primary/20 rounded-sm;
     border-width: var(--prof-border-width);
   }
 

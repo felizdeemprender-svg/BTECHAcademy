@@ -39,10 +39,10 @@ export function StudentCourseCard({
 
   if (variant === 'list') {
     return (
-      <Card className="border-none shadow-lg rounded-3xl bg-white overflow-hidden group transition-all">
-        <div className="p-4 md:p-6 flex flex-col lg:flex-row justify-between items-center gap-4 md:gap-6">
+      <Card className="bg-card overflow-hidden group hover:border-foreground/20">
+        <div className="p-4 md:p-5 flex flex-col lg:flex-row justify-between items-center gap-4 md:gap-6">
           <div className="flex items-center gap-4 flex-1 min-w-0 w-full lg:w-auto">
-            <div className="w-12 h-12 md:w-14 md:h-14 relative rounded-2xl overflow-hidden shrink-0 border-2 border-white shadow-md">
+            <div className="w-12 h-12 md:w-14 md:h-14 relative rounded-sm overflow-hidden shrink-0 ring-1 ring-inset ring-black/[0.08] bg-muted">
               <Image 
                 src={thumbnail || defaultImage} 
                 alt={title} 
@@ -52,29 +52,29 @@ export function StudentCourseCard({
               />
             </div>
             <div className="min-w-0 flex-1">
-              <h3 className="font-bold text-base md:text-lg text-foreground line-clamp-1 group-hover:text-primary transition-colors">
+              <h3 className="font-semibold text-base md:text-lg text-foreground line-clamp-1 group-hover:text-primary transition-colors duration-150">
                 {title}
               </h3>
-              <p className="text-[10px] md:text-xs font-medium text-muted-foreground flex items-center gap-1.5 mt-0.5">
-                <ShieldCheck className={cn("h-3 w-3", isFinished ? "text-success" : "text-accent")} /> 
+              <p className="text-xs font-medium text-muted-foreground flex items-center gap-1.5 mt-0.5">
+                <ShieldCheck className={cn("h-3.5 w-3.5 shrink-0", isFinished ? "text-success" : "text-accent")} /> 
                 {isFinished ? 'Programa Completado' : `Acceso: ${status === 'active' ? 'Autorizado' : 'Pendiente'}`}
               </p>
             </div>
           </div>
           
-          <div className="flex flex-col sm:flex-row items-center gap-4 md:gap-8 shrink-0 w-full lg:w-auto">
-            <div className="w-full sm:w-48 space-y-1.5 md:space-y-2">
-              <div className="flex justify-between items-center text-[9px] md:text-[10px] font-bold uppercase text-muted-foreground">
+          <div className="flex flex-col sm:flex-row items-center gap-4 md:gap-6 shrink-0 w-full lg:w-auto">
+            <div className="w-full sm:w-48 space-y-1.5">
+              <div className="flex justify-between items-center text-xs font-medium text-muted-foreground tabular-nums">
                 <span>Progreso</span>
-                <span className="text-primary">{completedModulesCount} / {totalModules} módulos</span>
+                <span className="font-semibold text-foreground">{completedModulesCount} / {totalModules} módulos</span>
               </div>
               <Progress value={progressPercent} className="h-1.5 bg-secondary" />
             </div>
             
             <Link href={`/courses/${courseId}`} className="w-full sm:w-auto">
               <Button className={cn(
-                "w-full sm:w-auto rounded-xl font-bold h-10 md:h-11 px-6 shadow-md gap-2", 
-                isFinished ? "bg-success hover:bg-success" : "bg-primary"
+                "w-full sm:w-auto font-semibold h-10 px-5 gap-2", 
+                isFinished ? "bg-success hover:bg-success/90 text-white" : "bg-primary"
               )}>
                 {isFinished ? <CheckCircle2 className="h-4 w-4" /> : <PlayCircle className="h-4 w-4" />}
                 {isFinished ? 'Ver Finalizado' : 'Continuar'}
@@ -87,19 +87,20 @@ export function StudentCourseCard({
   }
 
   return (
-    <Card className="group border-none shadow-lg transition-all duration-500 overflow-hidden flex flex-col rounded-3xl bg-white">
-      <div className="relative aspect-video overflow-hidden">
+    <Card className="group overflow-hidden flex flex-col bg-card hover:border-foreground/20">
+      <div className="relative aspect-video overflow-hidden bg-muted">
         <Image 
           src={thumbnail || defaultImage} 
           alt={title} 
           fill 
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-          className="object-cover group-hover:scale-110 transition-transform duration-700"
+          className="object-cover group-hover:scale-[1.03] transition-transform duration-300 ease-out"
           unoptimized
         />
-        <div className="absolute top-4 left-4">
+        <div className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-black/[0.08]" />
+        <div className="absolute top-3 left-3">
           <Badge className={cn(
-            "font-bold border-none shadow-md",
+            "font-semibold border-transparent",
             isActive ? "bg-success text-white" : "bg-orange-500 text-white"
           )}>
             {isActive ? <CheckCircle2 className="h-3 w-3 mr-1" /> : isApproved ? <AlertCircle className="h-3 w-3 mr-1" /> : <ShieldAlert className="h-3 w-3 mr-1" />}
@@ -108,34 +109,34 @@ export function StudentCourseCard({
         </div>
       </div>
       
-      <CardContent className="p-5 md:p-6 flex-1 space-y-4">
-        <div className="flex justify-between items-center text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
-          <span className="flex items-center gap-1"><Clock className="h-3 w-3" /> {duration || '0'}h Estimadas</span>
+      <CardContent className="p-5 flex-1 space-y-4">
+        <div className="flex justify-between items-center text-xs font-medium text-muted-foreground tabular-nums">
+          <span className="flex items-center gap-1.5"><Clock className="h-3.5 w-3.5" /> {duration || '0'}h estimadas</span>
           <span>{isActive ? 'En curso' : 'Restringido'}</span>
         </div>
         
-        <h3 className="text-lg md:text-xl font-headline font-bold text-primary leading-tight line-clamp-2 min-h-[3.5rem]">
+        <h3 className="text-lg font-headline font-semibold text-foreground leading-snug line-clamp-2 min-h-[3.25rem]">
           {title}
         </h3>
 
-        <div className="space-y-2 pt-2">
-          <div className="flex justify-between items-end mb-1">
-            <span className="text-[10px] font-bold uppercase text-muted-foreground">Tu Progreso</span>
-            <span className="text-xs font-bold text-primary">{progressPercent}%</span>
+        <div className="space-y-1.5 pt-1">
+          <div className="flex justify-between items-end">
+            <span className="text-xs font-medium text-muted-foreground">Tu progreso</span>
+            <span className="text-xs font-semibold text-foreground tabular-nums">{progressPercent}%</span>
           </div>
-          <Progress value={progressPercent} className="h-2 bg-secondary" />
+          <Progress value={progressPercent} className="h-1.5 bg-secondary" />
         </div>
       </CardContent>
 
-      <CardFooter className="p-5 md:p-6 pt-0">
+      <CardFooter className="p-5 pt-0">
         {isActive ? (
           <Link href={`/courses/${courseId}`} className="w-full">
-            <Button className="w-full h-11 md:h-12 rounded-xl font-bold bg-primary shadow-lg shadow-primary/20 flex items-center justify-center gap-2 group-hover:bg-primary/90">
+            <Button className="w-full h-10 font-semibold bg-primary flex items-center justify-center gap-2 hover:bg-primary/90">
               <PlayCircle className="h-4 w-4" /> Continuar Aprendiendo
             </Button>
           </Link>
         ) : (
-          <Button disabled className="w-full h-11 md:h-12 rounded-xl font-bold bg-muted text-muted-foreground">
+          <Button disabled className="w-full h-10 font-semibold bg-muted text-muted-foreground">
             {!isApproved ? 'Pendiente de Autorización' : 'Acceso No Disponible'}
           </Button>
         )}

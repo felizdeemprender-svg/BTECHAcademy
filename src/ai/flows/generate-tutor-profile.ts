@@ -7,6 +7,7 @@ const TutorWebsiteConfigSchema = z.object({
   headline: z.string().describe('Titular de impacto profesional (5-8 palabras). Enfocado en el beneficio del alumno.'),
   subheadline: z.string().describe('Propuesta de valor detallada (15-20 palabras).'),
   mission: z.string().describe('Frase corta de misión o propósito.'),
+  aboutUs: z.string().describe('Reseña profesional limpia de 1 a 2 párrafos para mostrar en la web pública (sin listas de opciones numeradas ni placeholders como [X]).'),
   pilares: z.array(z.object({
     titulo: z.string().describe('Título del pilar metodológico.'),
     descripcion: z.string().describe('Breve explicación de cómo este pilar ayuda al alumno.')
