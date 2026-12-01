@@ -118,7 +118,7 @@ export function VideoProductionPanel({
   const isZip = videoUrl?.toLowerCase().includes('.zip');
 
   return (
-    <div className="p-6 rounded-3xl border-2 border-dashed space-y-6 bg-white overflow-x-auto" style={{ borderColor: isCurrentlyRendering ? '#760464' : '#d9d9d9' }}>
+    <div className="p-6 rounded-xl border border-dashed space-y-6 bg-card overflow-x-auto" style={{ borderColor: isCurrentlyRendering ? '#760464' : '#d9d9d9' }}>
 
       {/* Configuración Global de Video */}
       <div className="flex items-center gap-4 mb-2">
@@ -295,7 +295,7 @@ export function VideoProductionPanel({
 
       {/* Selector de Locutor IA (voz para el guion/prompt) y Calidad de Audio (solo FFmpeg) */}
       <div className="flex flex-col md:flex-row gap-4">
-        <div className="flex-1 flex items-center gap-4 bg-muted/30 p-4 rounded-[1.5rem] border border-border group transition-all hover:bg-muted/40">
+        <div className="flex-1 flex items-center gap-4 bg-muted/30 p-4 rounded-xl border border-border group transition-[background-color,border-color] duration-150 ease-out hover:bg-muted/40">
           <div className="w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center shrink-0 border border-primary/20 group-hover:scale-110 transition-transform">
             <Volume2 className="h-5 w-5 text-primary" />
           </div>
@@ -466,7 +466,7 @@ export function VideoProductionPanel({
               )}
 
               <Button 
-                className="w-full h-14 rounded-2xl bg-primary hover:bg-primary text-white font-black uppercase tracking-widest text-xs gap-3 shadow-lg shadow-primary/20 transition-all active:scale-95 disabled:opacity-50"
+                className="w-full h-12 rounded-xl bg-primary hover:bg-primary/90 text-white font-bold uppercase tracking-wider text-xs gap-3 transition-[background-color,transform] duration-150 ease-out active:scale-[0.98] disabled:opacity-50"
                 onClick={() => onGeneratePrompt?.(s, sIdx)}
                 disabled={isCurrentlyRendering}
               >
@@ -517,7 +517,7 @@ export function VideoProductionPanel({
           ) : (
             <div className="flex flex-col gap-2">
               <Button 
-                className="w-full h-14 rounded-2xl bg-primary hover:bg-primary text-white font-black uppercase tracking-widest text-xs gap-3 shadow-lg shadow-primary/20 transition-all active:scale-95 disabled:opacity-50"
+                className="w-full h-12 rounded-xl bg-primary hover:bg-primary/90 text-white font-bold uppercase tracking-wider text-xs gap-3 transition-[background-color,transform] duration-150 ease-out active:scale-[0.98] disabled:opacity-50"
                 onClick={() => {
                   if (videoEngine === 'omni' || videoEngine === 'long') onGenerateLongVideo?.(s, sIdx);
                   else onGenerateVideo(s, sIdx);
@@ -534,7 +534,7 @@ export function VideoProductionPanel({
               </Button>
               
               <Button 
-                className="w-full h-12 rounded-2xl bg-foreground hover:bg-foreground/90 text-white font-black uppercase tracking-widest text-[10px] gap-3 shadow-lg shadow-foreground/10 transition-all active:scale-95 disabled:opacity-50"
+                className="w-full h-12 rounded-xl bg-foreground hover:bg-foreground/90 text-white font-bold uppercase tracking-wider text-[10px] gap-3 transition-[background-color,transform] duration-150 ease-out active:scale-[0.98] disabled:opacity-50"
                 onClick={() => onGeneratePrompt?.(s, sIdx)}
                 disabled={isCurrentlyRendering}
               >
@@ -543,7 +543,7 @@ export function VideoProductionPanel({
               
               {videoEngine !== 'omni' && videoEngine !== 'long' && (
                 <Button 
-                  className="w-full h-12 rounded-2xl bg-muted text-foreground hover:bg-muted/80 font-black uppercase tracking-widest text-[10px] gap-3 shadow-lg transition-all active:scale-95 disabled:opacity-50 border border-border"
+                  className="w-full h-12 rounded-xl bg-muted text-foreground hover:bg-muted/80 font-bold uppercase tracking-wider text-[10px] gap-3 transition-[background-color,transform] duration-150 ease-out active:scale-[0.98] disabled:opacity-50 border border-border"
                   onClick={() => onGenerateLongVideo?.(s, sIdx)}
                   disabled={isCurrentlyRendering}
                 >
@@ -560,7 +560,7 @@ export function VideoProductionPanel({
               </div>
               <div className="h-2 w-full rounded-full bg-border overflow-hidden">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-primary to-success transition-all duration-700"
+                  className="h-full rounded-full bg-gradient-to-r from-primary to-success transition-[width] duration-500 ease-out"
                   style={{ width: `${jobProgress.progress}%` }}
                 />
               </div>
@@ -579,7 +579,7 @@ export function VideoProductionPanel({
                      <Button 
                         key={uIdx}
                         variant="outline"
-                        className="h-12 rounded-xl bg-primary/10 hover:bg-primary text-primary hover:text-white border-primary/20 text-[9px] font-black uppercase transition-all shadow-lg"
+                        className="h-11 rounded-xl bg-primary/10 hover:bg-primary text-primary hover:text-white border border-primary/20 text-[10px] font-bold uppercase transition-[color,background-color] duration-150 ease-out"
                         onClick={() => {
                           const fileName = `Placa_${uIdx + 1}_${s.marketingName || 'Asset'}.mp4`;
                           handleDownload(id, fileName, url.trim());
@@ -593,7 +593,7 @@ export function VideoProductionPanel({
              ) : (
                <Button 
                   variant="outline"
-                  className="w-full h-14 rounded-2xl border-primary/20 bg-primary/10 hover:bg-primary text-primary hover:text-white font-black uppercase tracking-widest text-xs gap-3 shadow-lg transition-all active:scale-95"
+                  className="w-full h-12 rounded-xl border border-primary/20 bg-primary/10 hover:bg-primary text-primary hover:text-white font-bold uppercase tracking-wider text-xs gap-3 transition-[color,background-color,transform] duration-150 ease-out active:scale-[0.98]"
                   onClick={() => {
                     const ids = (s.production_notes?.video_drive_id || '').split(',');
                     const id = ids[0]?.trim();
@@ -607,7 +607,7 @@ export function VideoProductionPanel({
           </div>
           <div className="flex gap-2">
             <Button 
-               className="flex-1 h-14 rounded-2xl bg-primary hover:bg-primary/90 text-white font-black uppercase tracking-widest text-xs gap-3 border-2 border-primary shadow-lg shadow-primary/15 transition-all active:scale-95 disabled:opacity-50"
+               className="flex-1 h-12 rounded-xl bg-primary hover:bg-primary/90 text-white font-bold uppercase tracking-wider text-xs gap-3 border border-primary transition-[background-color,transform] duration-150 ease-out active:scale-[0.98] disabled:opacity-50"
                onClick={() => {
                  setShowConfirm(false);
                  if (videoEngine === 'omni') onGenerateVideoIA(s, sIdx);
@@ -625,7 +625,7 @@ export function VideoProductionPanel({
             <Button 
               variant="outline"
               className={cn(
-                "w-14 h-14 rounded-2xl border-2 transition-all active:scale-95",
+                "w-12 h-12 rounded-xl border transition-[color,background-color,border-color,transform] duration-150 ease-out active:scale-[0.97]",
                 showConfirm 
                   ? "bg-danger border-danger text-white hover:bg-danger" 
                   : "border-danger/20 text-danger hover:bg-danger/10 hover:text-danger"

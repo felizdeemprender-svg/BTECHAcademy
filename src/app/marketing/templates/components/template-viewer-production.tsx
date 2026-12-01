@@ -320,7 +320,7 @@ export const TemplateViewerProduction = ({
                               value={`landing-${lIdx}`}
                               className="mt-6"
                             >
-                              <Card className="overflow-hidden border-none rounded-lg bg-white">
+                              <Card className="overflow-hidden border border-border rounded-xl bg-card">
                                 <CardContent className="p-0">
                                   <div className="flex justify-center w-full h-[600px] overflow-hidden bg-muted rounded-b-[2rem]">
                                      <iframe 
@@ -396,7 +396,7 @@ export const TemplateViewerProduction = ({
                               value={`email-${eIdx}`}
                               className="mt-6"
                             >
-                              <Card className="overflow-hidden border-none rounded-lg bg-white">
+                              <Card className="overflow-hidden border border-border rounded-xl bg-card">
                                 <CardContent className="p-0">
                                   <EmailMockup template={e} index={eIdx} />
                                 </CardContent>
@@ -465,7 +465,7 @@ export const TemplateViewerProduction = ({
                               value={`ad-${aIdx}`}
                               className="mt-6"
                             >
-                              <Card className="overflow-hidden border-none rounded-lg bg-white">
+                              <Card className="overflow-hidden border border-border rounded-xl bg-card">
                                 <CardContent className="p-0">
                                   <AdMockup template={a} index={aIdx} />
                                 </CardContent>
@@ -567,7 +567,7 @@ export const TemplateViewerProduction = ({
                             })
                           }
                           className={cn(
-                            "py-2 rounded-xl text-xs font-bold border-2 capitalize transition-all",
+                            "py-2 rounded-xl text-xs font-bold border capitalize transition-[color,background-color,border-color] duration-150 ease-out",
                             (editingVariant?.themeMode || 'light') === mode
                               ? "border-primary bg-primary/10 text-primary"
                               : "border-muted bg-muted text-muted-foreground hover:border-border"
@@ -640,7 +640,7 @@ export const TemplateViewerProduction = ({
                               })
                             }
                             className={cn(
-                              "flex items-center justify-between p-3 rounded-xl border-2 text-xs font-bold transition-all",
+                              "flex items-center justify-between p-3 rounded-xl border text-xs font-bold transition-[color,background-color,border-color] duration-150 ease-out",
                               isVisible
                                 ? "border-success/20 bg-success/10 text-success"
                                 : "border-border bg-muted text-muted-foreground"
@@ -699,7 +699,7 @@ export const TemplateViewerProduction = ({
                                 })
                               }
                               className={cn(
-                                "group relative overflow-hidden rounded-2xl border-2 transition-all cursor-pointer flex flex-col min-h-[100px] justify-center bg-white hover:border-border",
+                                "group relative overflow-hidden rounded-xl border transition-[color,background-color,border-color] duration-150 ease-out cursor-pointer flex flex-col min-h-[100px] justify-center bg-card hover:border-primary/40",
                                 editingVariant?.blueprintConfig?.presetId ===
                                   preset.id ||
                                   (!editingVariant?.blueprintConfig?.presetId &&
@@ -753,7 +753,7 @@ export const TemplateViewerProduction = ({
                     {/* CAMPOS DINÁMICOS SEGÚN FORMATO */}
                     <div className="space-y-6">
                       {/* ESTRATEGIA INDIVIDUAL DEL BLUEPRINT */}
-                      <div className="p-5 bg-blue-50/50 rounded-3xl border border-blue-100/50 space-y-4">
+                      <div className="p-5 bg-blue-50/50 rounded-xl border border-blue-100 space-y-4">
                         <div className="flex items-center gap-2 text-blue-600 mb-1">
                           <Target className="h-4 w-4" />
                           <h4 className="text-[10px] font-black uppercase tracking-tighter">

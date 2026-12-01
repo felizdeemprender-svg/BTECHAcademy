@@ -512,7 +512,7 @@ export default function EditCoursePage({ params }: { params: Promise<{ id: strin
   };
 
   const renderQuestionEditor = (q: Question, qIdx: number, isSupport: boolean) => (
-    <Card key={q.id} className={`p-6 ${isSupport ? 'bg-success/10/30' : 'bg-muted/10'} rounded-lg relative border-none shadow-sm`}>
+    <Card key={q.id} className={`p-6 ${isSupport ? 'bg-success/10' : 'bg-muted/20'} rounded-xl relative border border-border shadow-none`}>
       <Button 
         variant="ghost" size="icon" 
         onClick={() => { 
@@ -542,7 +542,7 @@ export default function EditCoursePage({ params }: { params: Promise<{ id: strin
                     newQs[qIdx] = { ...newQs[qIdx], type: type as any, options: type === 'multiple_choice' ? ['','','',''] : undefined, correctAnswer: type === 'true_false' ? true : '' };
                     setCurrentModule({...currentModule!, [key]: newQs});
                   }} 
-                  className={`px-3 py-1 rounded-full text-[10px] font-bold uppercase transition-all ${q.type === type ? (isSupport ? 'bg-success' : 'bg-primary') + ' text-white' : 'bg-white border text-muted-foreground'}`}
+                  className={`px-3 py-1 rounded-full text-[10px] font-bold uppercase transition-[color,background-color,border-color] duration-150 ease-out ${q.type === type ? (isSupport ? 'bg-success' : 'bg-primary') + ' text-white' : 'bg-card border border-border text-muted-foreground'}`}
                 >
                   {type.replace('_', ' ')}
                 </button>
@@ -701,7 +701,7 @@ export default function EditCoursePage({ params }: { params: Promise<{ id: strin
           </TabsList>
 
           <TabsContent value="general">
-            <Card className="border-none rounded-lg overflow-hidden bg-white">
+            <Card className="border border-border rounded-xl overflow-hidden bg-card">
               <CardContent className="p-8 space-y-8">
                 <div className="grid gap-6">
                   <div className="space-y-4">
@@ -790,13 +790,13 @@ export default function EditCoursePage({ params }: { params: Promise<{ id: strin
             </div>
             <div className="grid gap-4">
               {modules?.length === 0 ? (
-                <div className="py-20 text-center border-2 border-dashed rounded-3xl bg-muted/5">
+                <div className="py-20 text-center border border-dashed border-border rounded-xl bg-muted/20">
                   <BookOpen className="h-12 w-12 text-muted-foreground/20 mx-auto mb-4" />
                   <p className="font-bold text-muted-foreground">Este curso no tiene clases aún.</p>
                   <Button variant="link" onClick={handleOpenNewModule} className="font-bold text-primary">Comenzar a añadir temas</Button>
                 </div>
               ) : modules?.map((mod, idx) => (
-<Card key={mod.id} className="p-4 md:p-6 flex flex-col md:flex-row md:items-center md:justify-between shadow-md rounded-2xl bg-white border-none hover:shadow-lg transition-shadow">
+<Card key={mod.id} className="p-4 md:p-6 flex flex-col md:flex-row md:items-center md:justify-between rounded-xl bg-card border border-border hover:border-primary/40 transition-[border-color] duration-150 ease-out">
                 <div className="flex items-center gap-3 flex-1 min-w-0 mb-2 md:mb-0">
                   <div className="w-10 h-10 bg-primary/10 text-primary rounded-xl flex items-center justify-center font-bold text-lg shrink-0">{idx + 1}</div>
                   <div className="min-w-0 flex-1 overflow-hidden">
@@ -874,7 +874,7 @@ export default function EditCoursePage({ params }: { params: Promise<{ id: strin
                         isProcessing={isProcessingFile}
                         title="Añadir Bibliografía o Material"
                         description="Para alumnos: cualquier formato (PDF, Word, etc.). Para Archivo Maestro IA: solo Word (.docx) o Texto (.txt)."
-                        className="rounded-3xl p-6"
+                        className="rounded-xl p-6"
                       />
                       <div className="bg-primary/5 border border-primary/20 rounded-xl p-4 space-y-1.5 text-xs text-muted-foreground">
                         <p className="font-bold text-foreground uppercase tracking-wider text-[10px] flex items-center gap-1.5">
@@ -1037,13 +1037,13 @@ export default function EditCoursePage({ params }: { params: Promise<{ id: strin
               <div className="mt-8 flex items-center justify-between relative px-0">
                 <div className="absolute top-1/2 left-0 right-0 h-0.5 bg-primary/10 -translate-y-1/2 z-0 mx-8" />
                 <div className={cn("relative z-10 flex flex-col items-center gap-2", aiFlowStep >= 1 ? "text-primary" : "text-muted-foreground/30")}>
-                  <div className={cn("w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs border-2 transition-all", aiFlowStep === 1 ? "bg-accent border-accent shadow-[0_0_15px_rgba(var(--accent),0.5)]" : aiFlowStep > 1 ? "bg-success border-success" : "bg-primary/10 border-primary/20")}>
+                  <div className={cn("w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs border-2 transition-[color,background-color,border-color] duration-150 ease-out tabular-nums", aiFlowStep === 1 ? "bg-accent border-accent" : aiFlowStep > 1 ? "bg-success border-success" : "bg-primary/10 border-primary/20")}>
                     {aiFlowStep > 1 ? <Check className="h-4 w-4" /> : "1"}
                   </div>
                   <span className="text-[10px] font-bold uppercase tracking-widest">Lectura</span>
                 </div>
                 <div className={cn("relative z-10 flex flex-col items-center gap-2", aiFlowStep >= 2 ? "text-primary" : "text-muted-foreground/30")}>
-                  <div className={cn("w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs border-2 transition-all", aiFlowStep === 2 ? "bg-accent border-accent shadow-[0_0_15px_rgba(var(--accent),0.5)]" : "bg-primary/10 border-primary/20")}>2</div>
+                  <div className={cn("w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs border-2 transition-[color,background-color,border-color] duration-150 ease-out tabular-nums", aiFlowStep === 2 ? "bg-accent border-accent" : "bg-primary/10 border-primary/20")}>2</div>
                   <span className="text-[10px] font-bold uppercase tracking-widest">Generación</span>
                 </div>
               </div>

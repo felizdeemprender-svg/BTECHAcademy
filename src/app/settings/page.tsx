@@ -8,7 +8,7 @@ import { doc, updateDoc, getDocs, query, where, collection, serverTimestamp } fr
 import { LandingStyle, StyleBrand, resolveStyleBrand } from '@/lib/landing-styles';
 import { ALLOWED_WEB_FONTS } from '@/lib/landing-styles/fonts';
 import { parseBrandFile, brandsToDTCG, DEFAULT_BRAND_TOKENS } from '@/lib/landing-styles/dtcg';
-import { getRootDomain } from '@/lib/utils';
+import { buildTutorPublicUrl } from '@/lib/tutor-url';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -638,20 +638,8 @@ export default function SettingsPage() {
   ];
   
   // Enmascaramiento: la URL pública debe usar el subdominio si no es una ruta reservada
-  // Enmascaramiento: la URL pública debe usar el subdominio si hay un username
-  const getSubdomainUrl = () => {
-    if (!previewUsername || !origin) return null;
-    
-    const parts = origin.split('://');
-    const protocol = parts[0];
-    const fullHost = parts[1]; // ej: admin.localhost:9002 o juan.FastoriaAcademy.com
-    
-    const baseHost = getRootDomain(fullHost);
-    
-    return `${protocol}://${previewUsername.toLowerCase()}.${baseHost}`;
-  };
-
-  const tutorProfileUrl = getSubdomainUrl();
+  // En dominios con wildcard DNS (localhost / dominio custom) usa subdominio; en Firebase/Cloud Run (*.hosted.app, *.web.app) usa /tutor/[username]
+  const tutorProfileUrl = buildTutorPublicUrl(previewUsername, origin);
 
   return (
     <DashboardLayout>
@@ -661,7 +649,7 @@ export default function SettingsPage() {
           <p className="text-sm text-muted-foreground mt-1">Gestiona tu perfil, presencia digital y personalización de marca.</p>
         </header>
 
-        <Card className="border-none rounded-lg bg-white overflow-hidden">
+        <Card className="border border-border rounded-xl bg-card overflow-hidden">
           <div className="p-10 bg-primary/5 flex flex-col md:flex-row items-center gap-10 border-b">
             <div className="relative">
               <Avatar className="w-32 h-32 border-4 border-white">
@@ -767,7 +755,7 @@ export default function SettingsPage() {
                     </div>
                   ) : null}
 
-                  <div className="flex items-center justify-between p-6 bg-secondary/5 rounded-3xl border border-primary/5 shadow-sm">
+                  <div className="flex items-center justify-between p-6 bg-secondary/5 rounded-xl border border-border">
                     <div className="flex items-center gap-4">
                       <div className="w-12 h-12 rounded-2xl bg-success/15 text-success flex items-center justify-center">
                         <ShieldCheck className="h-6 w-6" />
@@ -809,7 +797,7 @@ export default function SettingsPage() {
                       {isEnterprise ? 'Portal Institucional de la Empresa' : isCompanyTutor ? 'Página de Presentación del Mentor' : 'Tu Puerta al Mundo'}
                     </p>
                     {formData.username ? (
-                      <div className="p-6 bg-white rounded-3xl border border-primary/10 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-sm">
+                      <div className="p-6 bg-card rounded-xl border border-border flex flex-col sm:flex-row items-center justify-between gap-6">
                         <div className="flex items-center gap-4">
                           <div className="w-12 h-12 rounded-2xl bg-success/10 text-success flex items-center justify-center">
                             {isEnterprise ? <Building2 className="h-6 w-6" /> : isCompanyTutor ? <Users className="h-6 w-6" /> : <Globe className="h-6 w-6" />}
@@ -845,7 +833,7 @@ export default function SettingsPage() {
                         </div>
                       </div>
                     ) : (
-                      <div className="p-8 bg-warn/10 rounded-3xl border border-warn/15 flex items-center gap-4 text-warn">
+                      <div className="p-6 bg-warn/10 rounded-xl border border-warn/25 flex items-center gap-4 text-warn">
                         <Info className="h-5 w-5" />
                         <p className="text-sm font-medium">
                           {isEnterprise 
@@ -880,7 +868,7 @@ export default function SettingsPage() {
                     <Button 
                       onClick={handleGenerateWeb}
                       disabled={isGeneratingWeb}
-                      className="h-16 px-10 rounded-2xl bg-white text-primary hover:bg-primary/10 font-black text-lg transition-all hover:scale-105 active:scale-95 group"
+                      className="h-14 px-8 rounded-xl bg-white text-primary hover:bg-primary/10 font-bold text-base transition-[color,background-color,transform] duration-150 ease-out active:scale-[0.98] group"
                     >
                       {isGeneratingWeb ? (
                         <Loader2 className="animate-spin mr-2 h-6 w-6" />
@@ -915,7 +903,7 @@ export default function SettingsPage() {
                           </p>
                         </div>
                       </div>
-                      <div className="grid gap-4 bg-muted/50 p-6 rounded-3xl border border-muted">
+                      <div className="grid gap-4 bg-muted/40 p-6 rounded-xl border border-border">
                         <div className="space-y-2">
                           <Label className="text-[10px] font-black uppercase text-muted-foreground ml-1">
                             {isEnterprise ? 'Titular Institucional de Alto Impacto' : 'Titular de Impacto'}
@@ -1096,7 +1084,7 @@ export default function SettingsPage() {
                           </p>
                         </div>
                       </div>
-                      <div className="flex items-center justify-between gap-4 p-6 bg-muted rounded-3xl border border-muted">
+                      <div className="flex items-center justify-between gap-4 p-6 bg-muted/40 rounded-xl border border-border">
                         <div>
                           <h4 className="font-bold text-foreground">
                             {isEnterprise ? 'Mostrar Métricas Institucionales' : 'Mostrar Estadísticas'}
@@ -1120,7 +1108,7 @@ export default function SettingsPage() {
                         </Button>
                       </div>
 
-                      <div className="grid gap-6 p-6 bg-success/10/30 rounded-3xl border border-success/15">
+                      <div className="grid gap-6 p-6 bg-success/10 rounded-xl border border-success/20">
                         {formData.websiteConfig.badges.map((badge: any, idx) => (
                           <div key={idx} className="relative group bg-white p-4 rounded-2xl border border-success/15 shadow-sm space-y-3">
                             <div className="flex gap-4">
@@ -1245,7 +1233,7 @@ export default function SettingsPage() {
                     <div className="space-y-4">
                       <Label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Logotipo Institucional</Label>
                       <div className="flex items-center gap-8">
-                        <div className="w-32 h-32 rounded-3xl bg-secondary/20 flex items-center justify-center relative overflow-hidden border-2 border-dashed border-muted-foreground/20">
+                        <div className="w-32 h-32 rounded-xl bg-secondary/20 flex items-center justify-center relative overflow-hidden border border-dashed border-border">
                           {(formData.logoUrl && typeof formData.logoUrl === 'string') ? (
                             <Image 
                               src={formData.logoUrl} 
@@ -1304,7 +1292,7 @@ export default function SettingsPage() {
                               <div
                                 key={brand.name}
                                 className={cn(
-                                  "border-2 rounded-xl p-4 transition-all flex flex-col justify-between",
+                                  "border rounded-xl p-4 transition-[color,background-color,border-color] duration-150 ease-out flex flex-col justify-between",
                                   isActive ? "border-success bg-white md:col-span-2 lg:col-span-3 shadow-sm ring-1 ring-success/30" : "border-border bg-white hover:border-primary/50"
                                 )}
                               >
@@ -1457,7 +1445,7 @@ export default function SettingsPage() {
                 <Button 
                   onClick={handleSave} 
                   disabled={loading} 
-                  className="h-20 px-16 rounded-lg text-2xl font-bold bg-primary transition-all hover:scale-[1.02] active:scale-[0.98]"
+                  className="h-14 px-10 rounded-xl text-base font-bold bg-primary transition-[color,background-color,transform] duration-150 ease-out active:scale-[0.98]"
                 >
                   {loading ? <Loader2 className="animate-spin mr-3 h-8 w-8" /> : <Save className="h-8 w-8 mr-3" />} Guardar Cambios
                 </Button>
@@ -1467,7 +1455,7 @@ export default function SettingsPage() {
         </Card>
       </div>
       <Dialog open={brandEditorOpen} onOpenChange={setBrandEditorOpen}>
-        <DialogContent className="sm:max-w-md p-6 border-2 border-border shadow-2xl rounded-3xl">
+        <DialogContent className="sm:max-w-md p-6 border border-border rounded-xl">
           <DialogHeader>
             <DialogTitle className="text-2xl font-bold uppercase tracking-widest text-primary">
               {brandForm.originalName ? 'Editar Brand' : 'Crear Brand'}

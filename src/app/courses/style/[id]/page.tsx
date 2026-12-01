@@ -279,7 +279,7 @@ export default function CourseStylePage({ params }: { params: Promise<{ id: stri
             <h2 className="text-xl font-bold flex items-center gap-2">
               <Sparkles className="h-5 w-5" style={{ color: primaryColor }} /> Simulador de Experiencia del Alumno
             </h2>
-            <Card className="rounded-lg overflow-hidden border-none bg-muted p-12" style={{ fontFamily: bodyFont }}>
+            <Card className="rounded-xl overflow-hidden border border-border bg-muted/40 p-10" style={{ fontFamily: bodyFont }}>
               <header className="flex items-end justify-between bg-white p-8 rounded-lg border-4 border-white mb-10 shadow-sm">
                 <div className="flex items-end gap-4">
                   {Object.entries(formData.socials).map(([key, val]) => val && (
@@ -327,7 +327,7 @@ export default function CourseStylePage({ params }: { params: Promise<{ id: stri
                   <div className="pt-12 space-y-8 border-t border-dashed">
                     <h4 className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Pre-visualización de Módulos y Evaluaciones</h4>
                     
-                    <Card className="p-8 rounded-lg border-none shadow-md bg-white">
+                    <Card className="p-8 rounded-xl border border-border bg-card">
                       <div className="flex items-center gap-3 mb-6">
                         <Badge 
                           variant="secondary" 
@@ -366,7 +366,7 @@ export default function CourseStylePage({ params }: { params: Promise<{ id: stri
                       </div>
                     </div>
 
-                    <Card className="p-8 rounded-lg border-none shadow-md bg-white opacity-80 grayscale-[0.5]">
+                    <Card className="p-8 rounded-xl border border-border bg-card opacity-80 grayscale-[0.5]">
                       <div className="flex items-center gap-3 mb-6">
                         <Badge 
                           variant="secondary" 
@@ -382,13 +382,13 @@ export default function CourseStylePage({ params }: { params: Promise<{ id: stri
                   </div>
                 </div>
                 <div className="space-y-8">
-                  <Card className="p-10 rounded-lg text-white border-none shadow-md" style={{ backgroundColor: primaryColor }}>
+                  <Card className="p-8 rounded-xl text-white border border-transparent" style={{ backgroundColor: primaryColor }}>
                     <Trophy className="h-12 w-12 mb-6 opacity-50" />
                     <p className="text-[10px] uppercase font-bold tracking-widest opacity-70 mb-2">Tu Progreso</p>
                     <p className="text-5xl font-bold" style={{ fontFamily: headingFont }}>0%</p>
                     <Progress value={10} className="mt-6 bg-white/20 h-2" />
                   </Card>
-                  <Card className="p-10 rounded-lg bg-white border-none space-y-6">
+                  <Card className="p-8 rounded-xl bg-card border border-border space-y-6">
                     <div className="flex items-center gap-4">
                       <div className="w-12 h-12 rounded-2xl relative overflow-hidden shadow-md">
                         <Image 

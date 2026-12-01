@@ -773,7 +773,7 @@ export default function V2LandingEditorPage() {
                                   type="button"
                                   onClick={() => updatePageField('language', lang.code)}
                                   className={cn(
-                                    "p-3 rounded-xl border text-left transition-all relative overflow-hidden",
+                                    "p-3 rounded-xl border text-left transition-[color,background-color,border-color] duration-150 ease-out relative overflow-hidden",
                                     isSelected
                                       ? "border-primary bg-primary/5 shadow-sm"
                                       : "border-border bg-white hover:border-primary/30 hover:bg-muted/20"
@@ -808,7 +808,7 @@ export default function V2LandingEditorPage() {
 
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             {/* Mercado Pago */}
-                            <div className={cn("p-4 rounded-xl border transition-all", allowedPaymentMethods.includes('mercadopago') ? 'bg-primary/5 border-primary/40 shadow-sm' : 'bg-muted/30 border-border opacity-70')}>
+                            <div className={cn("p-4 rounded-xl border transition-[color,background-color,border-color,opacity] duration-150 ease-out", allowedPaymentMethods.includes('mercadopago') ? 'bg-primary/5 border-primary/40' : 'bg-muted/30 border-border opacity-70')}>
                               <div className="flex items-center justify-between mb-3">
                                 <div className="flex items-center gap-2.5">
                                   <div className="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center font-bold text-xs">
@@ -849,7 +849,7 @@ export default function V2LandingEditorPage() {
                             </div>
 
                             {/* Transferencia Bancaria */}
-                            <div className={cn("p-4 rounded-xl border transition-all", allowedPaymentMethods.includes('transfer') ? 'bg-primary/5 border-primary/40 shadow-sm' : 'bg-muted/30 border-border opacity-70')}>
+                            <div className={cn("p-4 rounded-xl border transition-[color,background-color,border-color,opacity] duration-150 ease-out", allowedPaymentMethods.includes('transfer') ? 'bg-primary/5 border-primary/40' : 'bg-muted/30 border-border opacity-70')}>
                               <div className="flex items-center justify-between mb-3">
                                 <div className="flex items-center gap-2.5">
                                   <div className="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center font-bold text-xs">
@@ -890,7 +890,7 @@ export default function V2LandingEditorPage() {
                             </div>
 
                             {/* Getnet Santander */}
-                            <div className={cn("p-4 rounded-xl border transition-all", allowedPaymentMethods.includes('getnet') ? 'bg-primary/5 border-primary/40 shadow-sm' : 'bg-muted/30 border-border opacity-70')}>
+                            <div className={cn("p-4 rounded-xl border transition-[color,background-color,border-color,opacity] duration-150 ease-out", allowedPaymentMethods.includes('getnet') ? 'bg-primary/5 border-primary/40' : 'bg-muted/30 border-border opacity-70')}>
                               <div className="flex items-center justify-between mb-3">
                                 <div className="flex items-center gap-2.5">
                                   <div className="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center font-bold text-xs">
@@ -931,7 +931,7 @@ export default function V2LandingEditorPage() {
                             </div>
 
                             {/* Stripe Internacional */}
-                            <div className={cn("p-4 rounded-xl border transition-all", allowedPaymentMethods.includes('stripe') ? 'bg-primary/5 border-primary/40 shadow-sm' : 'bg-muted/30 border-border opacity-70')}>
+                            <div className={cn("p-4 rounded-xl border transition-[color,background-color,border-color,opacity] duration-150 ease-out", allowedPaymentMethods.includes('stripe') ? 'bg-primary/5 border-primary/40' : 'bg-muted/30 border-border opacity-70')}>
                               <div className="flex items-center justify-between mb-3">
                                 <div className="flex items-center gap-2.5">
                                   <div className="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center font-bold text-xs">
@@ -972,7 +972,7 @@ export default function V2LandingEditorPage() {
                             </div>
 
                             {/* Link de Pago Externo (solo configurable si está dado de alta en Métodos de Cobro y con WhatsApp) */}
-                            <div className={cn("p-4 rounded-xl border transition-all md:col-span-2", (isPaymentLinkActive && hasTutorWhatsapp && allowedPaymentMethods.includes('payment_link')) ? 'bg-primary/5 border-primary/40 shadow-sm' : 'bg-muted/30 border-border opacity-70')}>
+                            <div className={cn("p-4 rounded-xl border transition-[color,background-color,border-color,opacity] duration-150 ease-out md:col-span-2", (isPaymentLinkActive && hasTutorWhatsapp && allowedPaymentMethods.includes('payment_link')) ? 'bg-primary/5 border-primary/40' : 'bg-muted/30 border-border opacity-70')}>
                               <div className="flex items-center justify-between mb-3">
                                 <div className="flex items-center gap-2.5">
                                   <div className="w-8 h-8 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center">

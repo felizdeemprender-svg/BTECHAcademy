@@ -56,6 +56,7 @@ import { differenceInDays, format } from 'date-fns';
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { isCompanyTutorProfile } from '@/domain/company';
+import { buildTutorPublicUrl } from '@/lib/tutor-url';
 import { CorporateRestrictionNotice } from '@/components/company/corporate-restriction-notice';
 import { BillingCycleFinancialReport } from '@/components/finance/billing-cycle-financial-report';
 import type { TutorFinancialStatement } from '@/domain/commerce/use-cases/build-tutor-financial-statement';
@@ -524,24 +525,7 @@ function PlanContentInner() {
   const endD = sub?.endDate?.toDate ? sub.endDate.toDate() : (sub?.endDate ? new Date(sub.endDate) : null);
   const daysLeft = endD ? differenceInDays(endD, new Date()) : 0;
 
-  const getSubdomainUrl = () => {
-    const previewUsername = profile?.username || '';
-    if (typeof window === 'undefined') return '';
-    const parts = window.location.origin.split('://');
-    if (parts.length < 2) return '';
-    const protocol = parts[0];
-    const fullHost = parts[1];
-    let baseHost = fullHost;
-    if (fullHost.includes('localhost')) {
-      baseHost = fullHost.includes('.') ? fullHost.split('.').slice(-1)[0] : fullHost;
-    } else {
-      const hostParts = fullHost.split('.');
-      if (hostParts.length > 2) baseHost = hostParts.slice(-2).join('.');
-    }
-    return `${protocol}://${previewUsername.toLowerCase()}.${baseHost}`;
-  };
-
-  const tutorProfileUrl = getSubdomainUrl();
+  const tutorProfileUrl = buildTutorPublicUrl(profile?.username || '') || '';
 
   if (isCompanyTutorProfile(profile)) {
     return (

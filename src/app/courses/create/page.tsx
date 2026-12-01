@@ -577,7 +577,7 @@ export default function CreateCoursePage() {
                   };
                   setCurrentModule(prev => ({ ...prev, [key]: newQs }));
                 }}
-                className={`px-3 py-1 rounded-full text-[10px] font-bold uppercase transition-all ${q.type === type ? 'bg-primary text-white' : 'bg-white border text-muted-foreground'}`}
+                className={`px-3 py-1 rounded-full text-[10px] font-bold uppercase transition-[color,background-color,border-color] duration-150 ease-out ${q.type === type ? 'bg-primary text-white' : 'bg-card border border-border text-muted-foreground'}`}
               >
                 {type === 'multiple_choice' ? 'Opción Múltiple' : type === 'true_false' ? 'V/F' : 'Abierta'}
               </button>
@@ -684,7 +684,7 @@ export default function CreateCoursePage() {
               <Button
                 type="button"
                 variant={q.correctAnswer === true ? 'default' : 'outline'}
-                className="flex-1 h-12 rounded-xl font-bold transition-all"
+                className="flex-1 h-12 rounded-xl font-bold transition-[color,background-color,border-color] duration-150 ease-out"
                 onClick={() => {
                   const key = isSupport ? 'supportQuestions' : 'questions';
                   const newQs = [...currentModule[key]];
@@ -697,7 +697,7 @@ export default function CreateCoursePage() {
               <Button
                 type="button"
                 variant={q.correctAnswer === false ? 'default' : 'outline'}
-                className="flex-1 h-12 rounded-xl font-bold transition-all"
+                className="flex-1 h-12 rounded-xl font-bold transition-[color,background-color,border-color] duration-150 ease-out"
                 onClick={() => {
                   const key = isSupport ? 'supportQuestions' : 'questions';
                   const newQs = [...currentModule[key]];
@@ -786,7 +786,7 @@ export default function CreateCoursePage() {
                   </div>
 
                   <div className="space-y-6">
-                    <div className="bg-secondary/5 p-8 rounded-3xl border border-dashed space-y-6">
+                    <div className="bg-secondary/5 p-8 rounded-xl border border-dashed border-border space-y-6">
                       <div className="space-y-2">
                         <Label htmlFor="course-category" className="text-sm font-bold ml-1">Categoría Académica</Label>
                         <Select value={courseData.categoryId} onValueChange={v => setCourseData({ ...courseData, categoryId: v })}>
@@ -1089,7 +1089,7 @@ export default function CreateCoursePage() {
                 <div className="grid gap-3 sm:grid-cols-2">
                   {invitedStudents.map((stu, i) => (
                     <div key={i} className={cn(
-                      "flex items-center justify-between p-4 rounded-2xl border transition-all",
+                      "flex items-center justify-between p-4 rounded-xl border transition-[color,background-color,border-color] duration-150 ease-out",
                       stu.isInvited ? "bg-warn/10/30 border-warn/20/50" : "bg-secondary/10 border-border"
                     )}>
                       <div className="flex items-center gap-3">
@@ -1174,7 +1174,7 @@ export default function CreateCoursePage() {
                   <div className="bg-white/5 p-6 rounded-2xl border border-white/10"><div className="flex items-center gap-3 mb-2"><BookOpen className="text-accent h-5 w-5" /><span className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Estructura</span></div><p className="text-2xl font-bold">{moduleOrder} Clases</p></div>
                   <div className="bg-white/5 p-6 rounded-2xl border border-white/10"><div className="flex items-center gap-3 mb-2"><Users className="text-success h-5 w-5" /><span className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Legal</span></div><p className="text-2xl font-bold">Términos Aceptados</p></div>
                 </div>
-                <Button onClick={handleFinalFinish} disabled={loading} className="w-full h-20 rounded-lg text-2xl font-bold bg-white text-foreground hover:bg-muted transition-all">Finalizar Creación de Programa</Button>
+                <Button onClick={handleFinalFinish} disabled={loading} className="w-full h-14 rounded-xl text-base font-bold bg-card text-foreground hover:bg-muted transition-[color,background-color] duration-150 ease-out">Finalizar Creación de Programa</Button>
               </CardContent>
             </Card>
           </div>
@@ -1193,13 +1193,13 @@ export default function CreateCoursePage() {
             <div className="mt-8 flex items-center justify-between relative px-0">
               <div className="absolute top-1/2 left-0 right-0 h-0.5 bg-primary/10 -translate-y-1/2 z-0 mx-8" />
               <div className={cn("relative z-10 flex flex-col items-center gap-2", aiFlowStep >= 1 ? "text-primary" : "text-muted-foreground/30")}>
-                <div className={cn("w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs border-2 transition-all", aiFlowStep === 1 ? "bg-accent border-accent shadow-[0_0_15px_rgba(var(--accent),0.5)]" : aiFlowStep > 1 ? "bg-success border-success" : "bg-primary/10 border-primary/20")}>
+                <div className={cn("w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs border-2 transition-[color,background-color,border-color] duration-150 ease-out tabular-nums", aiFlowStep === 1 ? "bg-accent border-accent" : aiFlowStep > 1 ? "bg-success border-success" : "bg-primary/10 border-primary/20")}>
                   {aiFlowStep > 1 ? <Check className="h-4 w-4" /> : "1"}
                 </div>
                 <span className="text-[10px] font-bold uppercase tracking-widest">Lectura</span>
               </div>
               <div className={cn("relative z-10 flex flex-col items-center gap-2", aiFlowStep >= 2 ? "text-primary" : "text-muted-foreground/30")}>
-                <div className={cn("w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs border-2 transition-all", aiFlowStep === 2 ? "bg-accent border-accent shadow-[0_0_15px_rgba(var(--accent),0.5)]" : "bg-primary/10 border-primary/20")}>2</div>
+                <div className={cn("w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs border-2 transition-[color,background-color,border-color] duration-150 ease-out tabular-nums", aiFlowStep === 2 ? "bg-accent border-accent" : "bg-primary/10 border-primary/20")}>2</div>
                 <span className="text-[10px] font-bold uppercase tracking-widest">Generación</span>
               </div>
             </div>
@@ -1288,7 +1288,7 @@ export default function CreateCoursePage() {
       <AlertDialog open={showNextModuleDialog} onOpenChange={(open) => { setShowNextModuleDialog(open); if (!open) clearUILocks(); }}>
         <AlertDialogContent className="">
           <AlertDialogHeader className="items-center text-center">
-            <div className="w-16 h-16 bg-primary/10 rounded-3xl flex items-center justify-center text-primary mb-4">
+            <div className="w-16 h-16 bg-primary/10 rounded-xl flex items-center justify-center text-primary mb-4">
               <CheckCircle2 className="h-8 w-8" />
             </div>
             <AlertDialogTitle className="text-2xl font-bold">¡Clase Guardada!</AlertDialogTitle>

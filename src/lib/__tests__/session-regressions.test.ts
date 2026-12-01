@@ -45,13 +45,19 @@ describe('Regresiones de sesión — Landing Styles, Perfil/Pilares, Staff Docen
   });
 
   describe('2. Selector común de imágenes en Pilares de /settings/profile', () => {
-    it('usa <ImageEditor> con channel="pillar" y carpeta users/{uid}/pillars, sin input manual "URL de Imagen"', () => {
+    it('usa <ImageEditor> con channel="pillar" y carpeta users/{uid}/pillars, sin input manual "URL de Imagen", y usa buildTutorPublicUrl (sin *.hosted.app roto)', () => {
       const source = readWorkspaceFile('src/app/settings/page.tsx');
       expect(source).toContain("import { ImageEditor } from '@/components/courses/ImageEditor'");
+      expect(source).toContain("import { buildTutorPublicUrl } from '@/lib/tutor-url'");
       expect(source).toContain('<ImageEditor');
       expect(source).toContain('channel="pillar"');
       expect(source).toContain('users/${user.uid}/pillars');
       expect(source).not.toContain('URL de Imagen');
+      expect(source).not.toContain('getSubdomainUrl');
+
+      const planSource = readWorkspaceFile('src/app/settings/plan/page.tsx');
+      expect(planSource).toContain("import { buildTutorPublicUrl } from '@/lib/tutor-url'");
+      expect(planSource).not.toContain('getSubdomainUrl');
     });
   });
 
@@ -81,6 +87,29 @@ describe('Regresiones de sesión — Landing Styles, Perfil/Pilares, Staff Docen
       const provider = readWorkspaceFile('src/components/theme-provider.tsx');
       expect(provider).not.toContain("setCSS('--card-border', 'none')");
       expect(provider).not.toContain('40px');
+    });
+
+    it('Bloque D (D.1 y D.2): las 12 pantallas internas de configuración, cursos, marketing y ADNs mantienen 0 deuda editorial-plano', () => {
+      const blockDFiles = [
+        'src/app/settings/page.tsx',
+        'src/app/courses/create/page.tsx',
+        'src/app/courses/edit/[id]/page.tsx',
+        'src/app/courses/style/[id]/page.tsx',
+        'src/app/courses/manage/manage-client.tsx',
+        'src/app/marketing/build/page.tsx',
+        'src/app/marketing/pages/build/components/VideoProductionPanel.tsx',
+        'src/app/marketing/pages/build/components/editor/SocialChannelEditor.tsx',
+        'src/app/marketing/templates/components/template-viewer-production.tsx',
+        'src/app/marketing/landings/v2-edit/[id]/page.tsx',
+        'src/app/marketing/pages/build/components/SocialLivePreview.tsx',
+        'src/app/admin/adns/page.tsx',
+      ];
+      const forbidden = /rounded-3xl|rounded-\[(?:[2-9]|\d{2,})(?:\.\d+)?rem\]|shadow-(?:xl|2xl|3xl)\b|<Card[^>]*border-none|transition-all/;
+
+      for (const rel of blockDFiles) {
+        const content = readWorkspaceFile(rel);
+        expect(content, `Deuda visual detectada en ${rel}`).not.toMatch(forbidden);
+      }
     });
   });
 });

@@ -129,7 +129,7 @@ function EnrollmentRow({ enrollment, totalModules, onApprove, onToggleStatus, on
             <div className="flex items-center gap-2 mt-1">
               <div className="flex-1 h-1 bg-muted rounded-full overflow-hidden w-20">
                 <div 
-                  className="h-full bg-success transition-all" 
+                  className="h-full bg-success transition-[width] duration-300 ease-out" 
                   style={{ width: `${currentProgress}%` }} 
                 />
               </div>
@@ -1371,7 +1371,7 @@ export default function ManageCoursesClient() {
                       <div className="text-center py-10 opacity-40 italic text-sm">No se encontraron otros cursos disponibles.</div>
                     ) : filteredOtherCourses?.map((c) => (
                       <div key={c.id} className={cn(
-                        "flex items-center justify-between p-4 rounded-2xl border-2 transition-all",
+                        "flex items-center justify-between p-4 rounded-xl border transition-[color,background-color,border-color] duration-150 ease-out",
                         tempAssociatedIds.includes(c.id) ? "bg-primary/5 border-primary" : "bg-white border-border/50"
                       )}>
                         <div className="flex items-center gap-3">
@@ -1435,7 +1435,7 @@ export default function ManageCoursesClient() {
                   <Badge 
                     key={tagName}
                     variant='default'
-                    className="cursor-pointer py-1.5 px-3 text-[10px] font-bold transition-all"
+                    className="cursor-pointer py-1.5 px-3 text-[10px] font-bold transition-[color,background-color,border-color] duration-150 ease-out"
                     onClick={() => {
                       setSelectedTags(prev => prev.filter(t => t !== tagName));
                     }}
@@ -1505,7 +1505,7 @@ export default function ManageCoursesClient() {
                         <div 
                           key={suggestion.name}
                           className={cn(
-                            "p-4 border-2 transition-all cursor-pointer group",
+                            "p-4 border transition-[color,background-color,border-color] duration-150 ease-out cursor-pointer group",
                             selectedAiTags.includes(suggestion.name) 
                               ? "bg-primary/5 border-primary" 
                               : "bg-white border-border/50 hover:border-primary/20"
@@ -1648,7 +1648,7 @@ export default function ManageCoursesClient() {
                   <div className="space-y-6">
                     {moderationLogs.map((log) => (
                       <Card key={log.id} className={cn(
-                        "p-6 rounded-2xl border-2 transition-all",
+                        "p-6 rounded-xl border transition-[color,background-color,border-color] duration-150 ease-out",
                         log.isSensitive ? "bg-danger/10 border-danger/15 shadow-[0_10px_20px_rgba(225,29,72,0.1)]" : "bg-success/10 border-success/15"
                       )}>
                         <div className="flex flex-col gap-4 mb-4">

@@ -386,7 +386,7 @@ export function SocialLivePreview({ social, tokens, adn }: SocialLivePreviewProp
       </div>
 
       <div className={cn(
-          "relative mx-auto rounded-lg overflow-hidden border-[12px] border-white bg-muted transition-all duration-500 group/mockup",
+          "relative mx-auto rounded-xl overflow-hidden border-[10px] border-white bg-muted transition-[width,height,border-color] duration-300 ease-out group/mockup",
           isVertical ? "aspect-[9/16] w-full max-w-[320px]" : 
           isPortrait ? "aspect-[4/5] w-full max-w-[360px]" : "aspect-square w-full"
         )}
@@ -477,7 +477,7 @@ export function SocialLivePreview({ social, tokens, adn }: SocialLivePreviewProp
                     key={i} 
                     onClick={() => setCurrentSlideIdx(i)}
                     className={cn(
-                      "w-2 h-2 rounded-full transition-all duration-300 transform", 
+                      "w-2 h-2 rounded-full transition-[background-color,transform] duration-200 ease-out transform", 
                       i === currentSlideIdx ? "bg-white scale-125 shadow-[0_0_8px_rgba(255,255,255,0.8)]" : "bg-white/30 hover:bg-white/50"
                     )} 
                   />
@@ -503,7 +503,7 @@ export function SocialLivePreview({ social, tokens, adn }: SocialLivePreviewProp
             <div 
               key={`${currentSlideIdx}-${segmentKey}`}
               className={cn(
-                "p-6 rounded-3xl flex flex-col items-center justify-center min-h-[140px] transition-all duration-500",
+                "p-6 rounded-xl flex flex-col items-center justify-center min-h-[140px] transition-[color,background-color,border-color] duration-200 ease-out",
                 activeRules.animation === 'typewriter' ? "animate-typewriter" : 
                 activeRules.animation === 'kinetic_in' ? "animate-kinetic" :
                 activeRules.animation === 'slide_in' ? "animate-slide-custom" : "animate-in fade-in duration-700"
@@ -540,7 +540,7 @@ export function SocialLivePreview({ social, tokens, adn }: SocialLivePreviewProp
                           setActivePhaseIdx(pIdx);
                         }}
                         className={cn(
-                          "px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider transition-all cursor-pointer",
+                          "px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider transition-[color,background-color,border-color] duration-150 ease-out cursor-pointer",
                           isCurrent 
                             ? "bg-white text-black shadow-lg scale-105" 
                             : "bg-black/50 text-white/70 hover:bg-black/70 hover:text-white"
@@ -607,7 +607,7 @@ export function SocialLivePreview({ social, tokens, adn }: SocialLivePreviewProp
         </div>
       </div>
       
-      <div className="p-8 rounded-lg bg-white border border-muted text-sm text-muted-foreground line-clamp-4 leading-relaxed relative overflow-hidden transition-all">
+      <div className="p-8 rounded-xl bg-card border border-border text-sm text-muted-foreground line-clamp-4 leading-relaxed relative overflow-hidden transition-[color,background-color,border-color] duration-150 ease-out">
         <div className="absolute left-0 top-0 w-1.5 h-full bg-muted" />
         <span className="font-bold text-foreground mr-2">@{social.handle || 'tu_cuenta'}</span>
         {social.caption || 'Aquí irá el cuerpo de la publicación...'}
