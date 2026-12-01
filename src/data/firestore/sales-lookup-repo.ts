@@ -16,6 +16,18 @@ export class FirestoreSalesPageLookup implements SalesPageLookup {
     const snap = await this.gateway.getDoc(COLLECTION, pageId);
     if (!snap) return null;
     const raw = snap.data() ?? {};
-    return { id: snap.id, mentorId: raw.mentorId, price: raw.price, title: raw.title, currency: raw.currency };
+    return {
+      id: snap.id,
+      mentorId: raw.mentorId,
+      price: raw.price,
+      title: raw.title,
+      currency: raw.currency,
+      ...(raw.pricing !== undefined ? { pricing: raw.pricing } : {}),
+      ...(raw.status !== undefined ? { status: raw.status } : {}),
+      ...(raw.isActive !== undefined ? { isActive: raw.isActive } : {}),
+      ...(raw.paymentLinkUrl !== undefined ? { paymentLinkUrl: raw.paymentLinkUrl } : {}),
+      ...(raw.courseId !== undefined ? { courseId: raw.courseId } : {}),
+      ...(raw.productId !== undefined ? { productId: raw.productId } : {}),
+    };
   }
 }

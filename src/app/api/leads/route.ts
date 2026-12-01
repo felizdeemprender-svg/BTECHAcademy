@@ -20,20 +20,46 @@ export async function POST(req: NextRequest) {
 
     const normalizedEmail = email.toLowerCase().trim();
 
-    // 1. Verificar si ya existe para evitar duplicados
-    const existingSnap = await adminDb.collection('leads')
-      .where('studentEmail', '==', normalizedEmail)
-      .where('courseId', '==', courseId)
-      .limit(1)
-      .get();
+    // 1. Verificar si ya existe para evitar duplicados (por landingId si viene, o por courseId)
+    const existingSnap = landingId
+      ? await adminDb.collection('leads')
+          .where('studentEmail', '==', normalizedEmail)
+          .where('landingId', '==', landingId)
+          .limit(1)
+          .get()
+      : await adminDb.collection('leads')
+          .where('studentEmail', '==', normalizedEmail)
+          .where('courseId', '==', courseId)
+          .limit(1)
+          .get();
 
     if (!existingSnap.empty) {
-      // Ya existe, devolver el existente
+      // Ya existe para esta landing, devolver el existente (actualizando nombre si faltaba)
       const existingDoc = existingSnap.docs[0];
+      const existingData = existingDoc.data();
+      if (name?.trim() && !existingData.studentName) {
+        await existingDoc.ref.update({ studentName: name.trim(), name: name.trim() });
+      }
       return NextResponse.json({ 
-        lead: { id: existingDoc.id, ...existingDoc.data() },
+        lead: { id: existingDoc.id, ...existingData },
         wasExisting: true 
       });
+    }
+
+    // Preservar atribución anti-colisión de referido si ya existía lead en el mismo courseId
+    let resolvedReferidoId = mentorId || null;
+    if (landingId && courseId) {
+      const sameCourseSnap = await adminDb.collection('leads')
+        .where('studentEmail', '==', normalizedEmail)
+        .where('courseId', '==', courseId)
+        .limit(1)
+        .get();
+      if (!sameCourseSnap.empty) {
+        const firstLead = sameCourseSnap.docs[0].data();
+        if (firstLead?.referidoId || firstLead?.mentorId) {
+          resolvedReferidoId = firstLead.referidoId || firstLead.mentorId;
+        }
+      }
     }
 
     // 2. Crear si no existe
@@ -41,8 +67,8 @@ export async function POST(req: NextRequest) {
       email: normalizedEmail,
       studentEmail: normalizedEmail, // Retrocompatibilidad
       studentName: name?.trim(),
-      mentorId,
-      referidoId: mentorId, // Retrocompatibilidad
+      mentorId: resolvedReferidoId,
+      referidoId: resolvedReferidoId, // Retrocompatibilidad
       courseId,
       landingId,
       status: 'pending'

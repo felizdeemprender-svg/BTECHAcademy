@@ -14,6 +14,29 @@ import type { FirestoreGateway } from './gateway';
 
 const COLLECTION = 'transferOrders';
 
+function toSnapshot(id: string, raw: Record<string, unknown>): TransferOrderSnapshot {
+  return {
+    id,
+    pageId: raw.pageId,
+    pageTitle: raw.pageTitle,
+    studentEmail: raw.studentEmail,
+    studentName: raw.studentName,
+    mentorId: raw.mentorId,
+    mentorEmail: raw.mentorEmail,
+    amount: raw.amount,
+    currency: raw.currency,
+    paymentMethod: raw.paymentMethod,
+    paymentUrl: raw.paymentUrl,
+    providerLabel: raw.providerLabel,
+    transactionNumber: raw.transactionNumber,
+    normalizedOperationNumber: raw.normalizedOperationNumber,
+    referenceCode: raw.referenceCode,
+    referidoId: raw.referidoId,
+    status: raw.status,
+    enrollmentId: raw.enrollmentId,
+  };
+}
+
 export class FirestoreTransferOrderRepository implements TransferOrderRepository {
   constructor(private readonly gateway: FirestoreGateway) {}
 
@@ -21,23 +44,16 @@ export class FirestoreTransferOrderRepository implements TransferOrderRepository
     const snap = await this.gateway.getDoc(COLLECTION, orderId);
     if (!snap) return null;
     const raw = snap.data() ?? {};
-    return {
-      id: snap.id,
-      pageId: raw.pageId,
-      studentEmail: raw.studentEmail,
-      studentName: raw.studentName,
-      mentorId: raw.mentorId,
-      referidoId: raw.referidoId,
-      status: raw.status,
-      enrollmentId: raw.enrollmentId,
-    };
+    return toSnapshot(snap.id, raw);
   }
 
   async create(input: TransferOrderCreateInput): Promise<void> {
+    const now = this.gateway.serverTimestamp();
     await this.gateway.createDoc(COLLECTION, input.id, {
       ...input,
-      createdAt: this.gateway.serverTimestamp(),
-      updatedAt: this.gateway.serverTimestamp(),
+      createdAt: now,
+      updatedAt: now,
+      ...(input.status === 'approved' ? { approvedAt: now } : {}),
     });
   }
 
@@ -56,5 +72,27 @@ export class FirestoreTransferOrderRepository implements TransferOrderRepository
       approvedAt: this.gateway.serverTimestamp(),
       enrollmentId,
     });
+  }
+
+  async findByMentorOperationNumber(
+    mentorId: string,
+    normalizedOperationNumber: string,
+  ): Promise<TransferOrderSnapshot[]> {
+    if (!normalizedOperationNumber) return [];
+    const snap = this.gateway.queryByTwoFields
+      ? await this.gateway.queryByTwoFields(
+          COLLECTION,
+          'mentorId',
+          mentorId,
+          'normalizedOperationNumber',
+          normalizedOperationNumber,
+          20,
+        )
+      : await this.gateway.queryByField(COLLECTION, 'mentorId', mentorId, 200);
+
+    return snap.docs
+      .map((d) => ({ id: d.id, raw: d.data() ?? {} }))
+      .filter((entry) => entry.raw.normalizedOperationNumber === normalizedOperationNumber)
+      .map((entry) => toSnapshot(entry.id, entry.raw));
   }
 }

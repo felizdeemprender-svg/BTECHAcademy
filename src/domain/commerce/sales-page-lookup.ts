@@ -13,6 +13,11 @@ export interface SalesPageSnapshot {
   readonly title?: unknown;
   readonly currency?: unknown;
   readonly pricing?: unknown;
+  readonly status?: unknown;
+  readonly isActive?: unknown;
+  readonly paymentLinkUrl?: unknown;
+  readonly courseId?: unknown;
+  readonly productId?: unknown;
 }
 
 export interface SalesPageLookup {

@@ -2,6 +2,8 @@ export * from './approve-transfer';
 export * from './checkout-page';
 export * from './create-subscription-preference';
 export * from './initiate-transfer';
+export * from './initiate-payment-link';
+export * from './activate-payment-link-lead';
 export * from './legacy-response';
 export * from './process-mp-payment';
 export * from './setup-billing';

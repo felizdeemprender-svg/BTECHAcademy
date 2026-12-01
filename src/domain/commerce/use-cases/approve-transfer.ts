@@ -70,13 +70,15 @@ export async function approveTransfer(
     return ok({ status: 'rejected' });
   }
 
+  const resolvedGateway = order.paymentMethod === 'payment_link' ? 'payment_link' : 'transfer';
+
   const externalReference = JSON.stringify({
     pageId: order.pageId,
     studentEmail: order.studentEmail,
     studentName: order.studentName,
     mentorId: order.mentorId,
     referidoId: (order.referidoId as string | null | undefined) || null,
-    gateway: 'transfer',
+    gateway: resolvedGateway,
   });
 
   const result = await deps.enrollment.completeEnrollment({

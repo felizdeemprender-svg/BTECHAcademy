@@ -13,7 +13,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
-import { Save, Loader2, Video, ImageIcon, FileText, Settings, Eye, ArrowLeft, Sparkles, DollarSign, AlertTriangle, CreditCard, Landmark, Globe, CheckCircle2 } from 'lucide-react';
+import { Save, Loader2, Video, ImageIcon, FileText, Settings, Eye, ArrowLeft, Sparkles, DollarSign, AlertTriangle, CreditCard, Landmark, Globe, CheckCircle2, Link2 } from 'lucide-react';
+import { validatePaymentLinkUrl, detectPaymentLinkProvider, hasValidTutorWhatsapp } from '@/domain/commerce/adapters/payment-link-adapter';
 import { ImageEditor } from '@/components/courses/ImageEditor';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
@@ -69,6 +70,9 @@ export default function V2LandingEditorPage() {
    const [priceTransfer, setPriceTransfer] = useState<number>(0);
    const [priceGetnet, setPriceGetnet] = useState<number>(0);
    const [priceStripe, setPriceStripe] = useState<number>(0);
+   const [pricePaymentLink, setPricePaymentLink] = useState<number>(0);
+   const [paymentLinkUrl, setPaymentLinkUrl] = useState<string>('');
+   const [paymentLinkCurrency, setPaymentLinkCurrency] = useState<'ARS' | 'USD'>('ARS');
 
    const mentorId = landingData?.mentorId || profile?.uid || user?.uid;
    const paymentMethodsQuery = useMemoFirebase(() => {
@@ -81,6 +85,8 @@ export default function V2LandingEditorPage() {
    const isTransferActive = !!profile?.profile?.bankDetails?.cbu || !!profile?.profile?.bankDetails?.alias || !!profile?.bankDetails?.cbu || !!profile?.bankDetails?.alias || (rawPaymentMethods && rawPaymentMethods.some(pm => pm.type === 'transfer' && pm.isActive !== false));
    const isGetnetActive = !!(rawPaymentMethods && rawPaymentMethods.some(pm => pm.type === 'getnet' && pm.isActive !== false));
    const isStripeActive = !!(rawPaymentMethods && rawPaymentMethods.some(pm => pm.type === 'stripe' && pm.isActive !== false));
+   const isPaymentLinkActive = !!(rawPaymentMethods && rawPaymentMethods.some(pm => pm.type === 'payment_link' && pm.isActive !== false));
+   const hasTutorWhatsapp = hasValidTutorWhatsapp(profile);
    const [mobileView, setMobileView] = useState<'list' | 'editor'>('list');
 
   const cleanUndefined = (obj: any): any => {
@@ -130,6 +136,9 @@ export default function V2LandingEditorPage() {
           setPriceTransfer(data.priceTransfer ?? pConfig.transfer?.amount ?? baseP);
           setPriceGetnet(data.priceGetnet ?? pConfig.getnet?.amount ?? baseP);
           setPriceStripe(data.priceStripe ?? pConfig.stripe?.amount ?? data.pricing?.basePriceUSD ?? 30);
+          setPricePaymentLink(pConfig.payment_link?.amount ?? baseP);
+          setPaymentLinkUrl(pConfig.payment_link?.paymentUrl || data.paymentLinkUrl || '');
+          setPaymentLinkCurrency(pConfig.payment_link?.currency === 'USD' ? 'USD' : 'ARS');
           
           const currentStyleId = data.styleId || 'classic'; // Fallback a classic
           let loadedStyle: any = null;
@@ -214,6 +223,31 @@ export default function V2LandingEditorPage() {
       if (isStripeActive && allowedPaymentMethods.includes('stripe') && priceStripe > 0) {
         pricesByGateway['stripe'] = { gatewayId: 'stripe', amount: priceStripe, currency: 'USD', isActive: true };
       }
+      const effectiveAllowedMethods =
+        isPaymentLinkActive && hasTutorWhatsapp
+          ? allowedPaymentMethods
+          : allowedPaymentMethods.filter(m => m !== 'payment_link');
+
+      if (effectiveAllowedMethods.includes('payment_link')) {
+        const linkCheck = validatePaymentLinkUrl(paymentLinkUrl);
+        if (!linkCheck.valid || !linkCheck.normalizedUrl) {
+          toast({
+            variant: 'destructive',
+            title: 'Link de pago inválido',
+            description: linkCheck.error || 'Ingresa una URL https:// válida para habilitar Link de Pago en esta landing.',
+          });
+          setSaving(false);
+          return;
+        }
+        pricesByGateway['payment_link'] = {
+          gatewayId: 'payment_link',
+          amount: pricePaymentLink > 0 ? pricePaymentLink : (landingData.price || 0),
+          currency: paymentLinkCurrency,
+          isActive: true,
+          paymentUrl: linkCheck.normalizedUrl,
+          providerLabel: linkCheck.providerLabel || 'Link de Pago',
+        };
+      }
 
       const updateData = cleanUndefined({
         content: landingData.content,
@@ -223,7 +257,7 @@ export default function V2LandingEditorPage() {
         priceTransfer: isTransferActive ? priceTransfer : null,
         priceGetnet: isGetnetActive ? priceGetnet : null,
         priceStripe: isStripeActive ? priceStripe : null,
-        allowedPaymentMethods,
+        allowedPaymentMethods: effectiveAllowedMethods,
         pricing: {
           basePriceUSD: priceStripe > 0 ? priceStripe : undefined,
           pricesByGateway,
@@ -936,9 +970,92 @@ export default function V2LandingEditorPage() {
                                 </div>
                               )}
                             </div>
+
+                            {/* Link de Pago Externo (solo configurable si está dado de alta en Métodos de Cobro y con WhatsApp) */}
+                            <div className={cn("p-4 rounded-xl border transition-all md:col-span-2", (isPaymentLinkActive && hasTutorWhatsapp && allowedPaymentMethods.includes('payment_link')) ? 'bg-primary/5 border-primary/40 shadow-sm' : 'bg-muted/30 border-border opacity-70')}>
+                              <div className="flex items-center justify-between mb-3">
+                                <div className="flex items-center gap-2.5">
+                                  <div className="w-8 h-8 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center">
+                                    <Link2 className="h-4 w-4" />
+                                  </div>
+                                  <div>
+                                    <div className="flex items-center gap-1.5">
+                                      <p className="font-bold text-xs text-foreground">Link de Pago Externo</p>
+                                      {!isPaymentLinkActive ? (
+                                        <span className="text-[9px] px-1.5 py-0.2 bg-danger/15 text-danger rounded font-semibold">Alta requerida en Métodos de Cobro</span>
+                                      ) : !hasTutorWhatsapp ? (
+                                        <span className="text-[9px] px-1.5 py-0.2 bg-danger/15 text-danger rounded font-semibold">Falta WhatsApp en Perfil</span>
+                                      ) : null}
+                                    </div>
+                                    <p className="text-[10px] text-muted-foreground">
+                                      {!isPaymentLinkActive
+                                        ? 'Da de alta el medio "Link de Pago" en Métodos de Cobro para habilitarlo en tus landings.'
+                                        : !hasTutorWhatsapp
+                                          ? 'Configura tu WhatsApp en tu Perfil para habilitarlo en tus landings.'
+                                          : 'Getnet Link & Pay, Nave, Ualá Bis, MP Link (exclusivo de esta landing)'}
+                                    </p>
+                                  </div>
+                                </div>
+                                <Switch
+                                  disabled={!isPaymentLinkActive || !hasTutorWhatsapp}
+                                  checked={isPaymentLinkActive && hasTutorWhatsapp && allowedPaymentMethods.includes('payment_link')}
+                                  onCheckedChange={(checked) => {
+                                    if (!isPaymentLinkActive || !hasTutorWhatsapp) return;
+                                    setAllowedPaymentMethods(prev => checked ? [...prev, 'payment_link'] : prev.filter(m => m !== 'payment_link'));
+                                  }}
+                                />
+                              </div>
+                              {isPaymentLinkActive && hasTutorWhatsapp && allowedPaymentMethods.includes('payment_link') && (
+                                <div className="space-y-3">
+                                  <div className="space-y-1">
+                                    <div className="flex items-center justify-between">
+                                      <Label className="text-[10px] font-bold text-primary uppercase">URL del Link de Pago (HTTPS)</Label>
+                                      {paymentLinkUrl.trim() && validatePaymentLinkUrl(paymentLinkUrl).valid && (
+                                        <span className="text-[10px] font-bold text-success">
+                                          Detectado: {detectPaymentLinkProvider(paymentLinkUrl.trim())}
+                                        </span>
+                                      )}
+                                    </div>
+                                    <Input
+                                      type="url"
+                                      value={paymentLinkUrl}
+                                      onChange={e => setPaymentLinkUrl(e.target.value)}
+                                      placeholder="https://www.globalgetnet.com/get-link-and-pay/..."
+                                      className="h-9 rounded-lg bg-white font-mono text-xs"
+                                    />
+                                  </div>
+                                  <div className="grid grid-cols-2 gap-3">
+                                    <div className="space-y-1">
+                                      <Label className="text-[10px] font-bold text-primary uppercase">Precio Link de Pago</Label>
+                                      <div className="relative">
+                                        <DollarSign className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-primary" />
+                                        <Input
+                                          type="number"
+                                          value={pricePaymentLink || ''}
+                                          onChange={e => setPricePaymentLink(Number(e.target.value))}
+                                          placeholder={String(landingData?.price || 0)}
+                                          className="h-9 rounded-lg bg-white pl-8 font-bold text-xs"
+                                        />
+                                      </div>
+                                    </div>
+                                    <div className="space-y-1">
+                                      <Label className="text-[10px] font-bold text-primary uppercase">Moneda</Label>
+                                      <select
+                                        value={paymentLinkCurrency}
+                                        onChange={e => setPaymentLinkCurrency(e.target.value as 'ARS' | 'USD')}
+                                        className="w-full h-9 rounded-lg bg-white border border-input px-2.5 text-xs font-bold text-foreground"
+                                      >
+                                        <option value="ARS">ARS (Argentina)</option>
+                                        <option value="USD">USD (Internacional)</option>
+                                      </select>
+                                    </div>
+                                  </div>
+                                </div>
+                              )}
+                            </div>
                           </div>
 
-                          {!isMercadoPagoActive && !isTransferActive && !isGetnetActive && !isStripeActive && (
+                          {!isMercadoPagoActive && !isTransferActive && !isGetnetActive && !isStripeActive && !isPaymentLinkActive && (
                             <p className="text-xs text-danger font-medium flex items-center gap-1.5">
                               <AlertTriangle className="h-4 w-4 shrink-0" /> No tienes métodos de cobro activos en tu cuenta. Configúralos en Métodos de Cobro.
                             </p>

@@ -99,6 +99,8 @@ export class FirestorePaymentMethodRepository implements PaymentMethodRepository
     if (!snap) return null;
     const raw = snap.data() ?? {};
     const profile = (raw.profile as Record<string, unknown> | undefined) ?? {};
+    const socials = (profile.socials as Record<string, unknown> | undefined) ?? {};
+    const whatsapp = socials.whatsapp ?? raw.whatsapp;
     return {
       uid: snap.id,
       email: raw.email,
@@ -106,6 +108,7 @@ export class FirestorePaymentMethodRepository implements PaymentMethodRepository
       mercadopagoConfig: (profile.mercadopago as Record<string, unknown> | undefined) ?? undefined,
       homeCountry: raw.homeCountry || profile.homeCountry || 'AR',
       homeCurrency: raw.homeCurrency || profile.homeCurrency || 'ARS',
+      ...(whatsapp !== undefined ? { whatsapp } : {}),
     };
   }
 
