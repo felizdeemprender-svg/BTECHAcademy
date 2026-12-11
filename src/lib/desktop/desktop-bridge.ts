@@ -20,7 +20,7 @@ export function isAllowedDesktopOrigin(origin: string | undefined | null): boole
 
 export const DEFAULT_DESKTOP_RELEASES_URL =
   process.env.NEXT_PUBLIC_DESKTOP_RELEASES_URL ||
-  'https://firebasestorage.googleapis.com/v0/b/feliz-de-emprender.firebasestorage.app/o/desktop%2FFastoria-Studio-Test-Setup-1.0.0.exe?alt=media&token=fed1aa83-b3cc-4ed9-ba80-261a6a66ce11';
+  'https://firebasestorage.googleapis.com/v0/b/btechacademy-8b329.firebasestorage.app/o/desktop%2FFastoria-Studio-Setup-1.0.0.exe?alt=media&token=ab23c431-b8f7-459a-aade-40a42de3cbe9';
 
 export function getDesktopDownloadUrl(): string {
   return DEFAULT_DESKTOP_RELEASES_URL;
