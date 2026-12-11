@@ -1,9 +1,12 @@
 import { NextResponse } from 'next/server';
 import fs from 'fs/promises';
 import path from 'path';
+import { getOrLoadServerCache } from '@/lib/cache/server-ttl-cache';
 
-export async function GET() {
-  try {
+const ADNS_CACHE_KEY = 'api:adns';
+const ADNS_CACHE_TTL_MS = 60_000;
+
+async function loadAllAdnsUncached() {
     let adnsDir = path.join(process.cwd(), 'public', 'adns');
     
     // Fallback para Next.js Standalone (en App Hosting)
@@ -21,6 +24,24 @@ export async function GET() {
     }
 
     const files = await fs.readdir(adnsDir, { withFileTypes: true });
+
+    // Cargar overrides persistentes desde Firestore (música por ADN)
+    const musicOverrides: Record<string, { background_music_url?: string; musicName?: string }> = {};
+    try {
+      const { adminDb } = await import('@/firebase/admin');
+      const snap = await adminDb.collection('config_adns').get();
+      snap.forEach((docSnap) => {
+        const d = docSnap.data();
+        if (d) {
+          musicOverrides[docSnap.id] = {
+            background_music_url: typeof d.background_music_url === 'string' ? d.background_music_url : undefined,
+            musicName: typeof d.musicName === 'string' ? d.musicName : undefined,
+          };
+        }
+      });
+    } catch {
+      // Continuar con valores locales de blueprint.json si Firestore no está disponible
+    }
     
     const adns = await Promise.all(files.map(async (dirent) => {
       try {
@@ -49,12 +70,33 @@ export async function GET() {
             loadJsonModule('engine.json')
           ]);
 
+          let hasLocalMp3 = false;
+          try {
+            await fs.access(path.join(adnsDir, dirent.name, 'music.mp3'));
+            hasLocalMp3 = true;
+          } catch {
+            hasLocalMp3 = false;
+          }
+
+          const override = musicOverrides[dirent.name];
+          const resolvedMusicUrl = hasLocalMp3
+            ? `/adns/${dirent.name}/music.mp3`
+            : override && override.background_music_url !== undefined
+              ? override.background_music_url
+              : (blueprint?.background_music_url || '');
+          const mergedBlueprint = blueprint
+            ? { ...blueprint, background_music_url: resolvedMusicUrl }
+            : { background_music_url: resolvedMusicUrl };
+
           return {
             ...manifest,
             id: dirent.name,
             isModular: true,
             defaultSlices: blueprint?.slices || [],
             hasBlueprint: !!blueprint,
+            default_blueprint: mergedBlueprint,
+            background_music_url: resolvedMusicUrl,
+            musicName: override?.musicName || '',
             typography_engine: typography,
             typography: typography,
             motion_engine: motion,
@@ -81,9 +123,26 @@ export async function GET() {
     }));
 
     // Filtrar nulos y ordenar
-    const validAdns = adns.filter(a => a !== null).sort((a, b) => a!.id.localeCompare(b!.id));
+    return adns.filter(a => a !== null).sort((a, b) => a!.id.localeCompare(b!.id));
+}
 
-    return NextResponse.json({ success: true, adns: validAdns });
+export async function GET() {
+  try {
+    const { value: validAdns, hit } = await getOrLoadServerCache(
+      ADNS_CACHE_KEY,
+      ADNS_CACHE_TTL_MS,
+      loadAllAdnsUncached,
+    );
+
+    return NextResponse.json(
+      { success: true, adns: validAdns },
+      {
+        headers: {
+          'Cache-Control': 'public, max-age=30, stale-while-revalidate=120',
+          'X-Cache': hit ? 'HIT' : 'MISS',
+        },
+      },
+    );
   } catch (error: any) {
     console.error("[API:ADNS] Error loading files:", error);
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });

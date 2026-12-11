@@ -17,6 +17,10 @@ import {
 } from './course-progress-sync';
 import type { Caller } from './mentor-auth';
 import { forbidden, unauthorized } from './results';
+import type { AutomationEventInput } from '@/domain/automations/dispatch-event';
+import { dispatchAutomationEventSafe } from '@/lib/automations/dispatch-server';
+
+export type QuizAutomationDispatcher = (event: AutomationEventInput) => Promise<unknown>;
 
 export interface QuizEvalResult {
   score: number;
@@ -127,7 +131,8 @@ export async function handleSubmitCourseQuiz(
   caller: Caller | null,
   courseId: string,
   rawBody: unknown,
-  evaluator: QuizEvaluator = defaultQuizEvaluator
+  evaluator: QuizEvaluator = defaultQuizEvaluator,
+  dispatchEvent: QuizAutomationDispatcher = dispatchAutomationEventSafe
 ): Promise<NextResponse> {
   if (!caller) return unauthorized();
   if (!courseId?.trim()) {
@@ -319,6 +324,54 @@ export async function handleSubmitCourseQuiz(
     latestScore: evalOutput.score,
     latestFeedback: evalOutput.feedback,
   });
+
+  // Disparar automatizaciones de módulo/curso completado (no bloqueante)
+  const mentorId = (courseData.mentorId as string) || '';
+  if (mentorId && isPassing) {
+    const userData = userSnap?.data() || {};
+    const studentTarget = {
+      id: caller.uid,
+      name: studentName,
+      email: callerEmail || (userData.email as string | undefined),
+      phone:
+        (userData.phone as string | undefined) ||
+        (userData.whatsapp as string | undefined),
+    };
+    const courseTitle = (courseData.title as string) || 'Curso';
+    const moduleTitle = (activeModule.title as string) || moduleId;
+
+    try {
+      await dispatchEvent({
+        tutorId: mentorId,
+        triggerType: 'module_completion',
+        targetId: courseId,
+        moduleId,
+        eventKey: `module_completion:${courseId}:${moduleId}`,
+        student: studentTarget,
+        variables: {
+          Nombre_Curso: courseTitle,
+          Nombre_Modulo: moduleTitle,
+          Nota_Promedio: evalOutput.score,
+        },
+      });
+
+      if (newProgressPercent === 100) {
+        await dispatchEvent({
+          tutorId: mentorId,
+          triggerType: 'course_completion',
+          targetId: courseId,
+          eventKey: `course_completion:${courseId}`,
+          student: studentTarget,
+          variables: {
+            Nombre_Curso: courseTitle,
+            Nota_Promedio: evalOutput.score,
+          },
+        });
+      }
+    } catch {
+      // non-blocking
+    }
+  }
 
   return NextResponse.json({
     data: {

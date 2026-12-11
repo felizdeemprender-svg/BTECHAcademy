@@ -55,6 +55,20 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: false, error: 'No hay escenas para renderizar.' }, { status: 400 });
     }
 
+    const hasInfographicScene = (body.scenes as Array<any>).some(
+      (sc) => sc?.sceneType === 'infographic' || Boolean(sc?.infographicSpec),
+    );
+    if (hasInfographicScene) {
+      return NextResponse.json(
+        {
+          success: false,
+          error:
+            'La exportación MP4 de Infografías Animadas es exclusiva de Fastoria Studio Desktop. Abrí Fastoria en la aplicación de escritorio para renderizar localmente sin créditos.',
+        },
+        { status: 400 },
+      );
+    }
+
     const jobId = body.jobId || `job_v2_${Date.now()}`;
 
     // Crear el ticket en Firestore ANTES de responder al cliente

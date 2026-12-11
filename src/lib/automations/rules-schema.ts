@@ -1,23 +1,35 @@
 export type RuleScope = 'global' | 'courses' | 'landings' | 'followups' | 'tasks';
 
-export type TriggerType = 
-  | 'inactivity' 
-  | 'course_completion' 
-  | 'module_completion' 
-  | 'course_enrollment' 
-  | 'specific_date' 
+export type TriggerType =
+  | 'inactivity'
+  | 'course_completion'
+  | 'module_completion'
+  | 'course_enrollment'
+  | 'specific_date'
   | 'birthday'
   | 'landing_registration'
   | 'landing_abandonment'
   | 'task_assigned'
+  | 'task_completed'
   | 'session_scheduled'
   | 'session_closed';
 
 export type ActionType = 'dynamic_message' | 'fixed_template' | 'tag' | 'email';
 
+export interface RuleTriggerConfig {
+  targetId?: string;
+  moduleId?: string;
+  inactivityDays?: number;
+  days?: number; // alias legacy
+  executionTime?: string;
+  frequency?: 'daily' | 'hourly';
+  specificDateIso?: string;
+  abandonmentHours?: number;
+}
+
 export interface RuleTrigger {
   type: TriggerType;
-  config?: any; // Configuración específica (ej. días de inactividad, ID del curso)
+  config?: RuleTriggerConfig;
 }
 
 export interface RuleChannels {
@@ -28,7 +40,7 @@ export interface RuleChannels {
 export interface RuleAction {
   id: string;
   type: ActionType;
-  config: any; // Configuración (ej. prompt, URL, tag)
+  config: any; // Prompt (dynamic_message), texto/URL (fixed_template/email), o nombre del tag (tag)
 }
 
 export interface AutomationRule {
@@ -36,12 +48,12 @@ export interface AutomationRule {
   name: string;
   description?: string;
   scope: RuleScope;
-  targetId?: string; // ID del curso o landing si el scope no es global
+  targetId?: string;
   trigger: RuleTrigger;
   channels: RuleChannels;
   actions: RuleAction[];
   isActive: boolean;
-  tutorId: string; // ID del tutor dueño de la regla
+  tutorId: string;
   createdAt: number;
   updatedAt: number;
 }
@@ -49,12 +61,15 @@ export interface AutomationRule {
 export interface AutomationLog {
   id?: string;
   ruleId: string;
+  ruleName?: string;
   tutorId: string;
   studentId: string;
   studentName: string;
   actionType: ActionType;
   channel: string;
   status: 'success' | 'failed';
-  summary: string; // Ej: "Mensaje enviado a Juan a las 10:00"
+  summary: string;
+  error?: string;
+  dedupeKey?: string;
   timestamp: number;
 }

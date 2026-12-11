@@ -14,7 +14,37 @@ export async function POST(req: Request) {
 
     try {
       const blueprint = await loadAdnConfig(adnId);
-      
+      const { getSafeAdnDir } = await import('@/lib/adn-utils');
+      const fsPromises = await import('fs/promises');
+      const pathMod = await import('path');
+      let hasLocalMp3 = false;
+      try {
+        await fsPromises.access(pathMod.join(getSafeAdnDir(adnId), 'music.mp3'));
+        hasLocalMp3 = true;
+      } catch {
+        hasLocalMp3 = false;
+      }
+
+      let backgroundMusicUrl: string = hasLocalMp3
+        ? `/adns/${adnId}/music.mp3`
+        : (blueprint.background_music_url || blueprint.default_blueprint?.background_music_url || '');
+      let musicName = hasLocalMp3 ? 'music.mp3' : '';
+      try {
+        const { adminDb } = await import('@/firebase/admin');
+        const ovSnap = await adminDb.collection('config_adns').doc(adnId).get();
+        if (ovSnap.exists) {
+          const ov = ovSnap.data();
+          if (!hasLocalMp3 && typeof ov?.background_music_url === 'string') {
+            backgroundMusicUrl = ov.background_music_url;
+          }
+          if (typeof ov?.musicName === 'string' && ov.musicName) {
+            musicName = ov.musicName;
+          }
+        }
+      } catch {
+        // fallback al blueprint en disco
+      }
+
       // Resumir el blueprint
       const slices = blueprint.slices || blueprint.default_blueprint?.slices || [];
       const summary = {
@@ -24,7 +54,9 @@ export async function POST(req: Request) {
         narrative: slices.map((s: any) => s.segment_label || "FRAGMENTO"),
         hasHook: slices.some((s: any) => s.segment_label === 'GANCHO'),
         hasCTA: slices.some((s: any) => s.segment_label === 'CTA'),
-        totalDuration: slices.reduce((acc: number, s: any) => acc + (s.duration || 0), 0)
+        totalDuration: slices.reduce((acc: number, s: any) => acc + (s.duration || 0), 0),
+        background_music_url: backgroundMusicUrl,
+        musicName,
       };
 
       return NextResponse.json({ success: true, summary });

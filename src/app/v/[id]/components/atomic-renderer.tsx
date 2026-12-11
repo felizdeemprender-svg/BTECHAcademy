@@ -181,26 +181,30 @@ export function AtomicRenderer({
     borderRadius: componentRadius,
   } as React.CSSProperties;
 
-  const allSections = [...(page.content?.sections || [])];
+  const allSections = (Array.isArray(page.content?.sections) ? page.content.sections : []).filter(
+    (s: any) => s && typeof s.id === 'string' && s.id.trim().length > 0,
+  );
   const btnBg = isDark || isGlass ? accentColor : primaryColor;
   const btnText = contrastTextOn(btnBg);
   const onAccent = contrastTextOn(accentColor);
   const onPrimary = contrastTextOn(primaryColor);
 
   // Extraer el footer si existe para no renderizarlo en el flujo normal
-  const footerSection = allSections.find((s: any) => s.id.startsWith('footer'));
-  const regularSections = allSections.filter((s: any) => !s.id.startsWith('footer') && s.isVisible !== false);
+  const footerSection = allSections.find((s: any) => typeof s.id === 'string' && s.id.startsWith('footer'));
+  const regularSections = allSections.filter(
+    (s: any) => typeof s.id === 'string' && !s.id.startsWith('footer') && s.isVisible !== false,
+  );
 
   const sections = regularSections.sort((a: any, b: any) => {
-    const aBase = a.id.split('_')[0];
-    const bBase = b.id.split('_')[0];
+    const aBase = String(a.id || '').split('_')[0];
+    const bBase = String(b.id || '').split('_')[0];
     const aIdx = styleDefinition?.availableSections?.findIndex(s => s.id === aBase) ?? 999;
     const bIdx = styleDefinition?.availableSections?.findIndex(s => s.id === bBase) ?? 999;
     return aIdx - bIdx;
   });
 
   if (bundleProducts && bundleProducts.length > 0) {
-    const hasBundle = sections.some((s: any) => s.id.startsWith('bundleGrid'));
+    const hasBundle = sections.some((s: any) => typeof s.id === 'string' && s.id.startsWith('bundleGrid'));
     if (!hasBundle) {
       sections.splice(1, 0, { id: 'bundleGrid_virtual', isVirtual: true });
     }
@@ -331,39 +335,40 @@ export function AtomicRenderer({
       `}</style>
 
       {sections.map((sec: any, index: number) => {
-        const baseId = sec.id.split('_')[0];
+        const baseId = String(sec.id || '').split('_')[0];
+        const renderKey = `${sec.id || baseId}__${index}`;
         const isEven = index % 2 === 0;
 
         switch (baseId) {
           case 'heroVideo':
-            return <HeroVideoSection key={sec.id} sec={sec} ctx={ctx} index={index} isEven={isEven} />;
+            return <HeroVideoSection key={renderKey} sec={sec} ctx={ctx} index={index} isEven={isEven} />;
           case 'narrativeSections':
           case 'narrative':
-            return <NarrativeSection key={sec.id} sec={sec} ctx={ctx} index={index} isEven={isEven} />;
+            return <NarrativeSection key={renderKey} sec={sec} ctx={ctx} index={index} isEven={isEven} />;
           case 'syllabus':
-            return <SyllabusSection key={sec.id} sec={sec} ctx={ctx} index={index} isEven={isEven} />;
+            return <SyllabusSection key={renderKey} sec={sec} ctx={ctx} index={index} isEven={isEven} />;
           case 'bundleGrid':
-            return <BundleGridSection key={sec.id} sec={sec} ctx={ctx} index={index} isEven={isEven} />;
+            return <BundleGridSection key={renderKey} sec={sec} ctx={ctx} index={index} isEven={isEven} />;
           case 'benefits':
-            return <BenefitsSection key={sec.id} sec={sec} ctx={ctx} index={index} isEven={isEven} />;
+            return <BenefitsSection key={renderKey} sec={sec} ctx={ctx} index={index} isEven={isEven} />;
           case 'faqs':
-            return <FaqsSection key={sec.id} sec={sec} ctx={ctx} index={index} isEven={isEven} />;
+            return <FaqsSection key={renderKey} sec={sec} ctx={ctx} index={index} isEven={isEven} />;
           case 'mentorProfile':
-            return <MentorProfileSection key={sec.id} sec={sec} ctx={ctx} index={index} isEven={isEven} />;
+            return <MentorProfileSection key={renderKey} sec={sec} ctx={ctx} index={index} isEven={isEven} />;
           case 'testimonials':
-            return <TestimonialsSection key={sec.id} sec={sec} ctx={ctx} index={index} isEven={isEven} />;
+            return <TestimonialsSection key={renderKey} sec={sec} ctx={ctx} index={index} isEven={isEven} />;
           case 'bonuses':
-            return <BonusesSection key={sec.id} sec={sec} ctx={ctx} index={index} isEven={isEven} />;
+            return <BonusesSection key={renderKey} sec={sec} ctx={ctx} index={index} isEven={isEven} />;
           case 'offerBanner':
-            return <OfferBannerSection key={sec.id} sec={sec} ctx={ctx} index={index} isEven={isEven} />;
+            return <OfferBannerSection key={renderKey} sec={sec} ctx={ctx} index={index} isEven={isEven} />;
           case 'marquee':
-            return <MarqueeSection key={sec.id} sec={sec} ctx={ctx} index={index} isEven={isEven} />;
+            return <MarqueeSection key={renderKey} sec={sec} ctx={ctx} index={index} isEven={isEven} />;
           case 'stats':
-            return <StatsSection key={sec.id} sec={sec} ctx={ctx} index={index} isEven={isEven} />;
+            return <StatsSection key={renderKey} sec={sec} ctx={ctx} index={index} isEven={isEven} />;
           case 'guarantee':
-            return <GuaranteeSection key={sec.id} sec={sec} ctx={ctx} index={index} isEven={isEven} />;
+            return <GuaranteeSection key={renderKey} sec={sec} ctx={ctx} index={index} isEven={isEven} />;
           case 'countdownTimer':
-            return <CountdownTimerSection key={sec.id} sec={sec} ctx={ctx} index={index} isEven={isEven} />;
+            return <CountdownTimerSection key={renderKey} sec={sec} ctx={ctx} index={index} isEven={isEven} />;
           default:
             return null;
         }

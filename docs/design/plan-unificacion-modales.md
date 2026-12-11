@@ -1,7 +1,7 @@
 # Plan de Unificación Visual y Log de Look & Feel
 
-Estado: **Lote 1 + Bloque D (D.1 y D.2) + fix URLs `.hosted.app` promovidos a Testing (`test`)**  
-Última actualización: 2026-12-01
+Estado: **Lote 1 + Bloque D (D.1 y D.2) + Infografías Animadas con Brands DTCG y Estilos Visuales**  
+Última actualización: 2026-12-10
 
 ---
 
@@ -37,6 +37,14 @@ Estado: **Lote 1 + Bloque D (D.1 y D.2) + fix URLs `.hosted.app` promovidos a Te
 - **D.2 (7 archivos):** `src/app/marketing/build/page.tsx`, `src/app/marketing/pages/build/components/VideoProductionPanel.tsx`, `src/app/marketing/pages/build/components/editor/SocialChannelEditor.tsx`, `src/app/marketing/templates/components/template-viewer-production.tsx`, `src/app/marketing/landings/v2-edit/[id]/page.tsx`, `src/app/marketing/pages/build/components/SocialLivePreview.tsx`, `src/app/admin/adns/page.tsx` — migrados a editorial-plano y transiciones acotadas.
 - **Fix URLs públicas en Firebase App Hosting (`*.hosted.app`):** centralizado `buildTutorPublicUrl` / `buildTutorPublicHref` en `src/lib/tutor-url.ts` y reemplazado `getSubdomainUrl` en `settings/page.tsx` y `settings/plan/page.tsx` para generar `https://<host>/tutor/<username>` en dominios `.hosted.app`/`.web.app`/`.run.app` en lugar de `https://<username>.hosted.app/`.
 - Blindado en `src/lib/__tests__/session-regressions.test.ts` y `src/lib/__tests__/tutor-public-href.test.ts`.
+
+### Infografías Animadas HTML con Sistema de Brands DTCG, Estilos Visuales, Logo e Imágenes
+- Conectado el motor de infografías (`src/domain/infographics/types.ts` -> `resolveInfographicBrandFromSystem`) al sistema canónico de Brands (`LANDING_STYLES`, `resolveProfileBrand`, `resolveStyleBrand` y `branding.logoUrl`).
+- Creado `src/components/infographics/themes.ts` con 4 familias visuales diferenciadas (`editorial`, `dark_luxury`, `pop_bold`, `corporate_data`) mapeadas sobre los 10 `LANDING_STYLES`, con soporte para fondo editable (`backgroundImageUrl` + overlay), imagen protagonista (`heroImageUrl` en estilos `realistic`, `cartoon`, `3d`, `editorial`) y placa de logo del cliente acoplada al diseño (`BrandHeaderRow`).
+- Definidas las 5 variantes de campaña por estilo: `hero_spotlight`, `comparison_table` (tabla animada), `stat_impact` (KPI + curva SVG + donut circular + barras), `steps_3` y `checklist`.
+- Selector de 1 único estilo visual por campaña en `src/app/marketing/build/page.tsx` con distribución de sus 5 variantes y edición de Brand/Estilo/Fondo/Hero en `src/components/infographics/InfographicSceneEditor.tsx`.
+- Soporte adaptativo multi-formato para los 4 formatos de salida (`9:16` 1080×1920, `4:5` 1080×1350, `1:1` 1080×1080 con grillas cuadradas y `16:9` 1920×1080 panorámico en 2 columnas) en `InfographicFrame` / `InfographicContentShell`, los 7 arquetipos, preview de Paso 4, `InfographicPieceStylePanel`, `SocialLivePreview`, `TemplateEditor` y Fastoria Desktop (`infographic-capturer.ts` + `local-pipeline.ts`).
+- Evolución a arquitectura de pieza continua: Paso 4 dedicado de **Infografías Animadas** en `src/app/marketing/build/page.tsx` (1 estilo único + Brands del tutor leídos desde `profile.profile.brands` y `profile.profile.branding.logoUrl` + Reels continuos de 1 a 5 escenas con roles `hook -> body -> cta` + preview vivo), panel global por pieza `InfographicPieceStylePanel` (estilo, Brand, logo y fondo compartido para todas las escenas) y regeneración automática con IA al cambiar de variante respetando el hilo narrativo.
 
 ---
 

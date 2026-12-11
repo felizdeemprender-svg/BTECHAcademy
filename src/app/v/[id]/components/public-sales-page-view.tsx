@@ -532,9 +532,11 @@ export function PublicSalesPageView({
     [key: string]: any;
   };
 
-  const isV2 = !!page.content?.sections;
+  const isV2 =
+    Array.isArray(page.content?.sections) &&
+    page.content.sections.some((s: any) => typeof s?.id === 'string' && s.id.trim().length > 0);
   const landings = page.aiContent?.landings || [];
-  const content = (isV2 ? page.content : (landings[activeVariantIdx] || page.aiContent?.landing)) as ContentShape;
+  const content = (isV2 ? page.content : (landings[activeVariantIdx] || page.aiContent?.landing || page.content)) as ContentShape;
   const price = typeof page.price === 'number' ? page.price : 49990;
   const baseCurrency: SupportedCurrency = (page.currency || course?.currency || (price > 1000 ? 'ARS' : 'USD')) as SupportedCurrency;
   const baseUsdPrice = baseCurrency === 'USD' ? price : (price / (rates.ARS || FALLBACK_RATES.ARS));

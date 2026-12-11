@@ -2,7 +2,7 @@
   "id": "08_BOLDREELS",
   "name": "Viral Bold Reels Default Blueprint",
   "adnId": "08_BOLDREELS",
-  "background_music_url": "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
+  "background_music_url": "/adns/08_BOLDREELS/music.mp3",
   "concatenate_slices": true,
   "slices": [
     {

@@ -7,7 +7,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { Plus, Trash2, Smartphone, Clapperboard, Images, Clock, FileVideo } from 'lucide-react';
+import { Plus, Trash2, Smartphone, Clapperboard, Images, Clock, FileVideo, Sparkles } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -49,6 +49,33 @@ export interface TimelineEditorProps {
   readonly readOnly?: boolean;
   /** Contenido extra bajo cada hito (ej. programación social del evento). */
   readonly renderEventExtra?: (event: TimelineEvent, index: number) => ReactNode;
+  /** Muestra y permite alternar Video ADN vs Infografía Animada por cada pieza del cronograma. */
+  readonly showProductionMode?: boolean;
+  readonly defaultInfographicsMode?: 'off' | 'auto' | 'priority';
+  readonly infographicReelScenes?: number;
+}
+
+function supportsInfographicSlot(platform: string, format?: string): boolean {
+  const p = (platform || '').toLowerCase();
+  const f = (format || '').toLowerCase();
+  if (p === 'youtube' || p === 'linkedin') return false;
+  if (f === 'carousel' || f === 'document') return false;
+  return true;
+}
+
+function resolveSlotProductionMode(
+  post: any,
+  platform: string,
+  globalIndex: number,
+  defaultMode: 'off' | 'auto' | 'priority',
+): 'video' | 'infographic' {
+  if (!supportsInfographicSlot(platform, post?.format)) return 'video';
+  if (post?.productionMode === 'video' || post?.productionMode === 'infographic') {
+    return post.productionMode;
+  }
+  if (defaultMode === 'priority') return 'infographic';
+  if (defaultMode === 'auto') return globalIndex % 2 === 1 ? 'infographic' : 'video';
+  return 'video';
 }
 
 export function TimelineEditor({
@@ -60,23 +87,113 @@ export function TimelineEditor({
   allowDelete = true,
   readOnly = false,
   renderEventExtra,
+  showProductionMode = false,
+  defaultInfographicsMode = 'off',
+  infographicReelScenes = 3,
 }: TimelineEditorProps) {
+  // Pre-calcular índice global y resumen de piezas Video ADN vs Infografía
+  let runningIdx = 0;
+  let totalVideos = 0;
+  let totalInfographics = 0;
+  const slotMetaMap = new Map<string, { globalIdx: number; mode: 'video' | 'infographic'; canInfographic: boolean }>();
+
+  events.forEach((ev, evIdx) => {
+    if (!ev.channels.includes('Social') || !ev.socialSchedule) return;
+    Object.entries(ev.socialSchedule).forEach(([platform, posts]) => {
+      const postArr = Array.isArray(posts) ? posts : [posts];
+      postArr.forEach((post, postIdx) => {
+        const idx = runningIdx++;
+        const canInfographic = supportsInfographicSlot(platform, post?.format);
+        const mode = resolveSlotProductionMode(post, platform, idx, defaultInfographicsMode);
+        slotMetaMap.set(`${evIdx}:${platform}:${postIdx}`, { globalIdx: idx, mode, canInfographic });
+        if (mode === 'infographic') totalInfographics++;
+        else totalVideos++;
+      });
+    });
+  });
+
+  const applyBulkProductionMode = (preset: 'video' | 'auto' | 'infographic') => {
+    let idx = 0;
+    const nextEvents = events.map((ev) => {
+      if (!ev.channels.includes('Social') || !ev.socialSchedule) return ev;
+      const nextSchedule: Record<string, any> = {};
+      Object.entries(ev.socialSchedule).forEach(([platform, posts]) => {
+        const postArr = Array.isArray(posts) ? posts : [posts];
+        nextSchedule[platform] = postArr.map((post) => {
+          const curIdx = idx++;
+          const canInfo = supportsInfographicSlot(platform, post?.format);
+          const nextMode: 'video' | 'infographic' = !canInfo
+            ? 'video'
+            : preset === 'infographic'
+              ? 'infographic'
+              : preset === 'auto'
+                ? curIdx % 2 === 1
+                  ? 'infographic'
+                  : 'video'
+                : 'video';
+          return { ...post, productionMode: nextMode };
+        });
+      });
+      return { ...ev, socialSchedule: nextSchedule };
+    });
+    onChange(nextEvents);
+  };
+
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center px-2">
-        <h4 className="text-xs font-black uppercase tracking-widest text-muted-foreground">
-          {readOnly ? 'Línea de Tiempo' : 'Línea de Tiempo Editable'}
-        </h4>
-        {!readOnly && allowAdd && (
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => onChange(addEvent(events))}
-            className="rounded-xl font-bold gap-2 h-9"
-          >
-            <Plus className="h-4 w-4" /> Añadir Hito
-          </Button>
-        )}
+      <div className="flex flex-wrap justify-between items-center gap-3 px-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <h4 className="text-xs font-black uppercase tracking-widest text-muted-foreground">
+            {readOnly ? 'Línea de Tiempo' : 'Línea de Tiempo Editable'}
+          </h4>
+          {showProductionMode && (totalVideos + totalInfographics > 0) && (
+            <div className="flex items-center gap-1.5">
+              <Badge variant="outline" className="text-[10px] font-bold bg-card">
+                {totalVideos} {totalVideos === 1 ? 'Video ADN' : 'Videos ADN'}
+              </Badge>
+              <Badge variant="outline" className="text-[10px] font-bold bg-primary/10 text-primary border-primary/25">
+                {totalInfographics} {totalInfographics === 1 ? 'Infografía' : 'Infografías'}
+              </Badge>
+            </div>
+          )}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {!readOnly && showProductionMode && (totalVideos + totalInfographics > 0) && (
+            <div className="flex items-center gap-1 rounded-lg border border-border bg-muted/40 p-1">
+              <button
+                type="button"
+                onClick={() => applyBulkProductionMode('video')}
+                className="px-2 py-1 rounded text-[10px] font-bold text-muted-foreground hover:bg-card hover:text-foreground transition-colors"
+              >
+                Todo Video
+              </button>
+              <button
+                type="button"
+                onClick={() => applyBulkProductionMode('auto')}
+                className="px-2 py-1 rounded text-[10px] font-bold text-muted-foreground hover:bg-card hover:text-foreground transition-colors"
+              >
+                Mezcla 50/50
+              </button>
+              <button
+                type="button"
+                onClick={() => applyBulkProductionMode('infographic')}
+                className="px-2 py-1 rounded text-[10px] font-bold text-primary hover:bg-card transition-colors"
+              >
+                Prioridad Infografías
+              </button>
+            </div>
+          )}
+          {!readOnly && allowAdd && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => onChange(addEvent(events))}
+              className="rounded-xl font-bold gap-2 h-9"
+            >
+              <Plus className="h-4 w-4" /> Añadir Hito
+            </Button>
+          )}
+        </div>
       </div>
 
       <div className="relative space-y-8 before:absolute before:inset-0 before:ml-5 before:h-full before:w-0.5 before:-translate-x-1/2 before:bg-border">
@@ -214,9 +331,16 @@ export function TimelineEditor({
                   <div className="space-y-3">
                     {Object.entries(event.socialSchedule).map(([platform, posts]) => {
                       const postArray = Array.isArray(posts) ? posts : [posts];
-                      return postArray.map((post, postIndex) => (
+                      return postArray.map((post, postIndex) => {
+                        const slotMeta = slotMetaMap.get(`${i}:${platform}:${postIndex}`);
+                        const effectiveMode = slotMeta?.mode || 'video';
+                        const canInfographic = slotMeta?.canInfographic ?? supportsInfographicSlot(platform, post.format);
+                        const isStory = (post.format || '').toLowerCase() === 'story';
+                        const sceneTag = isStory ? '1 esc.' : `${infographicReelScenes} esc.`;
+
+                        return (
                         <div key={`${platform}-${postIndex}`} className="flex flex-wrap items-center gap-3 bg-muted/30 p-3 rounded-xl border border-border/50">
-                           <div className="flex-1 grid grid-cols-2 md:grid-cols-3 gap-4 items-center">
+                           <div className={cn('flex-1 grid gap-3 items-center', showProductionMode ? 'grid-cols-2 md:grid-cols-4' : 'grid-cols-2 md:grid-cols-3')}>
                               {/* Hora */}
                               <div className="flex items-center gap-2">
                                 <Clock className="h-3.5 w-3.5 text-muted-foreground"/>
@@ -236,7 +360,17 @@ export function TimelineEditor({
                                      {post.format}
                                    </span>
                                 ) : (
-                                   <Select value={post.format} onValueChange={(v) => onChange(updateSocialPost(events, i, platform, postIndex, { format: v }))}>
+                                   <Select
+                                     value={post.format}
+                                     onValueChange={(v) =>
+                                       onChange(
+                                         updateSocialPost(events, i, platform, postIndex, {
+                                           format: v,
+                                           ...(v === 'carousel' ? { productionMode: 'video' } : {}),
+                                         }),
+                                       )
+                                     }
+                                   >
                                      <SelectTrigger className="h-7 text-xs border-none bg-transparent shadow-none px-0 gap-1 min-w-[80px]">
                                        <SelectValue />
                                      </SelectTrigger>
@@ -251,16 +385,79 @@ export function TimelineEditor({
 
                               {/* Video Assigned */}
                               <div className="flex items-center gap-2">
-                                <FileVideo className="h-3.5 w-3.5 text-muted-foreground"/>
+                                <FileVideo className="h-3.5 w-3.5 text-muted-foreground shrink-0"/>
                                 {readOnly ? (
                                    <span className="text-xs text-muted-foreground font-medium truncate">{post.videoName}</span>
                                 ) : (
                                    <input value={post.videoName} onChange={(e) => onChange(updateSocialPost(events, i, platform, postIndex, { videoName: e.target.value }))} className="bg-transparent border-none text-xs font-medium outline-none w-full placeholder:text-muted-foreground" placeholder="Variante..."/>
                                 )}
                               </div>
+
+                              {/* Tipo de Producción: Video ADN vs Infografía Animada */}
+                              {showProductionMode && (
+                                <div className="flex items-center justify-end gap-1.5">
+                                  {readOnly || !canInfographic ? (
+                                    <Badge
+                                      variant="outline"
+                                      className={cn(
+                                        'text-[10px] font-bold',
+                                        effectiveMode === 'infographic'
+                                          ? 'bg-primary/10 text-primary border-primary/25'
+                                          : 'bg-card text-muted-foreground border-border',
+                                      )}
+                                    >
+                                      {effectiveMode === 'infographic' ? `Infografía · ${sceneTag}` : 'Video ADN'}
+                                    </Badge>
+                                  ) : (
+                                    <div className="inline-flex items-center rounded-lg border border-border bg-card p-0.5">
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          onChange(
+                                            updateSocialPost(events, i, platform, postIndex, {
+                                              productionMode: 'video',
+                                            }),
+                                          )
+                                        }
+                                        className={cn(
+                                          'px-2 py-1 rounded-md text-[10px] font-bold transition-colors',
+                                          effectiveMode === 'video'
+                                            ? 'bg-foreground text-white'
+                                            : 'text-muted-foreground hover:text-foreground',
+                                        )}
+                                      >
+                                        Video
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          onChange(
+                                            updateSocialPost(events, i, platform, postIndex, {
+                                              productionMode: 'infographic',
+                                            }),
+                                          )
+                                        }
+                                        className={cn(
+                                          'inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-bold transition-colors',
+                                          effectiveMode === 'infographic'
+                                            ? 'bg-primary text-white'
+                                            : 'text-muted-foreground hover:text-foreground',
+                                        )}
+                                      >
+                                        <Sparkles className="h-2.5 w-2.5" />
+                                        Infografía
+                                        {effectiveMode === 'infographic' && (
+                                          <span className="opacity-85 text-[9px] tabular-nums">({sceneTag})</span>
+                                        )}
+                                      </button>
+                                    </div>
+                                  )}
+                                </div>
+                              )}
                            </div>
                         </div>
-                      ));
+                        );
+                      });
                     })}
                   </div>
                 </div>

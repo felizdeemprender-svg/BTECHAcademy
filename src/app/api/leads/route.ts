@@ -3,6 +3,7 @@ import { CreateLeadUseCase } from '@/domain/leads/use-cases/create-lead-use-case
 import { GetLeadsUseCase } from '@/domain/leads/use-cases/get-leads-use-case';
 import { AdminLeadRepository } from '@/data/firestore/admin-lead-repo';
 import { adminDb } from '@/firebase/admin';
+import { dispatchAutomationEventSafe } from '@/lib/automations/dispatch-server';
 
 const repo = new AdminLeadRepository();
 const createLeadUseCase = new CreateLeadUseCase(repo);
@@ -82,6 +83,35 @@ export async function POST(req: NextRequest) {
 
     // Actualizamos el documento con los campos extra
     await adminDb.collection('leads').doc(newId).update(data);
+
+    // Disparar automatización landing_registration (no bloqueante)
+    const effectiveMentorId = resolvedReferidoId || mentorId;
+    if (effectiveMentorId) {
+      let landingTitle = 'Nuestra Landing';
+      if (landingId) {
+        try {
+          const spDoc = await adminDb.collection('salesPages').doc(landingId).get();
+          if (spDoc.exists) landingTitle = (spDoc.data()?.title as string) || landingTitle;
+        } catch {
+          // non-critical
+        }
+      }
+      await dispatchAutomationEventSafe({
+        tutorId: effectiveMentorId,
+        triggerType: 'landing_registration',
+        targetId: landingId || courseId,
+        eventKey: `landing_registration:${newId}`,
+        student: {
+          id: `lead_${newId}`,
+          leadId: newId,
+          name: name?.trim() || normalizedEmail.split('@')[0],
+          email: normalizedEmail,
+        },
+        variables: {
+          Nombre_Landing: landingTitle,
+        },
+      });
+    }
 
     return NextResponse.json({
       lead: { id: newId, ...data },

@@ -27,12 +27,15 @@ import {
   Sparkles,
   ArrowLeftRight,
   MessageSquare,
-  Bot
+  Bot,
+  Monitor,
+  Download
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/components/auth-context';
 import { canAccessMarketingTools } from '@/lib/subscription-permissions';
 import { isCompanyTutorProfile, CORPORATE_MANAGED_SETTINGS_HREFS } from '@/domain/company';
+import { isFastoriaDesktopAvailable, triggerDesktopDownload } from '@/lib/desktop/desktop-bridge';
 
 export interface NavItem {
   name: string;
@@ -206,6 +209,12 @@ export function SidebarNav() {
     }
   }, [pathname]);
 
+  const [showDesktopDownload, setShowDesktopDownload] = useState(false);
+
+  useEffect(() => {
+    setShowDesktopDownload(!isFastoriaDesktopAvailable());
+  }, []);
+
   const isCorporateTutor = isCompanyTutorProfile(profile);
 
   const filteredSections = sections.map(section => ({
@@ -322,6 +331,31 @@ export function SidebarNav() {
           </div>
         );
       })}
+
+      {/* Acceso directo al instalador de Fastoria Studio Desktop (visible solo desde navegador web para tutores/marketing/admin) */}
+      {showDesktopDownload &&
+        (profile?.roles?.includes('admin') ||
+          profile?.roles?.includes('mentor') ||
+          profile?.roles?.includes('empresa') ||
+          profile?.roles?.includes('marketing')) && (
+          <div className="pt-3 mt-2 border-t border-white/10">
+            <button
+              type="button"
+              onClick={() => triggerDesktopDownload()}
+              className="group flex items-center gap-3 px-3.5 py-2.5 rounded-sm text-sm font-medium w-full text-left text-[hsl(var(--sidebar-foreground)/0.85)] bg-white/[0.05] hover:bg-white/[0.11] hover:text-white border border-white/10 transition-[color,background-color] duration-150 ease-out"
+              title="Descargar instalador Windows de Fastoria Studio Desktop (.exe)"
+            >
+              <Monitor className="h-4 w-4 shrink-0 text-accent" />
+              <div className="flex-1 min-w-0">
+                <div className="truncate text-xs font-semibold leading-tight">Fastoria Studio (PC)</div>
+                <div className="truncate text-[10px] text-[hsl(var(--sidebar-foreground)/0.6)] leading-tight">
+                  Descargar instalador .exe
+                </div>
+              </div>
+              <Download className="h-3.5 w-3.5 shrink-0 opacity-75 group-hover:opacity-100" />
+            </button>
+          </div>
+        )}
     </div>
   );
 }

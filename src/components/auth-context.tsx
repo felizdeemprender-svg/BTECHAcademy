@@ -9,6 +9,8 @@ import {
   GoogleAuthProvider, 
   signOut,
   signInWithEmailAndPassword,
+  signInWithCustomToken,
+  signInWithCredential,
   createUserWithEmailAndPassword,
   setPersistence,
   browserSessionPersistence
@@ -37,6 +39,8 @@ interface AuthContextType {
   isRedirecting: boolean;
   loginWithGoogle: () => Promise<void>;
   loginWithGoogleRedirect: () => Promise<void>;
+  loginWithCustomToken: (customToken: string) => Promise<void>;
+  loginWithGoogleCredential: (googleIdToken?: string, googleAccessToken?: string) => Promise<void>;
   loginWithEmail: (email: string, pass: string) => Promise<void>;
   registerWithEmail: (email: string, pass: string) => Promise<FirebaseUser>;
   refreshProfile: () => Promise<void>;
@@ -54,15 +58,17 @@ const ALL_MENTOR_PERMISSIONS = ['academic', 'challenges', 'students', 'followups
 async function consolidateEnrollmentsForUser(uid: string, email: string, displayName: string) {
   if (!email) return;
   if (typeof window !== 'undefined') {
+    if (window.location.pathname.startsWith('/render/')) return;
     const cacheKey = `enrollments_consolidated_${uid}`;
     if (sessionStorage.getItem(cacheKey) === 'true') {
       return;
     }
   }
   try {
+    const normalizedEmail = email.trim();
     const q = query(
       collection(db, 'enrollments'),
-      where('inviteEmail', '==', email.toLowerCase().trim())
+      where('inviteEmail', '==', normalizedEmail)
     );
     const snap = await getDocs(q);
     for (const docSnap of snap.docs) {
@@ -78,8 +84,16 @@ async function consolidateEnrollmentsForUser(uid: string, email: string, display
     if (typeof window !== 'undefined') {
       sessionStorage.setItem(`enrollments_consolidated_${uid}`, 'true');
     }
-  } catch (err) {
-    console.error("[Auth-Consolidation] Error consolidando inscripciones:", err);
+  } catch (err: any) {
+    const code = err?.code || '';
+    if (code === 'permission-denied' || code === 'failed-precondition') {
+      if (typeof window !== 'undefined') {
+        sessionStorage.setItem(`enrollments_consolidated_${uid}`, 'true');
+      }
+      console.warn('[Auth-Consolidation] Consolidación omitida por reglas de consulta:', code);
+      return;
+    }
+    console.warn('[Auth-Consolidation] Error consolidando inscripciones:', err?.message || err);
   }
 }
 
@@ -279,6 +293,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await signInWithRedirect(auth, provider);
   };
 
+  const loginWithCustomToken = async (customToken: string) => {
+    await setPersistence(auth, browserSessionPersistence);
+    await signInWithCustomToken(auth, customToken);
+  };
+
+  const loginWithGoogleCredential = async (googleIdToken?: string, googleAccessToken?: string) => {
+    const credential = GoogleAuthProvider.credential(googleIdToken || null, googleAccessToken || null);
+    await setPersistence(auth, browserSessionPersistence);
+    await signInWithCredential(auth, credential);
+  };
+
   const loginWithEmail = async (email: string, pass: string) => {
     await signInWithEmailAndPassword(auth, email, pass);
   };
@@ -311,7 +336,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   return (
     <AuthContext.Provider value={{ 
       user, profile, isLoading, isRedirecting,
-      loginWithGoogle, loginWithGoogleRedirect, loginWithEmail, registerWithEmail, refreshProfile, logout 
+      loginWithGoogle, loginWithGoogleRedirect, loginWithCustomToken, loginWithGoogleCredential, loginWithEmail, registerWithEmail, refreshProfile, logout 
     }}>
       {children}
     </AuthContext.Provider>

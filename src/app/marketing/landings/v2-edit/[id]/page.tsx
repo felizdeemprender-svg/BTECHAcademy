@@ -615,13 +615,13 @@ export default function V2LandingEditorPage() {
             <ScrollArea className="flex-1">
               <div className="p-3 space-y-1">
                 {[...(landingData?.content?.sections || [])].sort((a: any, b: any) => {
-                  const aBase = a.id.split('_')[0];
-                  const bBase = b.id.split('_')[0];
+                  const aBase = String(a?.id || '').split('_')[0];
+                  const bBase = String(b?.id || '').split('_')[0];
                   const aIdx = styleData?.availableSections?.findIndex((s: any) => s.id === aBase) ?? 999;
                   const bIdx = styleData?.availableSections?.findIndex((s: any) => s.id === bBase) ?? 999;
                   return aIdx - bIdx;
-                }).map((sec: any) => {
-                  const baseId = sec.id.split('_')[0];
+                }).map((sec: any, secIdx: number) => {
+                  const baseId = String(sec?.id || '').split('_')[0];
                   const styleSec = baseId === 'bundleGrid' ? { 
   id: 'bundleGrid', 
   name: 'Grilla de Combo', 
@@ -635,7 +635,7 @@ export default function V2LandingEditorPage() {
                   
                   return (
                     <button
-                      key={sec.id}
+                      key={`${sec.id || baseId}__${secIdx}`}
                       onClick={() => setActiveSectionId(sec.id)}
                       className={cn(
                         "w-full text-left px-4 py-3 rounded-xl text-sm font-bold transition-colors",

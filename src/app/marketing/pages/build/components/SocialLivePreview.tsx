@@ -3,7 +3,14 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
-import { Instagram, Twitter, Linkedin, Circle } from 'lucide-react';
+import { Instagram, Twitter, Linkedin, Circle, RotateCcw } from 'lucide-react';
+import { InfographicStage } from '@/components/infographics/InfographicStage';
+import {
+  createDefaultInfographicSpec,
+  resolveInfographicAspectRatioForSocial,
+  resolveInfographicBrandFromSystem,
+  resolveNarrativeRolesForSequence,
+} from '@/domain/infographics/types';
 import { splitKineticPhrase, splitSubtitlePhases } from '@/lib/video/text-splitter';
 import { ADN_FALLBACK_IMAGES } from '@/app/marketing/build/constants';
 import { cleanCssColor, resolveVideoBrandPalette } from '@/lib/video/brand-palettes';
@@ -135,16 +142,67 @@ interface SocialLivePreviewProps {
   social: any;
   tokens?: any;
   adn?: any; // Nueva prop: Configuración del ADN seleccionado
+  profile?: any;
+  course?: any;
 }
 
-export function SocialLivePreview({ social, tokens, adn }: SocialLivePreviewProps) {
+export function SocialLivePreview({ social, tokens, adn, profile, course }: SocialLivePreviewProps) {
   const [currentSlideIdx, setCurrentSlideIdx] = useState(0);
+  const [infographicReplayKey, setInfographicReplayKey] = useState(0);
   const isCarousel = social.type === 'carousel' || social.type === 'thread' || social.type === 'document';
   const isVertical = social.type === 'story' || social.type === 'short_video';
   const isPortrait = social.type === 'portrait_post' || (isCarousel && social.platform === 'instagram');
   const sourceItems = (social.slides && social.slides.length > 0) ? social.slides : ((social.scenes && social.scenes.length > 0) ? social.scenes : []);
   const slides = sourceItems.length > 0 ? sourceItems : [{ text: social.hook || '', imageUrl: '', segment_label: 'GANCHO' }];
   const slide = slides[currentSlideIdx] || slides[0] || { text: social.hook || '', segment_label: 'GANCHO' };
+  const isInfographicSlide =
+    social.production_notes?.video_engine === 'infographic' ||
+    slide?.sceneType === 'infographic' ||
+    Boolean(slide?.infographicSpec);
+  const infographicAspect = resolveInfographicAspectRatioForSocial(social);
+  const isInfographicPiece = social.production_notes?.video_engine === 'infographic';
+  const infoRoles = resolveNarrativeRolesForSequence(slides.length || 1);
+  const sharedBgUrl =
+    social.production_notes?.shared_background_image_url ??
+    slides.find((it: any) => it?.infographicSpec?.backgroundImageUrl)?.infographicSpec?.backgroundImageUrl ??
+    '';
+  const sharedOverlay =
+    typeof social.production_notes?.shared_background_overlay === 'number'
+      ? social.production_notes.shared_background_overlay
+      : undefined;
+  const sharedShowLogo =
+    social.production_notes?.shared_show_logo !== undefined
+      ? Boolean(social.production_notes.shared_show_logo)
+      : undefined;
+  const baseInfographicSpec =
+    slide?.infographicSpec ||
+    createDefaultInfographicSpec(social.production_notes?.infographic_archetype || 'hero_spotlight', {
+      hook: slide?.text || social.hook || 'Construí tu sistema paso a paso',
+      heroImageUrl: slide?.imageUrl || course?.imageUrl || course?.heroImage || '',
+    });
+  const infographicSpec = isInfographicPiece
+    ? {
+        ...baseInfographicSpec,
+        sceneRole: infoRoles[currentSlideIdx] || baseInfographicSpec.sceneRole || 'standalone',
+        sceneIndex: slides.length > 1 ? currentSlideIdx + 1 : undefined,
+        sceneTotal: slides.length > 1 ? slides.length : undefined,
+        ...(sharedBgUrl ? { backgroundImageUrl: sharedBgUrl } : {}),
+        ...(sharedOverlay !== undefined ? { backgroundOverlayOpacity: sharedOverlay } : {}),
+        ...(sharedShowLogo !== undefined ? { showLogo: sharedShowLogo } : {}),
+      }
+    : baseInfographicSpec;
+  const infographicBrand =
+    social.production_notes?.infographic_brand ||
+    resolveInfographicBrandFromSystem({
+      visualStyleId:
+        social.production_notes?.campaign_infographic_style_id ||
+        social.production_notes?.infographic_style_id,
+      brandName: social.production_notes?.infographic_brand_name,
+      profile,
+      course,
+      fallbackBrandColors: social.production_notes?.brandColors,
+      logoUrlOverride: tokens?.logoUrl,
+    });
 
   const [activePhaseIdx, setActivePhaseIdx] = useState(0);
 
@@ -382,9 +440,71 @@ export function SocialLivePreview({ social, tokens, adn }: SocialLivePreviewProp
             <p className="text-[8px] font-bold text-muted-foreground uppercase tracking-tighter">{social.type?.replace('_', ' ')}</p>
           </div>
         </div>
-        {isCarousel && <Badge className="bg-success text-white border-none text-[8px] font-black uppercase h-5">{slides.length} PLACAS</Badge>}
+        <div className="flex items-center gap-2">
+          {slides.length > 1 && !isCarousel && (
+            <div className="flex items-center gap-1">
+              {slides.map((_: any, i: number) => (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => setCurrentSlideIdx(i)}
+                  className={cn(
+                    'h-5 px-2 rounded-md text-[9px] font-bold border transition-colors',
+                    i === currentSlideIdx
+                      ? 'bg-primary text-white border-primary'
+                      : 'bg-card text-muted-foreground border-border hover:text-foreground'
+                  )}
+                >
+                  E{i + 1}
+                </button>
+              ))}
+            </div>
+          )}
+          {isInfographicSlide && (
+            <button
+              type="button"
+              onClick={() => setInfographicReplayKey((k) => k + 1)}
+              className="inline-flex items-center gap-1 h-6 px-2 rounded-md bg-card border border-border text-[10px] font-semibold text-foreground hover:bg-muted"
+              title="Reiniciar animación de infografía"
+            >
+              <RotateCcw className="h-3 w-3" />
+              Replay
+            </button>
+          )}
+          {isCarousel && <Badge className="bg-success text-white border-none text-[8px] font-black uppercase h-5">{slides.length} PLACAS</Badge>}
+        </div>
       </div>
 
+      {isInfographicSlide ? (
+        <div
+          className={cn(
+            'relative mx-auto rounded-xl overflow-hidden border-[10px] border-white bg-muted flex items-center justify-center transition-[width,height] duration-300',
+            infographicAspect === '9:16'
+              ? 'w-[300px] h-[533px]'
+              : infographicAspect === '4:5'
+                ? 'w-[320px] h-[400px]'
+                : infographicAspect === '1:1'
+                  ? 'w-[320px] h-[320px]'
+                  : 'w-[380px] h-[222px]'
+          )}
+        >
+          <InfographicStage
+            spec={infographicSpec}
+            brand={infographicBrand}
+            aspectRatio={infographicAspect}
+            mode="live"
+            loop={true}
+            scale={
+              infographicAspect === '9:16'
+                ? 280 / 1080
+                : infographicAspect === '16:9'
+                  ? 360 / 1920
+                  : 300 / 1080
+            }
+            replayKey={infographicReplayKey}
+          />
+        </div>
+      ) : (
       <div className={cn(
           "relative mx-auto rounded-xl overflow-hidden border-[10px] border-white bg-muted transition-[width,height,border-color] duration-300 ease-out group/mockup",
           isVertical ? "aspect-[9/16] w-full max-w-[320px]" : 
@@ -606,6 +726,7 @@ export function SocialLivePreview({ social, tokens, adn }: SocialLivePreviewProp
           </div>
         </div>
       </div>
+      )}
       
       <div className="p-8 rounded-xl bg-card border border-border text-sm text-muted-foreground line-clamp-4 leading-relaxed relative overflow-hidden transition-[color,background-color,border-color] duration-150 ease-out">
         <div className="absolute left-0 top-0 w-1.5 h-full bg-muted" />
