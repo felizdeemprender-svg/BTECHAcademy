@@ -27,6 +27,7 @@ export default function AuthPage() {
     loginWithGoogle,
     loginWithGoogleRedirect,
     loginWithCustomToken,
+    loginWithGoogleCredential,
     user,
     isLoading: authLoading,
     isRedirecting
@@ -63,16 +64,24 @@ export default function AuthPage() {
     try {
       const desktopApi = getFastoriaDesktop();
       if (desktopApi?.authenticateWithBrowser) {
-        const { customToken, googleToken } = await desktopApi.authenticateWithBrowser();
-        if (googleToken) {
+        const { customToken, googleIdToken, googleAccessToken, googleToken } =
+          await desktopApi.authenticateWithBrowser();
+        const effectiveDriveToken = googleToken || googleAccessToken;
+        if (effectiveDriveToken) {
           try {
-            localStorage.setItem('evo_google_token', googleToken);
+            localStorage.setItem('evo_google_token', effectiveDriveToken);
             localStorage.setItem('evo_google_token_expiry', String(Date.now() + 3300000));
           } catch {
             // ignore storage errors
           }
         }
-        await loginWithCustomToken(customToken);
+        if (customToken) {
+          await loginWithCustomToken(customToken);
+        } else if (googleIdToken || googleAccessToken) {
+          await loginWithGoogleCredential(googleIdToken, googleAccessToken);
+        } else {
+          throw new Error('No se recibieron credenciales validas desde el navegador.');
+        }
         toast({ title: 'Bienvenido', description: 'Sesión vinculada con Fastoria Studio Desktop.' });
         return;
       }

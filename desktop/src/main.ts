@@ -246,7 +246,9 @@ async function authenticateGoogleDriveViaSystemBrowser(): Promise<{
  * y recibe de vuelta un Firebase Custom Token firmado vía loopback 127.0.0.1.
  */
 async function authenticateWithSystemBrowser(): Promise<{
-  customToken: string;
+  customToken?: string;
+  googleIdToken?: string;
+  googleAccessToken?: string;
   googleToken?: string;
 }> {
   const nonce = crypto.randomBytes(24).toString('hex');
@@ -287,9 +289,14 @@ async function authenticateWithSystemBrowser(): Promise<{
             const parsed = JSON.parse(rawBody || '{}') as {
               state?: string;
               customToken?: string;
+              googleIdToken?: string;
+              googleAccessToken?: string;
               googleToken?: string;
             };
-            if (parsed.state !== nonce || !parsed.customToken) {
+            const hasCredential = Boolean(
+              parsed.customToken || parsed.googleIdToken || parsed.googleAccessToken,
+            );
+            if (parsed.state !== nonce || !hasCredential) {
               res.writeHead(400, { 'Content-Type': 'application/json' });
               res.end(JSON.stringify({ ok: false, error: 'Estado o token inválido' }));
               return;
@@ -306,7 +313,9 @@ async function authenticateWithSystemBrowser(): Promise<{
             }
             resolve({
               customToken: parsed.customToken,
-              googleToken: parsed.googleToken,
+              googleIdToken: parsed.googleIdToken,
+              googleAccessToken: parsed.googleAccessToken,
+              googleToken: parsed.googleToken || parsed.googleAccessToken,
             });
           } catch {
             res.writeHead(400);

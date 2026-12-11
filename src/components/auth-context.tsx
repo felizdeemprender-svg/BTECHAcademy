@@ -10,6 +10,7 @@ import {
   signOut,
   signInWithEmailAndPassword,
   signInWithCustomToken,
+  signInWithCredential,
   createUserWithEmailAndPassword,
   setPersistence,
   browserSessionPersistence
@@ -39,6 +40,7 @@ interface AuthContextType {
   loginWithGoogle: () => Promise<void>;
   loginWithGoogleRedirect: () => Promise<void>;
   loginWithCustomToken: (customToken: string) => Promise<void>;
+  loginWithGoogleCredential: (googleIdToken?: string, googleAccessToken?: string) => Promise<void>;
   loginWithEmail: (email: string, pass: string) => Promise<void>;
   registerWithEmail: (email: string, pass: string) => Promise<FirebaseUser>;
   refreshProfile: () => Promise<void>;
@@ -296,6 +298,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await signInWithCustomToken(auth, customToken);
   };
 
+  const loginWithGoogleCredential = async (googleIdToken?: string, googleAccessToken?: string) => {
+    const credential = GoogleAuthProvider.credential(googleIdToken || null, googleAccessToken || null);
+    await setPersistence(auth, browserSessionPersistence);
+    await signInWithCredential(auth, credential);
+  };
+
   const loginWithEmail = async (email: string, pass: string) => {
     await signInWithEmailAndPassword(auth, email, pass);
   };
@@ -328,7 +336,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   return (
     <AuthContext.Provider value={{ 
       user, profile, isLoading, isRedirecting,
-      loginWithGoogle, loginWithGoogleRedirect, loginWithCustomToken, loginWithEmail, registerWithEmail, refreshProfile, logout 
+      loginWithGoogle, loginWithGoogleRedirect, loginWithCustomToken, loginWithGoogleCredential, loginWithEmail, registerWithEmail, refreshProfile, logout 
     }}>
       {children}
     </AuthContext.Provider>
