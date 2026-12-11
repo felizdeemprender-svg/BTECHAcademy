@@ -92,7 +92,12 @@ export interface FastoriaDesktopAPI {
   readonly version: string;
   readonly platform: 'win32' | 'darwin' | 'linux';
   getCapabilities(): Promise<DesktopCapabilities>;
-  authenticateWithBrowser(): Promise<{ customToken: string; googleToken?: string }>;
+  authenticateWithBrowser(): Promise<{
+    customToken?: string;
+    googleIdToken?: string;
+    googleAccessToken?: string;
+    googleToken?: string;
+  }>;
   authenticateGoogleDrive(): Promise<{ accessToken: string; expiresInSec: number }>;
   renderCampaignPiece(payload: DesktopRenderPayload): Promise<DesktopRenderResult>;
   cancelRender(jobId: string): Promise<void>;
