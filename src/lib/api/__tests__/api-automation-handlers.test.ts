@@ -12,9 +12,11 @@ import type { AutomationLog, AutomationRule } from '@/lib/automations/rules-sche
 import {
   handleCreateAutomationRule,
   handleDeleteAutomationRule,
+  handleListAutomationLogs,
   handleListAutomationRules,
   handleRunAutomationsCron,
   handleGetWhatsAppStatus,
+  handleToggleAutomationRule,
   handleWhatsAppAction,
 } from '../automation-handlers';
 
@@ -79,6 +81,45 @@ describe('automation rules handlers', () => {
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ success: true });
   });
+
+  it('PATCH pausa/activa regla y valida parámetros', async () => {
+    const bad = await handleToggleAutomationRule('tutor-1', { id: 'rule-1' }, {});
+    expect(bad.status).toBe(400);
+
+    let toggled: { id: string; tutorId: string; isActive: boolean } | undefined;
+    const okRes = await handleToggleAutomationRule(
+      'tutor-1',
+      { id: 'rule-1', isActive: false },
+      {
+        toggleRule: async (id, tutorId, isActive) => {
+          toggled = { id, tutorId, isActive };
+          return true;
+        },
+      },
+    );
+    expect(okRes.status).toBe(200);
+    expect(toggled).toEqual({ id: 'rule-1', tutorId: 'tutor-1', isActive: false });
+  });
+
+  it('GET logs lista ejecuciones reales del tutor', async () => {
+    const sampleLog: AutomationLog = {
+      id: 'log-1',
+      ruleId: 'rule-1',
+      tutorId: 'tutor-1',
+      studentId: 'st-1',
+      studentName: 'Lucía',
+      actionType: 'fixed_template',
+      channel: 'email',
+      status: 'success',
+      summary: 'Correo encolado para Lucía',
+      timestamp: 1000,
+    };
+    const res = await handleListAutomationLogs('tutor-1', 50, {
+      listLogs: async () => [sampleLog],
+    });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ success: true, data: [sampleLog] });
+  });
 });
 
 describe('whatsapp handlers', () => {
@@ -124,11 +165,25 @@ describe('whatsapp handlers', () => {
 });
 
 describe('handleRunAutomationsCron', () => {
-  it('dispara mensaje de inactividad y loguea success', async () => {
+  const sampleCandidate = {
+    student: {
+      id: 'st-1',
+      name: 'Juan Pérez',
+      email: 'juan@test.com',
+      phone: '5491100000000',
+    },
+    eventKey: 'inactivity:2026-12-02',
+    variables: { Dias_Inactivo: 15 },
+  };
+
+  it('dispara mensaje de inactividad real desde candidatos y loguea success', async () => {
     const sent: { tutorId: string; phone: string; message: string }[] = [];
     const logs: AutomationLog[] = [];
     const res = await handleRunAutomationsCron({
       listActive: async () => [rule()],
+      findTimeRuleCandidates: async () => [sampleCandidate],
+      hasDedupeKey: async () => false,
+      generateDynamicMessage: async () => 'Hola Juan, hace 15 días que no ingresás.',
       send: async (tutorId: string, phone: string, message: string) => {
         sent.push({ tutorId, phone, message });
         return true;
@@ -147,10 +202,13 @@ describe('handleRunAutomationsCron', () => {
     expect(logs[0]?.status).toBe('success');
   });
 
-  it('fallo de envío se loguea como failed', async () => {
+  it('fallo de envío WhatsApp se loguea como failed', async () => {
     const logs: AutomationLog[] = [];
     const res = await handleRunAutomationsCron({
       listActive: async () => [rule()],
+      findTimeRuleCandidates: async () => [sampleCandidate],
+      hasDedupeKey: async () => false,
+      generateDynamicMessage: async () => 'Hola Juan!',
       send: async () => false,
       saveLog: async (log: AutomationLog) => {
         logs.push(log);
@@ -159,6 +217,31 @@ describe('handleRunAutomationsCron', () => {
     });
     expect(res.status).toBe(200);
     expect(logs[0]?.status).toBe('failed');
+  });
+
+  it('saldo insuficiente en dynamic_message registra failed sin enviar mensaje', async () => {
+    const sent: string[] = [];
+    const logs: AutomationLog[] = [];
+    const res = await handleRunAutomationsCron({
+      listActive: async () => [rule()],
+      findTimeRuleCandidates: async () => [sampleCandidate],
+      hasDedupeKey: async () => false,
+      generateDynamicMessage: async () => {
+        throw new Error('SALDO_INSUFICIENTE: sin créditos IA');
+      },
+      send: async (_t, _p, msg) => {
+        sent.push(msg);
+        return true;
+      },
+      saveLog: async (log) => {
+        logs.push(log);
+        return 'log-fail';
+      },
+    });
+    expect(res.status).toBe(200);
+    expect(sent).toHaveLength(0);
+    expect(logs[0]?.status).toBe('failed');
+    expect(logs[0]?.error).toContain('SALDO_INSUFICIENTE');
   });
 
   it('error crítico → 500 success:false', async () => {

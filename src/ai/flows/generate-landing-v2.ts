@@ -117,7 +117,7 @@ El diseño ya está definido. NO debes inventar código HTML ni CSS. Tu trabajo 
 
 1. DEBES devolver EXACTAMENTE esta paleta de color en el JSON: "${input.colorPaletteName || availableColors.split(',')[0]}"
 2. DEBES devolver EXACTAMENTE esta tipografía en el JSON: "${input.typographyVariantName || availableFonts.split(',')[0]}"
-3. DEBES proveer contenido EXACTAMENTE para las siguientes secciones solicitadas (usa sus IDs textualmente y respeta el orden):
+3. DEBES proveer contenido EXACTAMENTE para las siguientes secciones solicitadas (usa sus IDs textualmente y respeta el orden). Cada ID debe aparecer UNA SOLA VEZ en el array "sections"; usa "bullets" para listar módulos, preguntas frecuentes o bonos dentro de su propia sección sin duplicar el ID:
 ${JSON.stringify(requiredSections, null, 2)}
 
 REGLAS DE COPYWRITING:
@@ -134,7 +134,20 @@ REGLAS DE COPYWRITING:
     });
 
     if (!output) throw new Error('La IA no devolvió respuesta.');
-    return output;
+
+    // Garantizar IDs únicos en sections aunque el modelo repita un mismo ID
+    const seenIds = new Map<string, number>();
+    const normalizedSections = (output.sections || []).map((sec: any, idx: number) => {
+      const rawId = typeof sec?.id === 'string' && sec.id.trim() ? sec.id.trim() : `section_${idx}`;
+      const count = seenIds.get(rawId) || 0;
+      seenIds.set(rawId, count + 1);
+      return count === 0 ? { ...sec, id: rawId } : { ...sec, id: `${rawId}_${count}` };
+    });
+
+    return {
+      ...output,
+      sections: normalizedSections,
+    };
   }
 );
 

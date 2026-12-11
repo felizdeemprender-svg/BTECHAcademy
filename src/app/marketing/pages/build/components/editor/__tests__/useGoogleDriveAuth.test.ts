@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { verifyGoogleDriveConnectivity } from '../useGoogleDriveAuth';
 
 describe('useGoogleDriveAuth - Ciclo de Vida y Persistencia (src/app/marketing/pages/build/components/editor/useGoogleDriveAuth.ts)', () => {
   let mockStorage: Record<string, string> = {};
@@ -71,5 +72,22 @@ describe('useGoogleDriveAuth - Ciclo de Vida y Persistencia (src/app/marketing/p
     expect(errorMsg).toBe('Proceso cancelado. Se necesita acceso a Drive para guardar el video.');
     const emojiRegex = /[\u{1F600}-\u{1F64F}\u{1F300}-\u{1F5FF}\u{1F680}-\u{1F6FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]/u;
     expect(emojiRegex.test(errorMsg)).toBe(false);
+  });
+
+  it('constata conectividad real con Google Drive (200 OK, 401 vencido y sin conexión)', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, status: 200 }));
+    const okRes = await verifyGoogleDriveConnectivity('ya29.valid');
+    expect(okRes.ok).toBe(true);
+
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 401 }));
+    const unauthRes = await verifyGoogleDriveConnectivity('ya29.expired');
+    expect(unauthRes.ok).toBe(false);
+    expect(unauthRes.status).toBe(401);
+
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('Network offline')));
+    const offlineRes = await verifyGoogleDriveConnectivity('ya29.any');
+    expect(offlineRes.ok).toBe(false);
+    expect(offlineRes.status).toBeUndefined();
+    expect(offlineRes.error).toContain('Sin conectividad con Google Drive');
   });
 });

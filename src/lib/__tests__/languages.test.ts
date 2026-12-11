@@ -3,6 +3,8 @@ import {
   SUPPORTED_LANGUAGES,
   getLanguageOption,
   getLanguageDirectives,
+  resolveDefaultVoiceForLanguage,
+  resolveEffectiveVoiceForPiece,
   SupportedLanguage
 } from '../languages';
 
@@ -84,6 +86,35 @@ describe('Sistema de Idiomas y Modismos Regionales (src/lib/languages.ts)', () =
 
       const directivesFallback = getLanguageDirectives(null);
       expect(directivesFallback).toBe(getLanguageOption('es-AR').aiDirectives);
+    });
+  });
+
+  describe('resolveDefaultVoiceForLanguage (alternancia de locutores TTS por modismo)', () => {
+    it('alterna voces rioplatenses (Tomás y Elena) para es-AR según el índice de pieza', () => {
+      expect(resolveDefaultVoiceForLanguage('es-AR', 0)).toBe('es-AR-TomasNeural');
+      expect(resolveDefaultVoiceForLanguage('es-AR', 1)).toBe('es-AR-ElenaNeural');
+      expect(resolveDefaultVoiceForLanguage('es-AR', 2)).toBe('es-AR-TomasNeural');
+      expect(resolveDefaultVoiceForLanguage('es-AR', 3)).toBe('es-AR-ElenaNeural');
+    });
+
+    it('alterna voces latinas, peninsulares e inglesas según el idioma configurado', () => {
+      expect(resolveDefaultVoiceForLanguage('es-LA', 0)).toBe('es-MX-JorgeNeural');
+      expect(resolveDefaultVoiceForLanguage('es-LA', 1)).toBe('es-MX-DaliaNeural');
+      expect(resolveDefaultVoiceForLanguage('es-LA', 2)).toBe('es-CO-GonzaloNeural');
+      expect(resolveDefaultVoiceForLanguage('es-LA', 3)).toBe('es-CO-SalomeNeural');
+
+      expect(resolveDefaultVoiceForLanguage('es-ES', 0)).toBe('es-ES-AlvaroNeural');
+      expect(resolveDefaultVoiceForLanguage('es-ES', 1)).toBe('es-ES-ElviraNeural');
+
+      expect(resolveDefaultVoiceForLanguage('en-US', 0)).toBe('en-US-GuyNeural');
+      expect(resolveDefaultVoiceForLanguage('en-US', 1)).toBe('en-US-JennyNeural');
+    });
+
+    it('reemplaza voces heredadas incompatibles (ej. mateo español en campaña es-AR) salvo selección manual explícita', () => {
+      expect(resolveEffectiveVoiceForPiece('mateo', 'es-AR', 0, false)).toBe('es-AR-TomasNeural');
+      expect(resolveEffectiveVoiceForPiece('mateo', 'es-AR', 1, false)).toBe('es-AR-ElenaNeural');
+      expect(resolveEffectiveVoiceForPiece('tomas', 'es-AR', 1, false)).toBe('tomas');
+      expect(resolveEffectiveVoiceForPiece('alvaro', 'es-AR', 0, true)).toBe('alvaro');
     });
   });
 

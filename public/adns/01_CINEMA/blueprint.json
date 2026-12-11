@@ -2,7 +2,7 @@
   "id": "01_CINEMA",
   "name": "Cinema Master Default Blueprint",
   "adnId": "01_CINEMA",
-  "background_music_url": "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
+  "background_music_url": "/adns/01_CINEMA/music.mp3",
   "concatenate_slices": true,
   "slices": [
     {

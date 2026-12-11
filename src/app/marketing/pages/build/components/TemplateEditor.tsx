@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -43,6 +43,20 @@ import { PlatformIcon } from './PlatformIcon';
 import { AudioUploader } from './AudioUploader';
 import { VideoProductionPanel } from './VideoProductionPanel';
 import { PdfProductionPanel } from './PdfProductionPanel';
+import {
+  getFastoriaDesktop,
+  pieceContainsInfographic,
+  type DesktopRenderPayload,
+} from '@/lib/desktop/desktop-bridge';
+import {
+  createDefaultInfographicSpec,
+  getInfographicDesktopFormat,
+  getInfographicResolution,
+  resolveInfographicAspectRatioForSocial,
+  resolveInfographicBrandFromSystem,
+  resolveNarrativeRolesForSequence,
+} from '@/domain/infographics/types';
+import { resolveEffectiveVoiceForPiece } from '@/lib/languages';
 import { SceneNarrativeEditor } from './SceneNarrativeEditor';
 import { getSocialResolution, cleanSocialHandle, getPlatformLabels } from '../utils/marketingUtils';
 import { generateVariantContent } from '@/ai/flows/generate-variant-content';
@@ -51,6 +65,7 @@ import { generateAdsContent } from '@/ai/flows/generate-ads-content';
 import { SUPPORTED_LANGUAGES } from '@/lib/languages';
 // import { adns } from '@/config/adns'; // Eliminado en favor de carga dinámica vía API
 import { useToast } from '@/hooks/use-toast';
+import { useAuth } from '@/components/auth-context';
 import {
   Select,
   SelectContent,
@@ -131,6 +146,23 @@ export function TemplateEditor({
 }: TemplateEditorProps) {
   // ADNs cargados desde el componente padre (page.tsx) para evitar ReferenceError
   const dynamicAdns = adns;
+  let authUser: any = null;
+  try {
+    // eslint-disable-next-line react-hooks/rules-of-hooks
+    const auth = useAuth();
+    authUser = auth?.user || null;
+  } catch {
+    authUser = null;
+  }
+  const latestAssetsRef = useRef(generatedAssets);
+  useEffect(() => {
+    latestAssetsRef.current = generatedAssets;
+  }, [generatedAssets]);
+  const [batchLocalProgress, setBatchLocalProgress] = useState<{
+    current: number;
+    total: number;
+    currentName: string;
+  } | null>(null);
 
   const normalizedLandingsList: { id: string; title: string; url: string }[] = useMemo(() => {
     const list: { id: string; title: string; url: string }[] = [];
@@ -172,7 +204,9 @@ export function TemplateEditor({
     platform: 'instagram',
     type: 'story',
     adnId: '01_CINEMA',
-    videoEngine: 'ffmpeg'
+    videoEngine: 'ffmpeg',
+    infographicStyleId: 'editorial',
+    infographicArchetype: 'hero_spotlight',
   });
   const [isRenderingVideo, setIsRenderingVideo] = useState<string | null>(null);
   const [showSocialConfigurator, setShowSocialConfigurator] = useState(false);
@@ -191,8 +225,11 @@ export function TemplateEditor({
       if (explicitDriveIds) {
         idsToDownload = explicitDriveIds.split(',').map(i => i.trim()).filter(Boolean);
       } else if (videoUrl) {
-        const driveIdMatch = videoUrl.match(/\/d\/(.+?)\//) || videoUrl.match(/id=(.+?)(&|$)/);
-        if (driveIdMatch) idsToDownload.push(driveIdMatch[1]);
+        const parts = videoUrl.split(',').map(u => u.trim()).filter(Boolean);
+        for (const part of parts) {
+          const driveIdMatch = part.match(/\/d\/([^/?#]+)/) || part.match(/[?&]id=([^&#]+)/);
+          if (driveIdMatch?.[1]) idsToDownload.push(driveIdMatch[1]);
+        }
       }
 
       if (idsToDownload.length === 0) {
@@ -225,7 +262,10 @@ export function TemplateEditor({
         const finalName = `${nameWithoutExt}${partSuffix}.mp4`;
 
         setTimeout(() => {
-          const proxyUrl = `/api/video/download?id=${id}&name=${encodeURIComponent(finalName)}&token=${freshToken}`;
+          const proxyUrl = new URL(
+            `/api/video/download?id=${encodeURIComponent(id)}&name=${encodeURIComponent(finalName)}&token=${encodeURIComponent(freshToken)}`,
+            window.location.origin,
+          ).toString();
           window.open(proxyUrl, '_blank');
         }, index * 800);
       });
@@ -280,7 +320,9 @@ export function TemplateEditor({
         }
       };
 
-      const newAssets = { ...generatedAssets, socials: newSocials };
+      const baseAssets = latestAssetsRef.current || generatedAssets;
+      const newAssets = { ...baseAssets, socials: newSocials };
+      latestAssetsRef.current = newAssets;
       await onSave(newAssets, true);
       toast({ title: 'Video Eliminado', description: 'Registro y archivos limpiados.' });
     } catch (err: any) {
@@ -289,8 +331,16 @@ export function TemplateEditor({
   };
 
   const handleGenerateVideo = async (s: any, sIdx: number) => {
-    if (!s) return;
-    const slides = (s.slides && s.slides.length > 0) ? s.slides : ((s.scenes && s.scenes.length > 0) ? s.scenes : []);
+    const currentSocial = latestAssetsRef.current?.socials?.[sIdx] || s;
+    if (!currentSocial) return;
+    const slides =
+      currentSocial.slides && currentSocial.slides.length > 0
+        ? currentSocial.slides
+        : currentSocial.scenes && currentSocial.scenes.length > 0
+          ? currentSocial.scenes
+          : s?.slides && s.slides.length > 0
+            ? s.slides
+            : s?.scenes || [];
     if (slides.length === 0) {
       toast({ variant: 'destructive', title: 'Sin contenido', description: 'Primero genera el desglose de escenas antes de renderizar.' });
       return;
@@ -300,8 +350,19 @@ export function TemplateEditor({
     setJobProgress(prev => ({ ...prev, [sIdx]: { progress: 0, stage: 'Iniciando...' } }));
 
     try {
-      const accessToken = await ensureGoogleToken();
-      if (!accessToken) throw new Error('Se requiere acceso a Drive para generar videos.');
+      const pNotes = currentSocial.production_notes || s.production_notes || {};
+      const hasInfographic = pieceContainsInfographic(currentSocial);
+      const desktopApi = getFastoriaDesktop();
+
+      if (hasInfographic && !desktopApi) {
+        throw new Error(
+          'La exportación MP4 de Infografías Animadas es exclusiva de Fastoria Studio Desktop. Descargá y abrí la aplicación de escritorio para renderizar gratis y subir directo a tu Drive.',
+        );
+      }
+
+      setJobProgress(prev => ({ ...prev, [sIdx]: { progress: 2, stage: 'Verificando conexión con Google Drive...' } }));
+      const accessToken = await ensureGoogleToken({ verifyConnectivity: true });
+      if (!accessToken) throw new Error('Se requiere conexión activa con Google Drive antes de generar el video o la infografía.');
 
       // Limpiar videos previos de Drive antes de regenerar
       const oldDriveId = s.production_notes?.video_drive_id;
@@ -328,8 +389,6 @@ export function TemplateEditor({
       const { initializeFirebase } = await import('@/firebase');
       const { ref, uploadBytes, getDownloadURL } = await import('firebase/storage');
       const { storage } = initializeFirebase();
-      const currentSocial = generatedAssets?.socials?.[sIdx] || s;
-      const pNotes = currentSocial.production_notes || s.production_notes || {};
       const selectedCourse = courses?.find((c: any) => c.id === selectedCourseId);
       const effectivePalette = resolveVideoBrandPalette(
         pNotes.brandPaletteId,
@@ -345,24 +404,205 @@ export function TemplateEditor({
         outline: effectivePalette.outline
       } : (pNotes.brandColors || null);
       
+      const infographicBrand =
+        pNotes.infographic_brand ||
+        resolveInfographicBrandFromSystem({
+          visualStyleId: pNotes.campaign_infographic_style_id || pNotes.infographic_style_id,
+          brandName: pNotes.infographic_brand_name,
+          profile,
+          course: selectedCourse,
+          fallbackBrandColors: resolvedBrandColors,
+        });
+      const infographicAspect = resolveInfographicAspectRatioForSocial(s);
+
+      const uploadDataImageIfNeeded = async (rawUrl: string | undefined, tag: string): Promise<string | undefined> => {
+        if (!rawUrl) return rawUrl;
+        if (!rawUrl.startsWith('data:')) return rawUrl;
+        try {
+          const blob = await fetch(rawUrl).then((r) => r.blob());
+          const snap = await uploadBytes(
+            ref(storage, `courses/${selectedCourseId}/assets/${tag}_${sIdx}_${Date.now()}.jpg`),
+            blob,
+          );
+          return getDownloadURL(snap.ref);
+        } catch (upErr) {
+          console.warn(`[TemplateEditor] Falló subida a Storage de ${tag}, manteniendo data URI local:`, upErr);
+          return rawUrl;
+        }
+      };
+
+      const sharedPieceBg = await uploadDataImageIfNeeded(
+        pNotes.shared_background_image_url ||
+          slides.find((it: any) => it?.infographicSpec?.backgroundImageUrl)?.infographicSpec?.backgroundImageUrl,
+        'info_shared_bg',
+      );
+      const infoRoles = resolveNarrativeRolesForSequence(slides.length || 1);
+
       const resolvedScenes = await Promise.all(slides.map(async (sl: any, i: number) => {
+        const isInfographicScene =
+          pNotes.video_engine === 'infographic' ||
+          sl.sceneType === 'infographic' ||
+          Boolean(sl.infographicSpec);
         let imageUrl = sl.imageUrl || '';
-        if (imageUrl.startsWith('data:')) {
+        if (!isInfographicScene && imageUrl.startsWith('data:')) {
           const blob = await fetch(imageUrl).then(r => r.blob());
           const snap = await uploadBytes(ref(storage, `courses/${selectedCourseId}/assets/slide_${sIdx}_${i}_${Date.now()}.jpg`), blob);
           imageUrl = await getDownloadURL(snap.ref);
         }
-        return {
+        let resolvedInfographicSpec =
+          sl.infographicSpec ||
+          (isInfographicScene
+            ? createDefaultInfographicSpec(pNotes.infographic_archetype || 'hero_spotlight', {
+                hook: sl.text || currentSocial.hook || 'Construí tu sistema paso a paso',
+                heroImageUrl: sl.imageUrl || selectedCourse?.imageUrl || selectedCourse?.heroImage || '',
+                backgroundImageUrl: sharedPieceBg || '',
+              })
+            : undefined);
+        if (isInfographicScene && resolvedInfographicSpec) {
+          const rawBg = pNotes.video_engine === 'infographic'
+            ? (sharedPieceBg || resolvedInfographicSpec.backgroundImageUrl)
+            : resolvedInfographicSpec.backgroundImageUrl;
+          const bgUrl = await uploadDataImageIfNeeded(rawBg, `info_bg_${i}`);
+          const heroUrl = await uploadDataImageIfNeeded(resolvedInfographicSpec.heroImageUrl, `info_hero_${i}`);
+          const role = pNotes.video_engine === 'infographic' ? infoRoles[i] : resolvedInfographicSpec.sceneRole;
+          resolvedInfographicSpec = {
+            ...resolvedInfographicSpec,
+            ...(role ? { sceneRole: role } : {}),
+            ...(pNotes.video_engine === 'infographic' && slides.length > 1
+              ? { sceneIndex: i + 1, sceneTotal: slides.length }
+              : {}),
+            ...(bgUrl ? { backgroundImageUrl: bgUrl } : {}),
+            ...(pNotes.shared_background_overlay !== undefined
+              ? { backgroundOverlayOpacity: pNotes.shared_background_overlay }
+              : {}),
+            ...(pNotes.shared_show_logo !== undefined
+              ? { showLogo: Boolean(pNotes.shared_show_logo) }
+              : {}),
+            ...(heroUrl ? { heroImageUrl: heroUrl } : {}),
+          };
+        }
+          const voiceoverForSlide =
+            sl.voiceover ||
+            (i === 0 && !slides.some((item: any) => Boolean(item?.voiceover))
+              ? pNotes.voiceover || s.voiceover || ''
+              : '');
+          return {
+          sceneType: (isInfographicScene ? 'infographic' : 'image') as 'image' | 'infographic',
+          infographicSpec: resolvedInfographicSpec,
+          infographicBrand: isInfographicScene ? infographicBrand : undefined,
+          infographicAspectRatio: isInfographicScene ? infographicAspect : undefined,
           imageUrl,
-          text: sl.text || '',
+          text: sl.text || resolvedInfographicSpec?.hook || '',
           subtitle: sl.subtitle || '',
           watermark: sl.watermark || pNotes.watermark_text || '@felizdeemprender',
-          voiceover: sl.voiceover || '',
+          voiceover: voiceoverForSlide,
+          voiceAudioUrl: sl.voiceAudioUrl || undefined,
           segment_label: sl.segment || 'VALOR',
-          duration: Math.max(Number(sl.duration) || 4.5, 2.5)
+          duration: Math.max(Number(resolvedInfographicSpec?.durationSec || sl.duration) || 4.5, 2.5)
         };
       }));
       const jobId = `job_${selectedCourseId}_${sIdx}_${Date.now()}`;
+
+      const pieceLanguage =
+        s.language ||
+        pNotes.language ||
+        latestAssetsRef.current?.language ||
+        generatedAssets?.language ||
+        'es-AR';
+      const activeAdnObj = dynamicAdns[pNotes.adnId || '01_CINEMA'] || {};
+      const effectiveVoiceId = resolveEffectiveVoiceForPiece(
+        pNotes.voice_id,
+        pieceLanguage,
+        sIdx,
+        Boolean(pNotes.voice_manual),
+      );
+      const effectiveAudioUrl =
+        pNotes.audio_url ||
+        activeAdnObj?.background_music_url ||
+        activeAdnObj?.default_blueprint?.background_music_url ||
+        undefined;
+
+      // ── RUTA LOCAL (Fastoria Studio Desktop — 0 créditos, subida directa a Drive) ──
+      if (desktopApi) {
+        const hasInfographicInPiece =
+          pNotes.video_engine === 'infographic' ||
+          resolvedScenes.some((sc: any) => sc?.sceneType === 'infographic');
+        const resolution: string = hasInfographicInPiece
+          ? getInfographicResolution(infographicAspect)
+          : getSocialResolution(s.platform, s.type);
+        const format: DesktopRenderPayload['format'] = hasInfographicInPiece
+          ? getInfographicDesktopFormat(infographicAspect)
+          : resolution === '1080x1350'
+            ? 'portrait'
+            : resolution === '1080x1080'
+              ? 'square'
+              : resolution === '1920x1080'
+                ? 'horizontal'
+                : 'vertical';
+
+        const unsubscribe = desktopApi.onRenderProgress((evt) => {
+          if (evt.jobId !== jobId) return;
+          setJobProgress((prev) => ({
+            ...prev,
+            [sIdx]: { progress: evt.progress, stage: evt.stage },
+          }));
+        });
+
+        try {
+          const localResult = await desktopApi.renderCampaignPiece({
+            jobId,
+            renderOrigin: window.location.origin,
+            resolution,
+            format,
+            adnConfig: activeAdnObj,
+            brandColors: resolvedBrandColors,
+            audioUrl: effectiveAudioUrl,
+            audioDuration: pNotes.audio_duration,
+            enable_tts: pNotes.enable_tts !== false,
+            voice_id: effectiveVoiceId,
+            audioEffect: pNotes.audio_effect || 'auto',
+            isCarousel: s.type === 'carousel',
+            platform: s.platform,
+            marketingName: s.marketingName || 'Pieza_Fastoria',
+            campaignTitle: selectedCourse?.title || 'Campañas Fastoria',
+            googleToken: accessToken,
+            scenes: resolvedScenes,
+          });
+
+          if (!localResult.success || !localResult.videoUrl) {
+            throw new Error(localResult.error || 'El render local en Fastoria Studio Desktop falló.');
+          }
+
+          setRenderedVideos((prev) => ({ ...prev, [sIdx]: localResult.videoUrl! }));
+          const baseAssets = latestAssetsRef.current || generatedAssets;
+          const newSocials = [...(baseAssets?.socials || [])];
+          newSocials[sIdx] = {
+            ...(newSocials[sIdx] || currentSocial),
+            production_notes: {
+              ...pNotes,
+              voice_id: effectiveVoiceId,
+              ...(effectiveAudioUrl ? { audio_url: effectiveAudioUrl } : {}),
+              video_url: localResult.videoUrl,
+              video_drive_id: localResult.videoDriveId,
+              video_download_url: localResult.videoDownloadUrl,
+              rendered_mode: 'desktop_local',
+            },
+            slides: resolvedScenes,
+          };
+          const nextAssets = { ...baseAssets, socials: newSocials };
+          latestAssetsRef.current = nextAssets;
+          await onSave(nextAssets, true);
+          toast({
+            title: 'Render Local Completado',
+            description: 'MP4 generado en tu equipo (0 créditos) y subido a Google Drive.',
+          });
+          setIsRenderingVideo(null);
+          setJobProgress((prev) => ({ ...prev, [sIdx]: { progress: 100, stage: 'Completado en local' } }));
+          return;
+        } finally {
+          unsubscribe();
+        }
+      }
 
       // ── ENCOLAR el job (responde en ~100ms) ──────────────────────────────
       const res = await fetch('/api/video/render-v2', {
@@ -374,10 +614,11 @@ export function TemplateEditor({
           resolution: getSocialResolution(s.platform, s.type),
           googleToken: accessToken,
           platform: s.platform,
-          audioUrl: pNotes.audio_url,
+          audioUrl: effectiveAudioUrl,
           audioDuration: pNotes.audio_duration,
           enable_tts: pNotes.enable_tts !== false,
-          voice_id: pNotes.voice_id || 'mateo',
+          voice_id: effectiveVoiceId,
+          language: pieceLanguage,
           voiceover: (s.slides?.some((sl: any) => sl.voiceover)) ? '' : (pNotes.voiceover || s.voiceover || ''),
           audioEffect: pNotes.audio_effect || 'auto',
           adnId: pNotes.adnId || '01_CINEMA',
@@ -414,9 +655,10 @@ export function TemplateEditor({
 
             setRenderedVideos(prev => ({ ...prev, [sIdx]: result.webViewLink }));
 
-            const newSocials = [...generatedAssets.socials];
+            const baseAssets = latestAssetsRef.current || generatedAssets;
+            const newSocials = [...(baseAssets?.socials || [])];
             newSocials[sIdx] = {
-              ...newSocials[sIdx],
+              ...(newSocials[sIdx] || currentSocial),
               production_notes: {
                 ...pNotes,
                 video_url: result.webViewLink,
@@ -425,7 +667,9 @@ export function TemplateEditor({
               },
               slides: resolvedScenes
             };
-            await onSave({ ...generatedAssets, socials: newSocials }, true);
+            const nextAssets = { ...baseAssets, socials: newSocials };
+            latestAssetsRef.current = nextAssets;
+            await onSave(nextAssets, true);
             toast({ title: 'Video Listo ', description: 'El video ya está disponible en tu panel.' });
             setIsRenderingVideo(null);
             setJobProgress(prev => ({ ...prev, [sIdx]: { progress: 100, stage: 'Completado' } }));
@@ -451,6 +695,58 @@ export function TemplateEditor({
     }
   };
 
+
+  const handleBatchGenerateLocal = async (includeAlreadyRendered = false) => {
+    const desktopApi = getFastoriaDesktop();
+    if (!desktopApi) return;
+    const socialsList: any[] = generatedAssets?.socials || [];
+    const queue = socialsList
+      .map((item, idx) => ({ item, idx }))
+      .filter(({ item, idx }) => {
+        const engine = item?.production_notes?.video_engine || 'ffmpeg';
+        if (engine === 'prompt' || engine === 'omni' || engine === 'long') return false;
+        const slides = (item?.slides?.length ? item.slides : item?.scenes) || [];
+        if (slides.length === 0) return false;
+        const existingUrl = renderedVideos[idx] || item?.production_notes?.video_url;
+        return includeAlreadyRendered ? true : !existingUrl;
+      });
+
+    if (queue.length === 0) {
+      toast({ title: 'Sin piezas pendientes', description: 'Todas las piezas de video ya están renderizadas.' });
+      return;
+    }
+
+    try {
+      // Constatar conectividad real con Google Drive ANTES de renderizar el lote
+      const verifiedToken = await ensureGoogleToken({ verifyConnectivity: true });
+      if (!verifiedToken) {
+        throw new Error('No se pudo constatar conexión con Google Drive antes de iniciar el lote.');
+      }
+      for (let qIdx = 0; qIdx < queue.length; qIdx++) {
+        const { idx } = queue[qIdx];
+        const freshItem = latestAssetsRef.current?.socials?.[idx] || queue[qIdx].item;
+        setBatchLocalProgress({
+          current: qIdx + 1,
+          total: queue.length,
+          currentName: freshItem.marketingName || `Pieza ${idx + 1}`,
+        });
+        await handleGenerateVideo(freshItem, idx);
+      }
+      toast({
+        title: 'Lote de Campaña Completado',
+        description: `Se procesaron ${queue.length} piezas en local (0 créditos) y se subieron a Google Drive.`,
+      });
+    } catch (batchErr: any) {
+      toast({
+        variant: 'destructive',
+        title: 'Conexión con Google Drive requerida',
+        description: batchErr?.message || 'No se pudo verificar conectividad con Google Drive.',
+      });
+    } finally {
+      setBatchLocalProgress(null);
+    }
+  };
+
   const handleGenerateVideoIA = async (s: any, sIdx: number) => {
     if (!s) return;
     const courseId = selectedCourseId || 'global';
@@ -460,8 +756,8 @@ export function TemplateEditor({
     setJobProgress(prev => ({ ...prev, [sIdx]: { progress: 0, stage: 'En cola...' } }));
 
     try {
-      const accessToken = await ensureGoogleToken();
-      if (!accessToken) throw new Error('Se requiere acceso a Drive para guardar el video.');
+      const accessToken = await ensureGoogleToken({ verifyConnectivity: true });
+      if (!accessToken) throw new Error('Se requiere conexión activa con Google Drive para guardar el video.');
 
       const typeToFormat: Record<string, string> = {
         story: '9:16',
@@ -471,7 +767,7 @@ export function TemplateEditor({
         carousel: '4:5'
       };
       const formato = typeToFormat[s.type] || '9:16';
-      const currentSocial = generatedAssets?.socials?.[sIdx] || s;
+      const currentSocial = latestAssetsRef.current?.socials?.[sIdx] || s;
       const pNotes = currentSocial.production_notes || s.production_notes || {};
       const selectedCourse = courses?.find((c: any) => c.id === selectedCourseId);
       const effectivePalette = resolveVideoBrandPalette(
@@ -574,6 +870,7 @@ export function TemplateEditor({
     }
   };
 
+
   // Generar video largo (AI Video API long-video, 4–180s en un solo request)
   const handleGenerateLongVideo = async (s: any, sIdx: number) => {
     if (!s) return;
@@ -582,11 +879,11 @@ export function TemplateEditor({
     setJobProgress(prev => ({ ...prev, [sIdx]: { progress: 0, stage: 'En cola...' } }));
 
     try {
-      const accessToken = await ensureGoogleToken();
-      if (!accessToken) throw new Error('Se requiere acceso a Drive para guardar el video.');
+      const accessToken = await ensureGoogleToken({ verifyConnectivity: true });
+      if (!accessToken) throw new Error('Se requiere conexión activa con Google Drive para guardar el video.');
 
       const formato = mapAssetTypeToFormato(s.type);
-      const currentSocial = generatedAssets?.socials?.[sIdx] || s;
+      const currentSocial = latestAssetsRef.current?.socials?.[sIdx] || s;
       const pNotes = currentSocial.production_notes || s.production_notes || {};
       const selectedCourse = courses?.find((c: any) => c.id === selectedCourseId);
       const effectivePalette = resolveVideoBrandPalette(
@@ -700,6 +997,7 @@ export function TemplateEditor({
     }
   };
 
+
   // Generar prompt afinado por ADN + escenas reales para editores externos (Seedance, Veo, Runway, Pika, Wan)
   const handleGeneratePrompt = async (s: any, sIdx: number) => {
     if (!s) return;
@@ -709,7 +1007,7 @@ export function TemplateEditor({
 
     try {
       const formato = mapAssetTypeToFormato(s.type);
-      const currentSocial = generatedAssets?.socials?.[sIdx] || s;
+      const currentSocial = latestAssetsRef.current?.socials?.[sIdx] || s;
       const pNotes = currentSocial.production_notes || s.production_notes || {};
       const selectedCourse = courses?.find((c: any) => c.id === selectedCourseId);
       const effectivePalette = resolveVideoBrandPalette(
@@ -812,6 +1110,7 @@ export function TemplateEditor({
     }
   };
 
+
   // Mapear tipo de asset → formato del circuito (/api/video/generate)
   const mapAssetTypeToFormato = (type: string): string => {
     switch (type) {
@@ -880,7 +1179,9 @@ export function TemplateEditor({
         }
       };
 
-      const newAssets = { ...generatedAssets, socials: newSocials };
+      const baseAssets = latestAssetsRef.current || generatedAssets;
+      const newAssets = { ...baseAssets, socials: newSocials };
+      latestAssetsRef.current = newAssets;
       await onSave(newAssets, true);
       toast({ title: 'PDF Generado', description: 'El documento de LinkedIn está listo.' });
     } catch (err: any) {
@@ -981,6 +1282,152 @@ export function TemplateEditor({
       const mentorUid = profile?.uid || (courses?.find((c: any) => c.id === selectedCourseId) as any)?.mentorId || '';
       const mentorRole = profile?.role || (profile?.isMentor ? 'mentor' : (profile?.isAdmin ? 'admin' : 'mentor'));
       const pieceLanguage = variant.language || coordinationPlan?.language || courses?.find((c: any) => c.id === selectedCourseId)?.language || 'es-AR';
+
+      // Rama dedicada para Infografías Animadas HTML: usa /api/infographics/generate-content y carga gancho, cuerpo y escenas infográficas
+      if (channel === 'socials' && variant.production_notes?.video_engine === 'infographic') {
+        const idToken = await authUser?.getIdToken?.();
+        if (!idToken) {
+          throw new Error('Iniciá sesión para generar contenido infográfico con IA.');
+        }
+        const existingSlides = (variant.slides?.length ? variant.slides : variant.scenes) || [];
+        const sceneCount = Math.max(1, Math.min(5, existingSlides.length || 1));
+        const existingArchetypes = existingSlides
+          .slice(0, sceneCount)
+          .map((sl: any) => sl?.infographicSpec?.archetype)
+          .filter(Boolean);
+        const targetArchetype =
+          existingArchetypes[0] ||
+          variant.production_notes?.infographic_archetype ||
+          'hero_spotlight';
+
+        const appOrigin = (
+          process.env.NEXT_PUBLIC_APP_URL ||
+          (typeof window !== 'undefined' ? window.location.origin : 'https://fastoria.com.ar')
+        ).replace(/\/+$/, '');
+        const includeLanding = variant.includeLandingUrl ?? (variant.landingId !== 'mentor');
+        const includeMentor = variant.includeMentorUrl ?? (variant.landingId === 'mentor');
+        const matchedLanding =
+          normalizedLandingsList.find((l) => l.id === variant.landingId) ||
+          normalizedLandingsList[realIndex] ||
+          normalizedLandingsList[0];
+        const rawLandingPath =
+          variant.landingUrl ||
+          matchedLanding?.url ||
+          (blueprintData?.salesPageId ? `/v/${blueprintData.salesPageId}` : '') ||
+          (selectedCourseId ? `/v/${selectedCourseId}` : '');
+        const resolvedLandingUrl =
+          includeLanding && rawLandingPath
+            ? rawLandingPath.startsWith('http')
+              ? rawLandingPath
+              : `${appOrigin}${rawLandingPath.startsWith('/') ? '' : '/'}${rawLandingPath}`
+            : undefined;
+        const resolvedMentorUrl =
+          includeMentor && profile?.username
+            ? `${appOrigin}/tutor/${profile.username}`
+            : undefined;
+
+        const infoRes = await fetch('/api/infographics/generate-content', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${idToken}`,
+          },
+          body: JSON.stringify({
+            courseTitle: selectedCourse?.title || variant.marketingName || 'Programa de formación',
+            landingContext,
+            targetAudience: selectedCourse?.targetAudience || '',
+            funnelPhase: variant.funnelPhase || variant.marketingName || 'Captación y diagnóstico',
+            archetype: targetArchetype,
+            ...(existingArchetypes.length === sceneCount ? { sceneArchetypes: existingArchetypes } : {}),
+            sceneCount,
+            language: pieceLanguage,
+            landingUrl: resolvedLandingUrl,
+            mentorUrl: resolvedMentorUrl,
+          }),
+        });
+        const infoJson = await infoRes.json();
+        if (!infoRes.ok || !infoJson.success || !infoJson.data) {
+          throw new Error(infoJson.error || 'No se pudo redactar la infografía con IA.');
+        }
+
+        const generatedScenes = Array.isArray(infoJson.data.scenes) ? infoJson.data.scenes : [];
+        const fallbackHeroImg = selectedCourse?.imageUrl || selectedCourse?.heroImage || '';
+        const sharedBg =
+          variant.production_notes?.shared_background_image_url ||
+          existingSlides.find((sl: any) => sl?.infographicSpec?.backgroundImageUrl)?.infographicSpec?.backgroundImageUrl ||
+          '';
+        const sharedOverlay = variant.production_notes?.shared_background_overlay;
+        const sharedImgStyle = variant.production_notes?.shared_image_style;
+        const sharedLogo = variant.production_notes?.shared_show_logo;
+        const roles = resolveNarrativeRolesForSequence(generatedScenes.length || 1);
+        const mappedInfoSlides = generatedScenes.map((spec: any, idx: number) => {
+          const prevSpec = existingSlides[idx]?.infographicSpec;
+          const role = roles[idx] || spec.sceneRole || 'standalone';
+          const mergedSpec = {
+            ...spec,
+            sceneRole: role,
+            sceneIndex: generatedScenes.length > 1 ? idx + 1 : undefined,
+            sceneTotal: generatedScenes.length > 1 ? generatedScenes.length : undefined,
+            ...(sharedBg || prevSpec?.backgroundImageUrl
+              ? { backgroundImageUrl: sharedBg || prevSpec?.backgroundImageUrl }
+              : {}),
+            ...(sharedOverlay !== undefined
+              ? { backgroundOverlayOpacity: sharedOverlay }
+              : prevSpec?.backgroundOverlayOpacity !== undefined
+                ? { backgroundOverlayOpacity: prevSpec.backgroundOverlayOpacity }
+                : {}),
+            ...(prevSpec?.heroImageUrl || fallbackHeroImg
+              ? { heroImageUrl: prevSpec?.heroImageUrl || fallbackHeroImg }
+              : {}),
+            ...(sharedImgStyle || prevSpec?.imageStyle
+              ? { imageStyle: sharedImgStyle || prevSpec?.imageStyle }
+              : {}),
+            ...(sharedLogo !== undefined
+              ? { showLogo: Boolean(sharedLogo) }
+              : prevSpec?.showLogo !== undefined
+                ? { showLogo: prevSpec.showLogo }
+                : {}),
+          };
+          return {
+            segment: role === 'hook' || role === 'standalone' ? 'GANCHO' : role === 'cta' ? 'CTA' : 'VALOR',
+            sceneType: 'infographic',
+            infographicSpec: mergedSpec,
+            title: mergedSpec.hook,
+            text: mergedSpec.hook,
+            subtitle: '',
+            watermark: '',
+            voiceover: '',
+            duration: Math.max(3, Math.min(12, Number(mergedSpec.durationSec) || 6)),
+            imageUrl: '',
+          };
+        });
+
+        const baseAssets = latestAssetsRef.current || generatedAssets;
+        const newSocials = [...(baseAssets?.socials || [])];
+        newSocials[index] = {
+          ...(newSocials[index] || variant),
+          language: pieceLanguage,
+          hook: infoJson.data.hook || mappedInfoSlides[0]?.text || '',
+          caption: infoJson.data.caption || '',
+          slides: mappedInfoSlides,
+          scenes: mappedInfoSlides,
+          isGenerated: true,
+          production_notes: {
+            ...(newSocials[index]?.production_notes || variant.production_notes || {}),
+            video_engine: 'infographic',
+            enable_tts: false,
+            infographic_archetype: mappedInfoSlides[0]?.infographicSpec?.archetype || targetArchetype,
+          },
+        };
+        const newAssets = { ...baseAssets, socials: newSocials };
+        latestAssetsRef.current = newAssets;
+        onSave(newAssets, true);
+        toast({
+          title: 'Infografía Generada con IA',
+          description: 'Gancho, cuerpo y estructura visual actualizados y guardados.',
+        });
+        return;
+      }
 
       const breakdown = await generateVariantContent(
         variantWithAdn, 
@@ -1163,6 +1610,8 @@ export function TemplateEditor({
             isGeneratingBreakdown={isGeneratingBreakdown}
             handleGenerateBreakdown={handleGenerateBreakdown}
             handleGenerateVideo={handleGenerateVideo}
+            handleBatchGenerateLocal={handleBatchGenerateLocal}
+            batchLocalProgress={batchLocalProgress}
             handleGenerateVideoIA={handleGenerateVideoIA}
             handleGenerateLongVideo={handleGenerateLongVideo}
             handleGeneratePrompt={handleGeneratePrompt}

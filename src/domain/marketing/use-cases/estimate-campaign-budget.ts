@@ -4,7 +4,7 @@ export const EstimateCampaignBudgetInputSchema = z.object({
   pieceCount: z.number().int().positive(),
   autoGenerateImages: z.boolean().default(true),
   avgScenesPerPiece: z.number().int().min(1).default(4),
-  currentBalance: z.number().nonnegative().default(0),
+  currentBalance: z.number().default(0),
   role: z.string().default('mentor'),
 });
 
@@ -28,6 +28,7 @@ export interface CampaignBudgetEstimate {
 export function estimateCampaignBudget(rawInput: unknown): CampaignBudgetEstimate {
   const parsed = EstimateCampaignBudgetInputSchema.parse(rawInput);
   const { pieceCount, autoGenerateImages, avgScenesPerPiece, currentBalance, role } = parsed;
+  const effectiveBalance = Math.max(0, currentBalance);
 
   const totalImagesEstimated = autoGenerateImages ? pieceCount * avgScenesPerPiece : 0;
 
@@ -40,8 +41,8 @@ export function estimateCampaignBudget(rawInput: unknown): CampaignBudgetEstimat
   const totalCreditsEstimated = Math.round((llmCostEstimated + imageCostEstimated) * 100) / 100;
 
   const isAdmin = role === 'admin';
-  const canAfford = isAdmin || currentBalance >= totalCreditsEstimated;
-  const missingCredits = canAfford ? 0 : Math.round((totalCreditsEstimated - currentBalance) * 100) / 100;
+  const canAfford = isAdmin || effectiveBalance >= totalCreditsEstimated;
+  const missingCredits = canAfford ? 0 : Math.round((totalCreditsEstimated - effectiveBalance) * 100) / 100;
 
   return {
     pieceCount,
@@ -49,7 +50,7 @@ export function estimateCampaignBudget(rawInput: unknown): CampaignBudgetEstimat
     llmCostEstimated,
     imageCostEstimated,
     totalCreditsEstimated,
-    currentBalance,
+    currentBalance: effectiveBalance,
     canAfford,
     missingCredits,
   };

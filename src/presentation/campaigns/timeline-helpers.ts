@@ -77,7 +77,7 @@ export function updateSocialPost(
     if (!e.socialSchedule?.[platform]) return e;
     
     const schedule = { ...e.socialSchedule };
-    const posts = Array.isArray(schedule[platform]) ? [...schedule[platform]] : [];
+    const posts = Array.isArray(schedule[platform]) ? [...schedule[platform]] : [schedule[platform]];
     posts[postIndex] = { ...posts[postIndex], ...updates };
     schedule[platform] = posts;
     
