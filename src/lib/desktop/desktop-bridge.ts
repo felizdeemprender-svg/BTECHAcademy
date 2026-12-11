@@ -20,10 +20,31 @@ export function isAllowedDesktopOrigin(origin: string | undefined | null): boole
 
 export const DEFAULT_DESKTOP_RELEASES_URL =
   process.env.NEXT_PUBLIC_DESKTOP_RELEASES_URL ||
-  'https://github.com/felizdeemprender-svg/BTECHAcademy/releases/latest';
+  'https://firebasestorage.googleapis.com/v0/b/feliz-de-emprender.firebasestorage.app/o/desktop%2FFastoria-Studio-Test-Setup-1.0.0.exe?alt=media&token=fed1aa83-b3cc-4ed9-ba80-261a6a66ce11';
 
 export function getDesktopDownloadUrl(): string {
   return DEFAULT_DESKTOP_RELEASES_URL;
+}
+
+/**
+ * Dispara la descarga directa del instalador .exe de Fastoria Studio Desktop
+ * desde Firebase Storage sin abrir paginas intermedias ni repositorios.
+ */
+export function triggerDesktopDownload(): void {
+  const url = getDesktopDownloadUrl();
+  if (typeof document !== 'undefined') {
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'Fastoria-Studio-Setup-1.0.0.exe';
+    link.rel = 'noopener noreferrer';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    return;
+  }
+  if (typeof window !== 'undefined') {
+    window.location.href = url;
+  }
 }
 
 export interface DesktopSceneInput {

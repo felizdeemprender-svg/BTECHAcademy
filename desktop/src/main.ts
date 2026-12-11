@@ -9,7 +9,21 @@ import {
   type LocalRenderPayload,
 } from './render/local-pipeline';
 
-const DEFAULT_APP_URL = process.env.FASTORIA_APP_URL || 'https://fastoria.com.ar';
+function resolveDefaultAppUrl(): string {
+  if (process.env.FASTORIA_APP_URL) return process.env.FASTORIA_APP_URL;
+  try {
+    const pkgPath = path.join(app.getAppPath(), 'package.json');
+    const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8')) as { fastoriaAppUrl?: string };
+    if (typeof pkg.fastoriaAppUrl === 'string' && pkg.fastoriaAppUrl.trim()) {
+      return pkg.fastoriaAppUrl.trim();
+    }
+  } catch {
+    // fallback a produccion
+  }
+  return 'https://fastoria.com.ar';
+}
+
+const DEFAULT_APP_URL = resolveDefaultAppUrl();
 
 let mainWindow: BrowserWindow | null = null;
 const activeJobs = new Map<string, AbortController>();

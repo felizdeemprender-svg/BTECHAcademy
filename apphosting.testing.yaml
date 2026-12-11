@@ -62,3 +62,8 @@ env:
   - variable: WORKER_SECRET
     secret: WORKER_SECRET
     availability: [RUNTIME]
+
+  # Fastoria Studio Desktop Installer (Firebase Storage - Testing)
+  - variable: NEXT_PUBLIC_DESKTOP_RELEASES_URL
+    value: https://firebasestorage.googleapis.com/v0/b/feliz-de-emprender.firebasestorage.app/o/desktop%2FFastoria-Studio-Test-Setup-1.0.0.exe?alt=media&token=fed1aa83-b3cc-4ed9-ba80-261a6a66ce11
+    availability: [BUILD, RUNTIME]

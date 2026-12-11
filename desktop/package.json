@@ -9,6 +9,7 @@
     "dev:test": "npm run build:ts && cross-env FASTORIA_APP_URL=https://btechacademy-test--feliz-de-emprender.us-central1.hosted.app electron .",
     "start": "npm run build:ts && electron .",
     "build:win": "npm run build:ts && electron-builder --win",
+    "build:win:test": "npm run build:ts && electron-builder --win --config.appId=ar.com.fastoria.studio.test --config.productName=\"Fastoria Studio Testing\" --config.win.artifactName=\"Fastoria-Studio-Test-Setup-${version}.${ext}\" --config.extraMetadata.fastoriaAppUrl=https://btechacademy-test--feliz-de-emprender.us-central1.hosted.app",
     "build:mac": "npm run build:ts && electron-builder --mac",
     "release:win": "npm run build:ts && electron-builder --win --publish always"
   },
@@ -35,6 +36,9 @@
         "to": "fonts"
       }
     ],
+    "directories": {
+      "output": "release"
+    },
     "files": [
       "dist/**/*",
       "package.json"
