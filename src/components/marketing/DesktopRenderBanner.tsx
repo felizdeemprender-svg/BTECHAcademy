@@ -4,8 +4,8 @@ import React, { useEffect, useState } from 'react';
 import { Monitor, Download, CheckCircle2, Cloud } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
-  getDesktopDownloadUrl,
   getFastoriaDesktop,
+  triggerDesktopDownload,
   type DesktopCapabilities,
 } from '@/lib/desktop/desktop-bridge';
 
@@ -87,10 +87,10 @@ export function DesktopRenderBanner({ hasInfographic, className = '' }: DesktopR
         variant={hasInfographic ? 'default' : 'outline'}
         size="sm"
         className="shrink-0 h-9 rounded-lg text-xs font-semibold gap-1.5"
-        onClick={() => window.open(getDesktopDownloadUrl(), '_blank', 'noopener,noreferrer')}
+        onClick={() => triggerDesktopDownload()}
       >
         <Download className="h-3.5 w-3.5" />
-        Descargar App
+        Descargar .exe
       </Button>
     </div>
   );

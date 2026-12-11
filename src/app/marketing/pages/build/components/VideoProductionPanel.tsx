@@ -21,9 +21,9 @@ import { VideoPromptModal, EDITOR_NAMES } from './VideoPromptModal';
 import { getSystemVideoPalettes, getAllVideoBrandPalettes, resolveVideoBrandPalette } from '@/lib/video/brand-palettes';
 import { DesktopRenderBanner } from '@/components/marketing/DesktopRenderBanner';
 import {
-  getDesktopDownloadUrl,
   isFastoriaDesktopAvailable,
   pieceContainsInfographic,
+  triggerDesktopDownload,
 } from '@/lib/desktop/desktop-bridge';
 import { resolveEffectiveVoiceForPiece } from '@/lib/languages';
 
@@ -594,7 +594,7 @@ export function VideoProductionPanel({
               {hasInfographic && !isDesktopApp ? (
                 <Button
                   className="w-full h-12 rounded-xl bg-primary hover:bg-primary/90 text-white font-bold uppercase tracking-wider text-xs gap-3"
-                  onClick={() => window.open(getDesktopDownloadUrl(), '_blank', 'noopener,noreferrer')}
+                  onClick={() => triggerDesktopDownload()}
                 >
                   <Download className="h-5 w-5" /> Descargar Fastoria Studio Desktop para exportar Infografía
                 </Button>
@@ -683,7 +683,7 @@ export function VideoProductionPanel({
                onClick={() => {
                  setShowConfirm(false);
                  if (hasInfographic && !isDesktopApp) {
-                   window.open(getDesktopDownloadUrl(), '_blank', 'noopener,noreferrer');
+                   triggerDesktopDownload();
                    return;
                  }
                  if (videoEngine === 'omni') onGenerateVideoIA(s, sIdx);
