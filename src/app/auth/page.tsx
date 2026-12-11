@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import { Sparkles, AlertCircle, Loader2, Globe, ShieldCheck, ShieldAlert, Copy, Cookie, ArrowRight } from 'lucide-react';
 import { useAuth } from '@/components/auth-context';
+import { getFastoriaDesktop } from '@/lib/desktop/desktop-bridge';
 import { useToast } from '@/hooks/use-toast';
 
 // Fallback for Alert components if local import fails
@@ -22,9 +23,10 @@ export default function AuthPage() {
   const [popupLostError, setPopupLostError] = useState(false);
   const [mounted, setMounted] = useState(false);
   
-  const { 
-    loginWithGoogle, 
-    loginWithGoogleRedirect, 
+  const {
+    loginWithGoogle,
+    loginWithGoogleRedirect,
+    loginWithCustomToken,
     user,
     isLoading: authLoading,
     isRedirecting
@@ -59,6 +61,22 @@ export default function AuthPage() {
     setPopupLostError(false);
     
     try {
+      const desktopApi = getFastoriaDesktop();
+      if (desktopApi?.authenticateWithBrowser) {
+        const { customToken, googleToken } = await desktopApi.authenticateWithBrowser();
+        if (googleToken) {
+          try {
+            localStorage.setItem('evo_google_token', googleToken);
+            localStorage.setItem('evo_google_token_expiry', String(Date.now() + 3300000));
+          } catch {
+            // ignore storage errors
+          }
+        }
+        await loginWithCustomToken(customToken);
+        toast({ title: 'Bienvenido', description: 'Sesión vinculada con Fastoria Studio Desktop.' });
+        return;
+      }
+
       await loginWithGoogle();
       toast({ title: 'Bienvenido', description: 'Has iniciado sesión con Google Workspace.' });
     } catch (error: any) {

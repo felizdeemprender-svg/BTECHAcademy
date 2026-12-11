@@ -44,7 +44,23 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
-import { SUPPORTED_LANGUAGES, SupportedLanguage } from '@/lib/languages';
+import { SUPPORTED_LANGUAGES, SupportedLanguage, resolveDefaultVoiceForLanguage } from '@/lib/languages';
+import {
+  CAMPAIGN_FIVE_VARIANTS,
+  createDefaultInfographicSpec,
+  extractTutorBrands,
+  INFOGRAPHIC_ARCHETYPES,
+  INFOGRAPHIC_ASPECT_RATIOS,
+  INFOGRAPHIC_IMAGE_STYLE_META,
+  InfographicArchetype,
+  InfographicAspectRatio,
+  InfographicImageStyle,
+  resolveDefaultArchetypeForPhase,
+  resolveDefaultReelSequence,
+  resolveInfographicBrandFromSystem,
+} from '@/domain/infographics/types';
+import { getLandingStyle, LANDING_STYLES } from '@/lib/landing-styles';
+import { InfographicStage } from '@/components/infographics/InfographicStage';
 import type { CoordinationOutput } from '@/ai/flows/generate-coordination-plan';
 import {
   publishCampaign,
@@ -127,7 +143,7 @@ function OrchestratorContent() {
 
   /* ── State: steps ── */
   const [step, setStep] = useState(1);
-  const totalSteps = 4;
+  const totalSteps = 5;
 
   /* ── State: Step 1 — Briefing ── */
   const [selectedCourseId, setSelectedCourseId] = useState<string | null>(null);
@@ -135,6 +151,14 @@ function OrchestratorContent() {
   const [targetAudience, setTargetAudience] = useState('');
   const [campaignMission, setCampaignMission] = useState<'venta' | 'autoridad' | 'lanzamiento' | 'leads'>('lanzamiento');
   const [language, setLanguage] = useState<SupportedLanguage>('es-AR');
+  const [infographicsMode, setInfographicsMode] = useState<'off' | 'auto' | 'priority'>('off');
+  const [infographicStyleId, setInfographicStyleId] = useState<string>('editorial');
+  const [infographicBrandName, setInfographicBrandName] = useState<string>('');
+  const [infographicReelScenes, setInfographicReelScenes] = useState<number>(3);
+  const [infographicImageStyle, setInfographicImageStyle] = useState<InfographicImageStyle>('realistic');
+  const [previewInfoVariant, setPreviewInfoVariant] = useState<InfographicArchetype>('hero_spotlight');
+  const [previewInfoAspect, setPreviewInfoAspect] = useState<InfographicAspectRatio>('9:16');
+  const [previewInfoStageIdx, setPreviewInfoStageIdx] = useState<number>(0);
   const [strategicSegments, setStrategicSegments] = useState(STRATEGIC_SEGMENTS);
   const [isGeneratingSegments, setIsGeneratingSegments] = useState(false);
   /* ── State: Step 3 — Identidad Visual, ADN y Marcas ── */
@@ -188,6 +212,9 @@ function OrchestratorContent() {
       if (!targetAudience) setTargetAudience(`Público interesado en ${selectedCourse.title}. ${selectedCourse.description || ''}`);
       if (selectedCourse.language) {
         setLanguage(selectedCourse.language as SupportedLanguage);
+      }
+      if ((selectedCourse as any).styleId && LANDING_STYLES.some((st) => st.id === (selectedCourse as any).styleId)) {
+        setInfographicStyleId((selectedCourse as any).styleId);
       }
       
       // Auto-generar segmentos estratégicos con IA
@@ -460,17 +487,59 @@ function OrchestratorContent() {
     try {
       const token = await getToken();
 
+      const campaignInfographicBrand = resolveInfographicBrandFromSystem({
+        visualStyleId: infographicStyleId,
+        brandName: infographicBrandName || undefined,
+        profile,
+        course: selectedCourse,
+        fallbackBrandColors:
+          infographicBrandName || selectedPaletteId === 'adn'
+            ? null
+            : {
+                primary: brandPrimary,
+                accent: brandAccent,
+                secondary: '#FFFFFF',
+              },
+      });
+
+      let skeletonCounter = 0;
+      let infographicCounter = 0;
+      const usedInfographicVariants = new Set<string>();
       const videoSkeletons = coordinationPlan.timeline.flatMap((event, idx) => {
         if (!event.socialSchedule) return [];
         return Object.entries(event.socialSchedule).flatMap(([platform, scheduleData]) => {
           const posts = Array.isArray(scheduleData) ? scheduleData : [scheduleData];
           return posts.map((post, postIndex) => {
+            const currentPieceIdx = skeletonCounter++;
+            const autoVoiceForPiece = resolveDefaultVoiceForLanguage(language, currentPieceIdx);
             const formatLow = (post.format || '').toLowerCase();
             let assetType = 'story';
             if (platform === 'youtube') assetType = 'landscape';
             else if (platform === 'linkedin') assetType = (formatLow === 'document' || formatLow === 'carousel') ? 'carousel' : 'square';
             else if (formatLow === 'carousel') assetType = 'carousel';
             else if (formatLow === 'feed' || formatLow === 'post') assetType = 'portrait_post';
+
+            const supportsInfographic =
+              assetType === 'story' || assetType === 'short_video' || assetType === 'portrait_post';
+            const explicitMode = (post as any).productionMode as 'video' | 'infographic' | undefined;
+            const useInfographic =
+              supportsInfographic &&
+              (explicitMode
+                ? explicitMode === 'infographic'
+                : infographicsMode === 'priority' ||
+                  (infographicsMode === 'auto' && currentPieceIdx % 2 === 1));
+            let autoArchetype: ReturnType<typeof resolveDefaultArchetypeForPhase> | undefined = undefined;
+            if (useInfographic) {
+              const infoIdx = infographicCounter++;
+              const phaseSuggestion = resolveDefaultArchetypeForPhase(event.phase, infoIdx);
+              if (usedInfographicVariants.size < CAMPAIGN_FIVE_VARIANTS.length && usedInfographicVariants.has(phaseSuggestion)) {
+                autoArchetype =
+                  CAMPAIGN_FIVE_VARIANTS.find((v) => !usedInfographicVariants.has(v)) || phaseSuggestion;
+              } else {
+                autoArchetype = phaseSuggestion;
+              }
+              usedInfographicVariants.add(autoArchetype);
+            }
             
             let aspectFraming = '9:16';
             if (assetType === 'landscape') aspectFraming = '16:9';
@@ -480,10 +549,29 @@ function OrchestratorContent() {
             const aspectFramingFinal = aspectFraming;
             const nameSuffix = posts.length > 1 ? ` #${postIndex + 1}` : '';
             
+            const isStoryFormat =
+              formatLow.includes('story') || formatLow.includes('historia');
+            const infoSceneCount = useInfographic
+              ? isStoryFormat
+                ? 1
+                : Math.max(1, Math.min(5, infographicReelScenes || 3))
+              : 1;
+            const infoSceneArchetypes =
+              useInfographic && autoArchetype
+                ? [
+                    autoArchetype,
+                    ...resolveDefaultReelSequence(5).filter((a) => a !== autoArchetype),
+                  ].slice(0, infoSceneCount)
+                : undefined;
+
             return {
               platform: platform,
               type: assetType,
+              language: language,
               adnId: selectedAdnId,
+              landingId: selectedCourseId,
+              landingUrl: `/v/${selectedCourseId}`,
+              includeLandingUrl: true,
               marketingName: `Día ${event.day}: ${event.phase} (${platform} - ${post.format || 'feed'})${nameSuffix}`,
               caption: '',
               hook: '',
@@ -494,14 +582,16 @@ function OrchestratorContent() {
               format: post.format,
               videoName: post.videoName,
               time: post.time,
+              ...(useInfographic && sampleImageUrl ? { productImageUrl: sampleImageUrl } : {}),
               designTokens: {
                 accent: brandAccent,
                 primary: brandPrimary,
                 surface: '#eedaea',
-                text: '#0a0a0a'
+                text: '#0a0a0a',
+                ...(campaignInfographicBrand.logoUrl ? { logoUrl: campaignInfographicBrand.logoUrl } : {}),
               },
               production_notes: {
-                adnId: selectedAdnId,
+                ...(useInfographic ? {} : { adnId: selectedAdnId }),
                 paletteId: selectedPaletteId,
                 brandColors: {
                   primary: brandPrimary,
@@ -509,8 +599,23 @@ function OrchestratorContent() {
                   secondary: '#FFFFFF'
                 },
                 isLocked: false,
-                enable_tts: true,
-                voice_id: 'mateo',
+                enable_tts: !useInfographic,
+                voice_id: autoVoiceForPiece,
+                language: language,
+                video_engine: useInfographic ? 'infographic' : 'ffmpeg',
+                ...(autoArchetype
+                  ? {
+                      infographic_archetype: autoArchetype,
+                      infographic_scene_count: infoSceneCount,
+                      infographic_scene_archetypes: infoSceneArchetypes,
+                      infographic_style_id: infographicStyleId,
+                      campaign_infographic_style_id: infographicStyleId,
+                      infographic_brand_name: campaignInfographicBrand.brandName,
+                      infographic_brand: campaignInfographicBrand,
+                      shared_image_style: infographicImageStyle,
+                      shared_show_logo: Boolean(campaignInfographicBrand.logoUrl),
+                    }
+                  : {}),
                 framing: aspectFraming
               }
             };
@@ -527,6 +632,10 @@ function OrchestratorContent() {
         strategy: {
           ...coordinationPlan,
           language: language,
+          infographicStyleId:
+            videoSkeletons.some((sk: any) => sk.production_notes?.video_engine === 'infographic')
+              ? infographicStyleId
+              : null,
         },
         startDate: startDate,
         language: language,
@@ -570,7 +679,7 @@ function OrchestratorContent() {
   };
 
   /* ── Stepper indicator ── */
-  const stepLabels = ['Briefing', 'Estrategia IA', 'Estilo y Modismo', 'Lanzamiento'];
+  const stepLabels = ['Briefing', 'Estrategia IA', 'Video ADN y Modismo', 'Infografías Animadas', 'Lanzamiento'];
 
   return (
     <DashboardLayout>
@@ -1248,15 +1357,411 @@ function OrchestratorContent() {
                   onClick={() => setStep(4)}
                   className="w-full h-14 rounded-xl font-bold text-lg"
                 >
-                  Siguiente: Revisar Cronograma y Activar <ArrowRight className="ml-2 h-5 w-5" />
+                  Siguiente: Infografías Animadas (Estilo, Brand y Reels) <ArrowRight className="ml-2 h-5 w-5" />
                 </Button>
               </CardContent>
             </Card>
           </div>
         )}
 
-        {/* ═══════════════════ STEP 4: DIRECTED PRODUCTION & TIMELINE ═══════════════════ */}
-        {step === 4 && coordinationPlan && (
+        {/* ═══════════════════ STEP 4: INFOGRAFÍAS ANIMADAS (ESTILO, BRAND, ARCO CONTINUO Y PREVIEW VIVO) ═══════════════════ */}
+        {step === 4 && coordinationPlan && (() => {
+          const tutorOwnBrands = extractTutorBrands(profile);
+          const activeInfoStyle = getLandingStyle(infographicStyleId) || LANDING_STYLES[0];
+          const styleInfoBrands = activeInfoStyle?.brands || [];
+          const resolvedPreviewBrand = resolveInfographicBrandFromSystem({
+            visualStyleId: infographicStyleId,
+            brandName: infographicBrandName || undefined,
+            profile,
+            course: selectedCourse,
+            fallbackBrandColors:
+              infographicBrandName || selectedPaletteId === 'adn'
+                ? null
+                : { primary: brandPrimary, accent: brandAccent, secondary: '#FFFFFF' },
+          });
+          const previewRole =
+            infographicReelScenes <= 1
+              ? 'standalone'
+              : previewInfoStageIdx === 0
+                ? 'hook'
+                : previewInfoStageIdx === infographicReelScenes - 1
+                  ? 'cta'
+                  : 'body';
+          const previewInfoSpec = createDefaultInfographicSpec(previewInfoVariant, {
+            sceneRole: previewRole,
+            sceneIndex: infographicReelScenes > 1 ? previewInfoStageIdx + 1 : undefined,
+            sceneTotal: infographicReelScenes > 1 ? infographicReelScenes : undefined,
+            hook:
+              previewRole === 'cta'
+                ? `Sumate hoy a ${selectedCourse?.title || 'tu transformación'}`
+                : previewRole === 'body'
+                  ? `Por qué funciona el método de ${selectedCourse?.title || 'este programa'}`
+                  : `Cómo dominar ${selectedCourse?.title || 'tu proyecto'} con un sistema real`,
+            heroImageUrl: sampleImageUrl,
+            imageStyle: infographicImageStyle,
+            showLogo: Boolean(resolvedPreviewBrand.logoUrl),
+            cta: previewRole === 'hook' || previewRole === 'body' ? '' : 'Inscribirme ahora',
+          });
+
+          return (
+            <div className="space-y-6 animate-in fade-in slide-in-from-right-4">
+              <Card className="rounded-xl bg-white border border-border">
+                <CardHeader className="bg-primary/5 p-8 border-b border-border/50">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <CardTitle className="text-xl flex items-center gap-3">
+                        <Sparkles className="h-5 w-5 text-primary" /> 4. Producción de Infografías Animadas
+                      </CardTitle>
+                      <CardDescription className="mt-1">
+                        Definí el estilo único, tu Brand DTCG, el arco narrativo continuo para Reels (1 a 5 escenas) y previsualizá las 5 variantes con tu logo.
+                      </CardDescription>
+                    </div>
+                    <Badge variant="outline" className="text-[10px] font-bold text-primary border-primary/25">
+                      Fastoria Studio Desktop · 0 créditos de render
+                    </Badge>
+                  </div>
+                </CardHeader>
+
+                <CardContent className="p-8 space-y-8">
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                    {/* Columna Izquierda: Configuración integral (7 cols) */}
+                    <div className="lg:col-span-7 space-y-6">
+                      {/* 1. Modo de participación */}
+                      <div className="space-y-2.5">
+                        <Label className="text-[10px] font-black uppercase text-muted-foreground">
+                          1. Participación de Infografías en la Campaña
+                        </Label>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                          {(
+                            [
+                              { id: 'off', title: 'Desactivadas', desc: 'Solo videos ADN clásicos con voz TTS.' },
+                              { id: 'auto', title: 'Mezcla Inteligente', desc: 'Combina videos ADN con Reels y Stories infográficos.' },
+                              { id: 'priority', title: 'Prioridad Infografías', desc: 'Todas las piezas verticales como infografías animadas.' },
+                            ] as const
+                          ).map((opt) => {
+                            const isSelected = infographicsMode === opt.id;
+                            return (
+                              <button
+                                key={opt.id}
+                                type="button"
+                                onClick={() => setInfographicsMode(opt.id)}
+                                className={cn(
+                                  'p-3.5 rounded-xl border text-left transition-colors cursor-pointer',
+                                  isSelected ? 'border-primary bg-primary/5' : 'border-border bg-card hover:border-primary/40',
+                                )}
+                              >
+                                <div className="flex items-center justify-between mb-1">
+                                  <span className={cn('text-xs font-bold', isSelected ? 'text-primary' : 'text-foreground')}>
+                                    {opt.title}
+                                  </span>
+                                  {isSelected && <CheckCircle2 className="h-3.5 w-3.5 text-primary shrink-0" />}
+                                </div>
+                                <p className="text-[10px] text-muted-foreground leading-snug">{opt.desc}</p>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      {infographicsMode !== 'off' && (
+                        <>
+                          {/* 2. Estructura narrativa (Stories 1 escena + Reels 1 a 5 escenas continuas) */}
+                          <div className="space-y-3 pt-4 border-t border-border/60">
+                            <div className="flex items-center justify-between">
+                              <Label className="text-[10px] font-black uppercase text-muted-foreground">
+                                2. Continuidad Narrativa (Reels multi-escena y Stories)
+                              </Label>
+                              <Badge variant="outline" className="text-[10px] font-bold">
+                                Stories: 1 escena · Reels: {infographicReelScenes} {infographicReelScenes === 1 ? 'escena' : 'escenas'}
+                              </Badge>
+                            </div>
+                            <div className="grid grid-cols-5 gap-2">
+                              {[1, 2, 3, 4, 5].map((n) => {
+                                const active = infographicReelScenes === n;
+                                return (
+                                  <button
+                                    key={n}
+                                    type="button"
+                                    onClick={() => {
+                                      setInfographicReelScenes(n);
+                                      setPreviewInfoStageIdx(0);
+                                    }}
+                                    className={cn(
+                                      'p-2.5 rounded-lg border text-center transition-colors cursor-pointer',
+                                      active ? 'border-primary bg-primary/10 text-primary' : 'border-border bg-card text-foreground hover:border-primary/40',
+                                    )}
+                                  >
+                                    <div className="text-sm font-black tabular-nums">{n}</div>
+                                    <div className="text-[9px] text-muted-foreground font-semibold">
+                                      {n === 1 ? 'Única' : n === 3 ? 'Recomendado' : 'Escenas'}
+                                    </div>
+                                  </button>
+                                );
+                              })}
+                            </div>
+                            <p className="text-[10px] text-muted-foreground">
+                              {infographicReelScenes === 1
+                                ? 'Cada pieza infográfica tendrá 1 escena completa (Gancho + Contenido + CTA).'
+                                : `En Reels de ${infographicReelScenes} escenas: Escena 1 abre el gancho sin CTA, las intermedias desarrollan valor/tabla/KPI y solo la escena ${infographicReelScenes} remata con el CTA. Todas comparten el mismo estilo y fondo.`}
+                            </p>
+                          </div>
+
+                          {/* 3. Estilo Visual único de campaña */}
+                          <div className="space-y-3 pt-4 border-t border-border/60">
+                            <Label className="text-[10px] font-black uppercase text-muted-foreground">
+                              3. Estilo Visual Único de Infografías (1 estilo → 5 variantes)
+                            </Label>
+                            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                              {LANDING_STYLES.map((st) => {
+                                const isChosen = infographicStyleId === st.id;
+                                const firstBrand = st.brands?.[0];
+                                const isDark = st.tokens?.themeMode === 'dark' || st.id === 'executive-dark' || st.id === 'tech-b2b' || st.id === 'luxury-serif';
+                                return (
+                                  <button
+                                    key={st.id}
+                                    type="button"
+                                    onClick={() => setInfographicStyleId(st.id)}
+                                    className={cn(
+                                      'p-2.5 rounded-lg border text-left transition-colors cursor-pointer space-y-1.5',
+                                      isChosen ? 'border-primary bg-primary/10' : 'border-border bg-card hover:border-primary/40',
+                                    )}
+                                  >
+                                    <div className="flex items-center justify-between gap-1">
+                                      <div className="flex items-center -space-x-1">
+                                        <span className="w-3.5 h-3.5 rounded-full border border-white" style={{ backgroundColor: isDark ? '#0B1120' : '#FBF7F2' }} />
+                                        <span className="w-3.5 h-3.5 rounded-full border border-white" style={{ backgroundColor: firstBrand?.palette?.primary || '#3B2D86' }} />
+                                        <span className="w-3 h-3 rounded-full border border-white" style={{ backgroundColor: firstBrand?.palette?.accent || '#D97706' }} />
+                                      </div>
+                                      {isChosen && <CheckCircle2 className="h-3.5 w-3.5 text-primary shrink-0" />}
+                                    </div>
+                                    <p className={cn('text-[11px] font-bold leading-tight truncate', isChosen ? 'text-primary' : 'text-foreground')}>
+                                      {st.name}
+                                    </p>
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+
+                          {/* 4. Brands del Tutor + Brands del Estilo + Logo */}
+                          <div className="space-y-3 pt-4 border-t border-border/60">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <Label className="text-[10px] font-black uppercase text-muted-foreground">
+                                4. Brand DTCG del Tutor y Logo
+                              </Label>
+                              <span className="text-[10px] font-semibold text-muted-foreground">
+                                {resolvedPreviewBrand.logoUrl ? 'Logo del tutor detectado y acoplado' : 'Sin logo en perfil (opcional)'}
+                              </span>
+                            </div>
+
+                            {tutorOwnBrands.length > 0 && (
+                              <div className="space-y-1.5">
+                                <span className="text-[9px] font-black uppercase tracking-wider text-primary block">
+                                  Mis Brands (Tutor)
+                                </span>
+                                <div className="flex flex-wrap gap-2">
+                                  {tutorOwnBrands.map((b) => {
+                                    const selected = (infographicBrandName || resolvedPreviewBrand.brandName || '').toLowerCase() === b.name.toLowerCase();
+                                    return (
+                                      <button
+                                        key={`own-${b.name}`}
+                                        type="button"
+                                        onClick={() => setInfographicBrandName(b.name)}
+                                        className={cn(
+                                          'flex items-center gap-2 px-3 py-2 rounded-lg border text-xs font-bold transition-colors cursor-pointer',
+                                          selected ? 'border-primary bg-primary/10 text-primary' : 'border-border bg-card text-foreground hover:border-primary/40',
+                                        )}
+                                      >
+                                        <span className="w-3.5 h-3.5 rounded-full border border-white" style={{ backgroundColor: b.palette?.primary || '#3B2D86' }} />
+                                        <span className="w-3 h-3 rounded-full border border-white -ml-2" style={{ backgroundColor: b.palette?.accent || '#D97706' }} />
+                                        <span>{b.name}</span>
+                                        {selected && <CheckCircle2 className="h-3.5 w-3.5 text-primary" />}
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+                              </div>
+                            )}
+
+                            <div className="space-y-1.5">
+                              <span className="text-[9px] font-black uppercase tracking-wider text-muted-foreground block">
+                                Brands sugeridos de {activeInfoStyle?.name}
+                              </span>
+                              <div className="flex flex-wrap gap-2">
+                                {styleInfoBrands.map((b) => {
+                                  const selected = (infographicBrandName || resolvedPreviewBrand.brandName || '').toLowerCase() === b.name.toLowerCase();
+                                  return (
+                                    <button
+                                      key={`style-${b.name}`}
+                                      type="button"
+                                      onClick={() => setInfographicBrandName(b.name)}
+                                      className={cn(
+                                        'flex items-center gap-2 px-2.5 py-1.5 rounded-lg border text-[11px] font-bold transition-colors cursor-pointer',
+                                        selected ? 'border-primary bg-primary/10 text-primary' : 'border-border bg-card text-foreground hover:border-primary/40',
+                                      )}
+                                    >
+                                      <span className="w-3 h-3 rounded-full border border-white" style={{ backgroundColor: b.palette?.primary || '#3B2D86' }} />
+                                      <span className="w-2.5 h-2.5 rounded-full border border-white -ml-1.5" style={{ backgroundColor: b.palette?.accent || '#D97706' }} />
+                                      <span>{b.name}</span>
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* 5. Estilo de imagen IA */}
+                          <div className="space-y-2 pt-4 border-t border-border/60">
+                            <Label className="text-[10px] font-black uppercase text-muted-foreground">
+                              5. Dirección de Imagen IA (acoplada al Brand)
+                            </Label>
+                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                              {(Object.entries(INFOGRAPHIC_IMAGE_STYLE_META) as [InfographicImageStyle, { label: string }][]).map(([key, meta]) => {
+                                const selected = infographicImageStyle === key;
+                                return (
+                                  <button
+                                    key={key}
+                                    type="button"
+                                    onClick={() => setInfographicImageStyle(key)}
+                                    className={cn(
+                                      'px-3 py-2 rounded-lg border text-xs font-bold text-left transition-colors cursor-pointer',
+                                      selected ? 'border-primary bg-primary/10 text-primary' : 'border-border bg-card text-foreground hover:border-primary/40',
+                                    )}
+                                  >
+                                    {meta.label}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        </>
+                      )}
+                    </div>
+
+                    {/* Columna Derecha: Vista Previa Viva de las 5 Variantes y Arco Narrativo (5 cols) */}
+                    <div className="lg:col-span-5 flex flex-col items-center sticky top-6">
+                      <div className="w-full max-w-[330px] space-y-3">
+                        <div className="flex items-center justify-between px-1">
+                          <span className="text-[10px] font-black uppercase text-muted-foreground flex items-center gap-1.5">
+                            <Eye className="h-3.5 w-3.5 text-primary" /> Preview Infográfico en Vivo
+                          </span>
+                          {infographicReelScenes > 1 && infographicsMode !== 'off' && (
+                            <div className="flex gap-1">
+                              {Array.from({ length: infographicReelScenes }).map((_, idx) => (
+                                <button
+                                  key={idx}
+                                  type="button"
+                                  onClick={() => setPreviewInfoStageIdx(idx)}
+                                  className={cn(
+                                    'px-2 py-0.5 rounded text-[10px] font-bold border transition-colors',
+                                    previewInfoStageIdx === idx
+                                      ? 'bg-primary text-white border-primary'
+                                      : 'bg-card text-muted-foreground border-border',
+                                  )}
+                                >
+                                  E{idx + 1}
+                                </button>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+
+                        {infographicsMode === 'off' ? (
+                          <div className="rounded-xl border border-dashed border-border bg-muted/30 p-8 text-center space-y-2">
+                            <Sparkles className="h-8 w-8 text-muted-foreground/50 mx-auto" />
+                            <p className="text-xs font-bold text-foreground">Infografías desactivadas</p>
+                            <p className="text-[11px] text-muted-foreground">
+                              Activá &quot;Mezcla Inteligente&quot; o &quot;Prioridad Infografías&quot; para previsualizar las 5 variantes con tu Brand y logo.
+                            </p>
+                          </div>
+                        ) : (
+                          <>
+                            <div className="flex flex-wrap gap-1 justify-center">
+                              {INFOGRAPHIC_ARCHETYPES.map((arch) => (
+                                <button
+                                  key={arch.id}
+                                  type="button"
+                                  onClick={() => setPreviewInfoVariant(arch.id)}
+                                  className={cn(
+                                    'px-2 py-1 rounded-md text-[10px] font-bold border transition-colors',
+                                    previewInfoVariant === arch.id
+                                      ? 'bg-primary text-white border-primary'
+                                      : 'bg-card text-muted-foreground border-border hover:text-foreground',
+                                  )}
+                                >
+                                  {arch.label.split(' ')[0]}
+                                </button>
+                              ))}
+                            </div>
+
+                            <div className="flex flex-wrap items-center justify-center gap-1">
+                              {INFOGRAPHIC_ASPECT_RATIOS.map((ratio) => (
+                                <button
+                                  key={ratio.id}
+                                  type="button"
+                                  onClick={() => setPreviewInfoAspect(ratio.id)}
+                                  className={cn(
+                                    'px-2.5 py-0.5 rounded-md text-[10px] font-bold border transition-colors',
+                                    previewInfoAspect === ratio.id
+                                      ? 'bg-foreground text-background border-foreground'
+                                      : 'bg-card text-muted-foreground border-border hover:text-foreground',
+                                  )}
+                                  title={`${ratio.label} (${ratio.resolution})`}
+                                >
+                                  {ratio.shortLabel}
+                                </button>
+                              ))}
+                            </div>
+
+                            <div
+                              className={cn(
+                                'relative mx-auto rounded-xl overflow-hidden border-[8px] border-slate-900 bg-black flex items-center justify-center transition-[width,height] duration-300',
+                                previewInfoAspect === '9:16'
+                                  ? 'w-[296px] h-[514px]'
+                                  : previewInfoAspect === '4:5'
+                                    ? 'w-[316px] h-[391px]'
+                                    : previewInfoAspect === '1:1'
+                                      ? 'w-[316px] h-[316px]'
+                                      : 'w-[376px] h-[218px]',
+                              )}
+                            >
+                              <InfographicStage
+                                spec={previewInfoSpec}
+                                brand={resolvedPreviewBrand}
+                                aspectRatio={previewInfoAspect}
+                                mode="live"
+                                loop={true}
+                                scale={
+                                  previewInfoAspect === '9:16'
+                                    ? 280 / 1080
+                                    : previewInfoAspect === '16:9'
+                                      ? 360 / 1920
+                                      : 300 / 1080
+                                }
+                              />
+                            </div>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col sm:flex-row gap-3">
+                    <Button variant="outline" onClick={() => setStep(3)} className="h-14 rounded-xl font-bold sm:w-44">
+                      <ArrowLeft className="mr-2 h-4 w-4" /> Volver a ADN
+                    </Button>
+                    <Button onClick={() => setStep(5)} className="flex-1 h-14 rounded-xl font-bold text-lg">
+                      Siguiente: Revisar Cronograma y Activar <ArrowRight className="ml-2 h-5 w-5" />
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          );
+        })()}
+
+        {/* ═══════════════════ STEP 5: DIRECTED PRODUCTION & TIMELINE ═══════════════════ */}
+        {step === 5 && coordinationPlan && (
           <div className="space-y-8 animate-in fade-in zoom-in-95 duration-500">
             <Card className="rounded-lg bg-white overflow-hidden border border-border">
               <CardHeader className="bg-primary/5 p-10 border-b border-border relative">
@@ -1266,7 +1771,7 @@ function OrchestratorContent() {
                     <Calendar className="h-8 w-8" />
                   </div>
                   <div>
-                    <CardTitle className="text-2xl font-bold">4. Cronograma y Activación</CardTitle>
+                    <CardTitle className="text-2xl font-bold">5. Cronograma y Activación</CardTitle>
                     <CardDescription className="text-muted-foreground text-sm">
                       Revisa el orden de emisión de tus piezas y confirma el lanzamiento a producción.
                     </CardDescription>
@@ -1287,6 +1792,9 @@ function OrchestratorContent() {
                   onChange={(timeline) => setCoordinationPlan({ ...coordinationPlan, timeline: timeline as any })}
                   allowAdd={false}
                   allowDelete={false}
+                  showProductionMode={true}
+                  defaultInfographicsMode={infographicsMode}
+                  infographicReelScenes={infographicReelScenes}
                 />
 
                 <div className="pt-10 border-t flex flex-col gap-6">

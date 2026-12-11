@@ -59,4 +59,17 @@ describe('Estimate Campaign Budget Use Case', () => {
     expect(result.canAfford).toBe(true);
     expect(result.missingCredits).toBe(0);
   });
+
+  it('normaliza saldo ligeramente negativo sin lanzar ZodError y reporta missingCredits exacto', () => {
+    const result = estimateCampaignBudget({
+      pieceCount: 10,
+      autoGenerateImages: false,
+      currentBalance: -0.0082,
+      role: 'mentor',
+    });
+
+    expect(result.currentBalance).toBe(0);
+    expect(result.canAfford).toBe(false);
+    expect(result.missingCredits).toBe(0.1);
+  });
 });

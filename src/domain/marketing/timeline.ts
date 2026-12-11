@@ -14,6 +14,9 @@ export type VariantIndex = z.infer<typeof VariantIndexSchema>;
 export const ContentFormatSchema = z.enum(['reel', 'story', 'carousel', 'post']);
 export type ContentFormat = z.infer<typeof ContentFormatSchema>;
 
+export const ProductionModeSchema = z.enum(['video', 'infographic']);
+export type ProductionMode = z.infer<typeof ProductionModeSchema>;
+
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 export const SocialPlatformScheduleSchema = z.object({
@@ -21,6 +24,7 @@ export const SocialPlatformScheduleSchema = z.object({
   videoName: z.string().min(1, 'video vacío'),
   time: z.string().regex(TIME_PATTERN, 'hora HH:MM inválida'),
   assetId: z.string().optional(), // Puente fuerte: Referencia al ID del borrador (asset) generado
+  productionMode: ProductionModeSchema.optional(),
 });
 export type SocialPlatformSchedule = z.infer<typeof SocialPlatformScheduleSchema>;
 

@@ -234,13 +234,32 @@ function formatEdgeVoiceName(shortVoice: string): string {
   return shortVoice;
 }
 
+function cleanSpokenText(text: string): string {
+  return text
+    .replace(/[*_`~#]+/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function resolveXmlLang(shortVoice: string): string {
+  const match = /^([a-z]{2,}-[A-Z]{2,})-/.exec(shortVoice);
+  return match ? match[1] : 'es-AR';
+}
+
+function isMaleEdgeVoice(shortVoice: string): boolean {
+  return /(Tomas|Jorge|Alvaro|Gonzalo|Alonso|Guy|Antonio)Neural$/i.test(shortVoice);
+}
+
 async function synthesizeWithEdgeWebSocket(text: string, shortVoice: string): Promise<Buffer> {
   const connectionId = crypto.randomUUID().replace(/-/g, '');
   const secMsGec = generateSecMsGecV2();
   const url = `${WSS_URL}&Sec-MS-GEC=${secMsGec}&Sec-MS-GEC-Version=${SEC_MS_GEC_VERSION}&ConnectionId=${connectionId}`;
   const fullVoice = formatEdgeVoiceName(shortVoice);
-  const escaped = escapeXml(text);
-  const ssml = `<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='en-US'><voice name='${fullVoice}'><prosody pitch='+0Hz' rate='+0%' volume='+0%'>${escaped}</prosody></voice></speak>`;
+  const xmlLang = resolveXmlLang(shortVoice);
+  const pitch = isMaleEdgeVoice(shortVoice) ? '-2Hz' : '+0Hz';
+  const rate = '+5%';
+  const escaped = escapeXml(cleanSpokenText(text));
+  const ssml = `<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='${xmlLang}'><voice name='${fullVoice}'><prosody pitch='${pitch}' rate='${rate}' volume='+0%'>${escaped}</prosody></voice></speak>`;
 
   return new Promise<Buffer>((resolve, reject) => {
     const audioChunks: Buffer[] = [];
@@ -294,7 +313,7 @@ async function synthesizeWithEdgeWebSocket(text: string, shortVoice: string): Pr
         `X-Timestamp:${timestamp}\r\n` +
         `Content-Type:application/json; charset=utf-8\r\n` +
         `Path:speech.config\r\n\r\n` +
-        `{"context":{"synthesis":{"audio":{"metadataoptions":{"sentenceBoundaryEnabled":"false","wordBoundaryEnabled":"true"},"outputFormat":"audio-24khz-48kbitrate-mono-mp3"}}}}\r\n`
+        `{"context":{"synthesis":{"audio":{"metadataoptions":{"sentenceBoundaryEnabled":"false","wordBoundaryEnabled":"true"},"outputFormat":"audio-24khz-96kbitrate-mono-mp3"}}}}\r\n`
       );
       ws.send(
         `X-RequestId:${ crypto.randomUUID().replace(/-/g, '') }\r\n` +
@@ -365,7 +384,7 @@ async function synthesizeWithEdgeWebSocket(text: string, shortVoice: string): Pr
  * Genera un hash único basado en el texto y la voz para el sistema de caché
  */
 function getCacheHash(text: string, voiceId: string): string {
-  return crypto.createHash('md5').update(`${text.trim()}_${voiceId.toLowerCase()}`).digest('hex');
+  return crypto.createHash('md5').update(`v2_96k_${cleanSpokenText(text)}_${voiceId.toLowerCase()}`).digest('hex');
 }
 
 function resolveEdgeVoice(voiceId: string): string {

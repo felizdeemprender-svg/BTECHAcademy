@@ -13,6 +13,8 @@ function formatDuration(seconds: number): string {
 
 export interface EngineSlice {
   imagePath: string;
+  /** Clip MP4 pre-renderizado (ej. escena infográfica HTML capturada por Fastoria Studio Desktop). */
+  clipPath?: string;
   voicePath: string | null;
   duration: number;
   text: string;
@@ -30,6 +32,7 @@ export interface EngineRequest {
   slices: EngineSlice[];
   backgroundMusicUrl?: string;
   brandColors?: { primary?: string; secondary?: string; accent?: string; outline?: string } | null;
+  fontsDir?: string;
   onSliceProgress?: (sliceIndex: number, totalSlices: number) => Promise<void>;
   onStageProgress?: (progress: number, stage: string) => Promise<void>;
 }
@@ -89,6 +92,36 @@ export async function renderFullVideo(req: EngineRequest): Promise<string | { su
       const silentPath = path.join(workDir, `silent_${i}.mp3`);
       await runFfmpeg(['-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=stereo', '-t', duration.toString(), '-q:a', '9', '-acodec', 'libmp3lame', '-y', silentPath]);
       voiceClips.push(silentPath);
+    }
+
+    // Si la escena ya viene como clip MP4 pre-renderizado (p. ej. infografía HTML),
+    // normalizar resolución/fps/formato y unirla al mismo pipeline sin zoompan ni subtítulos ASS encima.
+    if (slice.clipPath && fs.existsSync(slice.clipPath)) {
+      if (req.onSliceProgress) {
+        try {
+          await req.onSliceProgress(i, slices.length);
+        } catch (pErr) {
+          console.warn(`[Engine V2] Error reporting slice progress:`, pErr);
+        }
+      }
+      const absClipPath = path.resolve(slice.clipPath).replace(/\\/g, '/');
+      await runFfmpeg([
+        '-nostdin',
+        '-i', absClipPath,
+        '-vf', `scale=${width}:${height}:force_original_aspect_ratio=decrease,pad=${width}:${height}:(ow-iw)/2:(oh-ih)/2,fps=30,format=yuv420p`,
+        '-c:v', 'libx264',
+        '-preset', 'veryfast',
+        '-crf', '16',
+        '-pix_fmt', 'yuv420p',
+        '-r', '30',
+        '-an',
+        '-y',
+        platePath
+      ]);
+      sceneClips.push(platePath);
+      sceneDurations.push(duration);
+      sceneLabels.push(slice.segment_label || 'default');
+      continue;
     }
 
     const segment = slice.segment_label || 'default';
@@ -228,7 +261,7 @@ export async function renderFullVideo(req: EngineRequest): Promise<string | { su
     // We use .ass files for high-fidelity text rendering (styling, shadows, etc.)
     // On Linux (Cloud Run), libass requires a correctly configured FontConfig.
     // We generate a dynamic fonts.conf that points to our absolute fonts directory.
-    const fontsDir = path.join(process.cwd(), 'public', 'fonts').replace(/\\/g, '/');
+    const fontsDir = (req.fontsDir || path.join(process.cwd(), 'public', 'fonts')).replace(/\\/g, '/');
     const fontsConfPath = path.join(workDir, 'fonts.conf');
     const winFontsDir = process.platform === 'win32' ? '  <dir>C:/Windows/Fonts</dir>' : '';
     const fontsConfContent = `<?xml version="1.0"?>
@@ -247,11 +280,16 @@ ${winFontsDir}
     const absAss = path.resolve(assPath).replace(/\\/g, '/');
 
     // Construct the subtitles filter string with fontsdir for high-fidelity TTF font discovery
+    const escapeFilterPath = (p: string) => p.replace(/\\/g, '/').replace(/^([A-Za-z]):/, '$1\\:');
     const relAss = path.relative(process.cwd(), assPath).replace(/\\/g, '/');
     const relFontsDir = path.relative(process.cwd(), fontsDir).replace(/\\/g, '/');
-    const subtitlesFilter = process.platform === 'win32'
-      ? `subtitles=filename='${relAss}':fontsdir='${relFontsDir}'`
-      : `subtitles=filename='${absAss}':fontsdir='${fontsDir}'`;
+    const canUseRelative = !/^[A-Za-z]:/.test(relAss) && !/^[A-Za-z]:/.test(relFontsDir);
+    const subtitlesFilter =
+      process.platform === 'win32'
+        ? canUseRelative
+          ? `subtitles=filename='${relAss}':fontsdir='${relFontsDir}'`
+          : `subtitles=filename='${escapeFilterPath(absAss)}':fontsdir='${escapeFilterPath(fontsDir)}'`
+        : `subtitles=filename='${absAss}':fontsdir='${fontsDir}'`;
 
     const filters = [
       `scale=${width}:${height}:force_original_aspect_ratio=increase,crop=${width}:${height}`,
@@ -328,13 +366,20 @@ ${winFontsDir}
       const sChain = aEngine.sidechain || { threshold: 0.1, ratio: 1.25, attack: 20, release: 350 };
       const musicVol = adn.audio_engine?.music_volume || (adn as any).audio_settings?.music_volume || 0.3;
       const voiceVol = adn.audio_engine?.voice_volume || (adn as any).audio_settings?.voice_volume || 1.0;
+      const sliceVoiceFx =
+        aEngine.voice_fx ||
+        `highpass=f=85,equalizer=f=180:width_type=o:width=1.2:g=2.5,equalizer=f=3200:width_type=o:width=1.5:g=1.8,equalizer=f=6800:width_type=o:width=1.0:g=-2.5,acompressor=threshold=-18dB:ratio=2.5:attack=10:release=120:makeup=2,volume=${voiceVol}`;
+      const sliceMusicFx =
+        aEngine.music_fx ||
+        `equalizer=f=2200:width_type=o:width=2.0:g=-3.5,volume=${musicVol}`;
 
       await runFfmpeg([
         '-i', platePath,
+        '-stream_loop', '-1',
         '-i', bgMusic,
         '-i', voiceClips[i],
         '-filter_complex',
-        `[1:a]volume=${musicVol},afade=t=in:st=0:d=0.5[music]; [2:a]volume=${voiceVol},adelay=200|200,aresample=44100,asplit=2[v_trigger][v_final]; [music][v_trigger]sidechaincompress=threshold=${sChain.threshold}:ratio=${sChain.ratio}:attack=${sChain.attack}:release=${sChain.release}[bg_ducked]; [bg_ducked][v_final]amix=inputs=2:duration=first[aout]`,
+        `[1:a]${sliceMusicFx},afade=t=in:st=0:d=0.5[music]; [2:a]${sliceVoiceFx},adelay=200|200,aresample=44100,asplit=2[v_trigger][v_final]; [music][v_trigger]sidechaincompress=threshold=${sChain.threshold}:ratio=${sChain.ratio}:attack=${sChain.attack}:release=${sChain.release}[bg_ducked]; [bg_ducked][v_final]amix=inputs=2:duration=first[aout]`,
         '-map', '0:v:0', '-map', '[aout]',
         '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-ar', '44100', '-ac', '2', '-shortest', '-y', sliceWithAudioPath
       ]);
@@ -540,8 +585,12 @@ ${winFontsDir}
   const musicVol = adn.audio_engine?.music_volume || (adn as any).audio_settings?.music_volume || 0.3;
   const voiceVol = adn.audio_engine?.voice_volume || (adn as any).audio_settings?.voice_volume || 1.0;
 
-  const voiceFx = aEngine.voice_fx || `volume=${voiceVol}`;
-  const musicFx = aEngine.music_fx || `volume=${musicVol}`;
+  const voiceFx =
+    aEngine.voice_fx ||
+    `highpass=f=85,equalizer=f=180:width_type=o:width=1.2:g=2.5,equalizer=f=3200:width_type=o:width=1.5:g=1.8,equalizer=f=6800:width_type=o:width=1.0:g=-2.5,acompressor=threshold=-18dB:ratio=2.5:attack=10:release=120:makeup=2,volume=${voiceVol}`;
+  const musicFx =
+    aEngine.music_fx ||
+    `equalizer=f=2200:width_type=o:width=2.0:g=-3.5,volume=${musicVol}`;
 
   // Pista de Micro-Efectos Auditivos (SFX Whooshes) en Transiciones
   let sfxTrackPath: string | null = null;
@@ -585,7 +634,7 @@ ${winFontsDir}
 
   console.log(`🎵 [Engine V2] Starting final audio/video mix (totalDur: ${totalVideoDur.toFixed(3)}s, fadeOutStart: ${fadeOutStart.toFixed(3)}s, sfx: ${!!sfxTrackPath})...`);
 
-  const mixInputs = ['-i', videoOnlyPath, '-i', bgMusic, '-i', voiceOnlyPath];
+  const mixInputs = ['-i', videoOnlyPath, '-stream_loop', '-1', '-i', bgMusic, '-i', voiceOnlyPath];
   let filterComplexMix = '';
 
   if (sfxTrackPath) {
@@ -615,7 +664,7 @@ export function runFfmpeg(args: string[], envOverrides: any = {}, timeoutMs: num
     const customBin = path.join(process.cwd(), 'node_modules', 'custom-ffmpeg-build', 'ffmpeg');
     const staticExt = process.platform === 'win32' ? '.exe' : '';
     const staticBin = path.join(process.cwd(), 'node_modules', 'ffmpeg-static', `ffmpeg${staticExt}`);
-    let resolvedFfmpeg: string | null = ffmpegPath;
+    let resolvedFfmpeg: string | null = ffmpegPath ? ffmpegPath.replace('app.asar', 'app.asar.unpacked') : null;
     if (fs.existsSync(customBin)) {
       resolvedFfmpeg = customBin;
     } else if (!resolvedFfmpeg || !fs.existsSync(resolvedFfmpeg)) {

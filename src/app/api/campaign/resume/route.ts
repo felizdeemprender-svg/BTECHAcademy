@@ -60,11 +60,14 @@ export async function POST(req: NextRequest) {
 
     // Comprobación de saldo de créditos para las piezas pendientes
     const creditsCheck = await checkSufficientCredits(decoded.uid, 0, decoded.role || 'mentor');
-    const currentBalance = creditsCheck.balance || 0;
+    const currentBalance = Math.max(0, creditsCheck.balance || 0);
+    const hasPendingImagePieces = pending.some(
+      (s: any) => s?.production_notes?.video_engine !== 'infographic',
+    );
 
     const estimate = estimateCampaignBudget({
       pieceCount: pending.length || 1,
-      autoGenerateImages: autoGenerateImages !== false,
+      autoGenerateImages: autoGenerateImages !== false && hasPendingImagePieces,
       avgScenesPerPiece: 4,
       currentBalance,
       role: decoded.role || 'mentor',

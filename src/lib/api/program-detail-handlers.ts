@@ -20,6 +20,10 @@ import type { FirestoreGateway } from '@/data/firestore/gateway';
 
 import { canAccessMentorData, type Caller } from './mentor-auth';
 import { forbidden, toApiResponse, unauthorized } from './results';
+import type { AutomationEventInput } from '@/domain/automations/dispatch-event';
+import { dispatchAutomationEventSafe } from '@/lib/automations/dispatch-server';
+
+export type AutomationDispatcher = (event: AutomationEventInput) => Promise<unknown>;
 
 export type AccessLevel = 'manage' | 'submit';
 
@@ -122,12 +126,45 @@ export async function handleSaveSession(
   caller: Caller | null,
   programId: string,
   body: unknown,
+  dispatchEvent: AutomationDispatcher = dispatchAutomationEventSafe,
 ): Promise<NextResponse> {
   if (!caller) return unauthorized();
   const owned = await requireOwnership(gateway, caller, programId);
   if (!owned.ok) return owned.response;
   const { programs, sessions } = repos(gateway);
-  return toApiResponse(await saveSession(programs, sessions, { ...(body as object), programId }));
+  const result = await saveSession(programs, sessions, { ...(body as object), programId });
+  if (result.ok) {
+    try {
+      const program = await programs.findById(programId);
+      const raw = (body ?? {}) as Record<string, any>;
+      if (program?.mentorId && program.studentId) {
+        const isClosed = Boolean(raw.isCompleted) || raw.status === 'completed' || raw.status === 'closed';
+        const hasSchedule = Boolean(raw.date || raw.scheduledAt);
+        if (isClosed || hasSchedule) {
+          const sessionId = String(raw.sessionId || (result.value as any)?.id || raw.id || 'session');
+          await dispatchEvent({
+            tutorId: program.mentorId,
+            triggerType: isClosed ? 'session_closed' : 'session_scheduled',
+            targetId: programId,
+            eventKey: `${isClosed ? 'session_closed' : 'session_scheduled'}:${sessionId}`,
+            student: {
+              id: program.studentId,
+              name: (program as any).studentName || 'Alumno',
+              email: (program as any).studentEmail,
+            },
+            variables: {
+              Fecha: raw.date || '',
+              Hora: raw.time || '',
+              Link_Calendar: raw.calendarEventLink || raw.meetingLink || raw.calendarLink || '',
+            },
+          });
+        }
+      }
+    } catch {
+      // non-blocking
+    }
+  }
+  return toApiResponse(result);
 }
 
 export async function handleAddSession(
@@ -179,12 +216,40 @@ export async function handleAssignTask(
   caller: Caller | null,
   programId: string,
   body: unknown,
+  dispatchEvent: AutomationDispatcher = dispatchAutomationEventSafe,
 ): Promise<NextResponse> {
   if (!caller) return unauthorized();
   const owned = await requireOwnership(gateway, caller, programId);
   if (!owned.ok) return owned.response;
   const { programs, tasks } = repos(gateway);
-  return toApiResponse(await assignTask(programs, tasks, programId, body));
+  const result = await assignTask(programs, tasks, programId, body);
+  if (result.ok) {
+    try {
+      const program = await programs.findById(programId);
+      const raw = (body ?? {}) as Record<string, any>;
+      const taskId = String((result.value as any)?.id || 'task');
+      const studentId = raw.studentId || program?.studentId;
+      if (program?.mentorId && studentId) {
+        await dispatchEvent({
+          tutorId: program.mentorId,
+          triggerType: 'task_assigned',
+          targetId: programId,
+          eventKey: `task_assigned:${taskId}`,
+          student: {
+            id: studentId,
+            name: raw.studentName || (program as any).studentName || 'Alumno',
+            email: raw.studentEmail || (program as any).studentEmail,
+          },
+          variables: {
+            Nombre_Tarea: raw.title || (result.value as any)?.title || 'Nueva tarea',
+          },
+        });
+      }
+    } catch {
+      // non-blocking
+    }
+  }
+  return toApiResponse(result);
 }
 
 export async function handleSubmitTask(
@@ -193,12 +258,45 @@ export async function handleSubmitTask(
   programId: string,
   taskId: string,
   body: unknown,
+  dispatchEvent: AutomationDispatcher = dispatchAutomationEventSafe,
 ): Promise<NextResponse> {
   if (!caller) return unauthorized();
   const owned = await requireReadOrSubmit(gateway, caller, programId);
   if (!owned.ok) return owned.response;
   const { programs, tasks } = repos(gateway);
-  return toApiResponse(await submitTask(programs, tasks, programId, taskId, body));
+  const result = await submitTask(programs, tasks, programId, taskId, body);
+  if (result.ok) {
+    try {
+      const program = await programs.findById(programId);
+      const taskList = await tasks.listByProgram(programId);
+      const task = taskList.find((t) => t.id === taskId);
+      const raw = (body ?? {}) as Record<string, any>;
+      const studentId = program?.studentId || caller.uid;
+      if (program?.mentorId && studentId) {
+        const userSnap = await gateway.getDoc('users', studentId).catch(() => null);
+        const u = userSnap?.data() || {};
+        await dispatchEvent({
+          tutorId: program.mentorId,
+          triggerType: 'task_completed',
+          targetId: programId,
+          eventKey: `task_completed:${taskId}`,
+          student: {
+            id: studentId,
+            name: (u.displayName as string) || (program as any).studentName || 'Alumno',
+            email: (u.email as string) || (program as any).studentEmail,
+            phone: (u.phone as string) || (u.whatsapp as string),
+          },
+          variables: {
+            Nombre_Tarea: (task as any)?.title || raw.title || 'Tarea completada',
+            Nota_Promedio: typeof raw.score === 'number' ? raw.score : (task as any)?.score,
+          },
+        });
+      }
+    } catch {
+      // non-blocking
+    }
+  }
+  return toApiResponse(result);
 }
 
 export async function handleDeleteTask(
@@ -220,20 +318,51 @@ export async function handleTaskProgress(
   programId: string,
   taskId: string,
   body: unknown,
+  dispatchEvent: AutomationDispatcher = dispatchAutomationEventSafe,
 ): Promise<NextResponse> {
   if (!caller) return unauthorized();
   const owned = await requireOwnership(gateway, caller, programId);
   if (!owned.ok) return owned.response;
   const patch = (body ?? {}) as { progress?: number; status?: 'pending' | 'completed' };
+  const progressValue = typeof patch.progress === 'number' ? patch.progress : 0;
+  const statusValue = patch.status === 'completed' ? 'completed' : 'pending';
   const { programs, tasks } = repos(gateway);
-  return toApiResponse(
-    await updateTaskProgress(
-      programs,
-      tasks,
-      programId,
-      taskId,
-      typeof patch.progress === 'number' ? patch.progress : 0,
-      patch.status === 'completed' ? 'completed' : 'pending',
-    ),
+  const result = await updateTaskProgress(
+    programs,
+    tasks,
+    programId,
+    taskId,
+    progressValue,
+    statusValue,
   );
+  if (result.ok && (statusValue === 'completed' || progressValue >= 100)) {
+    try {
+      const program = await programs.findById(programId);
+      const taskList = await tasks.listByProgram(programId);
+      const task = taskList.find((t) => t.id === taskId);
+      const studentId = program?.studentId;
+      if (program?.mentorId && studentId) {
+        const userSnap = await gateway.getDoc('users', studentId).catch(() => null);
+        const u = userSnap?.data() || {};
+        await dispatchEvent({
+          tutorId: program.mentorId,
+          triggerType: 'task_completed',
+          targetId: programId,
+          eventKey: `task_completed:${taskId}`,
+          student: {
+            id: studentId,
+            name: (u.displayName as string) || (program as any).studentName || 'Alumno',
+            email: (u.email as string) || (program as any).studentEmail,
+            phone: (u.phone as string) || (u.whatsapp as string),
+          },
+          variables: {
+            Nombre_Tarea: (task as any)?.title || 'Tarea completada',
+          },
+        });
+      }
+    } catch {
+      // non-blocking
+    }
+  }
+  return toApiResponse(result);
 }

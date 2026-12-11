@@ -19,6 +19,13 @@ import { cn } from '@/lib/utils';
 import { AudioUploader } from './AudioUploader';
 import { VideoPromptModal, EDITOR_NAMES } from './VideoPromptModal';
 import { getSystemVideoPalettes, getAllVideoBrandPalettes, resolveVideoBrandPalette } from '@/lib/video/brand-palettes';
+import { DesktopRenderBanner } from '@/components/marketing/DesktopRenderBanner';
+import {
+  getDesktopDownloadUrl,
+  isFastoriaDesktopAvailable,
+  pieceContainsInfographic,
+} from '@/lib/desktop/desktop-bridge';
+import { resolveEffectiveVoiceForPiece } from '@/lib/languages';
 
 interface VideoProductionPanelProps {
   asset: any;
@@ -73,6 +80,45 @@ export function VideoProductionPanel({
   const videoEngine = s.production_notes?.video_engine || 'ffmpeg';
   const exportEngine = s.production_notes?.export_engine || 'seedance';
   const hasPrompt = !!s.production_notes?.video_prompt;
+  const hasInfographic = pieceContainsInfographic(s);
+  const isDesktopApp = isFastoriaDesktopAvailable();
+  const activeAdnId = s.production_notes?.adnId || s.adnId || '01_CINEMA';
+  const activeAdn = adns[activeAdnId];
+  const inheritedAdnMusicUrl =
+    activeAdn?.background_music_url || activeAdn?.default_blueprint?.background_music_url || '';
+  const effectiveAudioUrl = s.production_notes?.audio_url || inheritedAdnMusicUrl;
+  const isUsingAdnDefaultMusic = !s.production_notes?.audio_url && Boolean(inheritedAdnMusicUrl);
+
+  const pieceLanguage =
+    s.language ||
+    s.production_notes?.language ||
+    allAssets?.language ||
+    'es-AR';
+  const effectiveVoiceForPiece = resolveEffectiveVoiceForPiece(
+    s.production_notes?.voice_id,
+    pieceLanguage,
+    sIdx,
+    Boolean(s.production_notes?.voice_manual),
+  );
+
+  const normalizeVoiceSelectValue = (rawVoice?: string): string => {
+    const v = (rawVoice || '').toLowerCase();
+    if (!v) return 'tomas';
+    if (v.includes('tomas')) return 'tomas';
+    if (v.includes('elena')) return 'elena';
+    if (v.includes('jorge')) return 'jorge';
+    if (v.includes('dalia')) return 'dalia';
+    if (v.includes('gonzalo')) return 'gonzalo';
+    if (v.includes('salome')) return 'salome';
+    if (v.includes('alvaro') || v === 'mateo') return 'alvaro';
+    if (v.includes('elvira') || v === 'sofia') return 'elvira';
+    if (v.includes('ximena')) return 'ximena';
+    if (v.includes('paloma')) return 'paloma';
+    if (v.includes('alonso')) return 'alonso';
+    if (v.includes('guy')) return 'guy';
+    if (v.includes('jenny')) return 'jenny';
+    return rawVoice || 'tomas';
+  };
 
   // Handler robusto para descarga con refresco de token
   const handleDownload = async (id: string, fileName: string, specificUrl?: string) => {
@@ -92,8 +138,8 @@ export function VideoProductionPanel({
 
       // Si el ID viene vacío, intentar extraerlo de la URL del video como emergencia
       if (!finalId && targetUrl) {
-        const driveIdMatch = targetUrl.match(/\/d\/(.+?)\//) || targetUrl.match(/id=(.+?)(&|$)/);
-        if (driveIdMatch) finalId = driveIdMatch[1];
+        const driveIdMatch = targetUrl.match(/\/d\/([^/?#]+)/) || targetUrl.match(/[?&]id=([^&#]+)/);
+        if (driveIdMatch?.[1]) finalId = driveIdMatch[1];
       }
 
       if (!finalId) {
@@ -107,7 +153,10 @@ export function VideoProductionPanel({
         return;
       }
 
-      const proxyUrl = `/api/video/download?id=${finalId}&name=${encodeURIComponent(fileName)}&token=${freshToken}`;
+      const proxyUrl = new URL(
+        `/api/video/download?id=${encodeURIComponent(finalId)}&name=${encodeURIComponent(fileName)}&token=${encodeURIComponent(freshToken)}`,
+        window.location.origin,
+      ).toString();
       window.open(proxyUrl, '_blank');
     } catch (err: any) {
       alert("Error de autenticación: " + err.message);
@@ -126,8 +175,14 @@ export function VideoProductionPanel({
           <Clapperboard className="h-5 w-5" />
         </div>
         <div>
-          <h4 className="text-sm font-black text-foreground uppercase tracking-tighter">Motor de Producción de Video</h4>
-          <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest">Configura el ADN y la Post-Producción</p>
+          <h4 className="text-sm font-black text-foreground uppercase tracking-tighter">
+            {videoEngine === 'infographic' ? 'Motor de Infografía Animada' : 'Motor de Producción de Video'}
+          </h4>
+          <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest">
+            {videoEngine === 'infographic'
+              ? 'Estilo Visual + Brand DTCG · Exportación MP4 local'
+              : 'Configura el ADN y la Post-Producción'}
+          </p>
         </div>
         <div className="ml-auto flex items-center gap-2">
           <Select
@@ -155,10 +210,12 @@ export function VideoProductionPanel({
             </SelectTrigger>
             <SelectContent className="bg-white border-border text-foreground">
               <SelectItem value="ffmpeg" className="text-[10px] font-bold uppercase">FFmpeg (Motor Propio)</SelectItem>
+              <SelectItem value="infographic" className="text-[10px] font-bold uppercase">Infografía Animada (Desktop)</SelectItem>
               <SelectItem value="long" className="text-[10px] font-bold uppercase">Seedance (AI Video)</SelectItem>
               <SelectItem value="prompt" className="text-[10px] font-bold uppercase">Solo Prompt (Externos)</SelectItem>
             </SelectContent>
           </Select>
+          {videoEngine !== 'infographic' && (
           <Select
             value={s.production_notes?.adnId || s.adnId || '01_CINEMA'}
             onValueChange={(val) => {
@@ -192,7 +249,9 @@ export function VideoProductionPanel({
               ))}
             </SelectContent>
           </Select>
+          )}
 
+          {videoEngine !== 'infographic' && (
           <Select
             value={s.production_notes?.brandPaletteId || 'adn'}
             onValueChange={(val) => {
@@ -244,11 +303,17 @@ export function VideoProductionPanel({
               ))}
             </SelectContent>
           </Select>
+          )}
         </div>
       </div>
 
+      {/* Estado de Render Local (Fastoria Studio Desktop) vs Nube */}
+      {(videoEngine === 'ffmpeg' || videoEngine === 'infographic' || hasInfographic) && (
+        <DesktopRenderBanner hasInfographic={hasInfographic} />
+      )}
+
       {/* Banner según motor elegido */}
-      {videoEngine !== 'ffmpeg' && videoEngine !== 'long' && (
+      {videoEngine !== 'ffmpeg' && videoEngine !== 'long' && videoEngine !== 'infographic' && (
         <div className="flex items-start gap-3 p-4 rounded-2xl border border-primary/30 bg-primary/5">
           <Sparkles className="h-4 w-4 text-primary shrink-0 mt-0.5" />
           <div className="space-y-0.5">
@@ -277,20 +342,27 @@ export function VideoProductionPanel({
         </div>
       )}
 
-      {/* Subida de MP3 (Música de fondo) — SOLO FFmpeg */}
-      {videoEngine === 'ffmpeg' && (
-        <AudioUploader 
-          pageId={pageId} 
-          currentAudioUrl={s.production_notes?.audio_url}
-          onUploadComplete={(data) => {
-             updateAsset('socials', sIdx, 'production_notes', {
-               ...(s.production_notes || {}),
-               audio_url: data.url,
-               audio_filename: data.filename,
-               audio_duration: data.duration
-             });
-          }}
-        />
+      {/* Subida de MP3 (Música de fondo) — FFmpeg e Infografías */}
+      {(videoEngine === 'ffmpeg' || videoEngine === 'infographic') && (
+        <div className="space-y-2">
+          <AudioUploader 
+            pageId={pageId} 
+            currentAudioUrl={effectiveAudioUrl}
+            onUploadComplete={(data) => {
+               updateAsset('socials', sIdx, 'production_notes', {
+                 ...(s.production_notes || {}),
+                 audio_url: data.url,
+                 audio_filename: data.filename,
+                 audio_duration: data.duration
+               });
+            }}
+          />
+          {isUsingAdnDefaultMusic && (
+            <p className="text-[10px] font-medium text-muted-foreground px-1">
+              Usando la música MP3 por defecto del ADN ({activeAdn?.name || activeAdnId}). Si subís un archivo propio arriba, reemplaza la pista solo para esta pieza.
+            </p>
+          )}
+        </div>
       )}
 
       {/* Selector de Locutor IA (voz para el guion/prompt) y Calidad de Audio (solo FFmpeg) */}
@@ -307,12 +379,13 @@ export function VideoProductionPanel({
             <p className="text-[9px] font-bold text-muted-foreground italic">{videoEngine === 'ffmpeg' ? 'Locutor IA Neural' : videoEngine === 'long' ? 'Voz consistente en todo el video' : 'Define la voz que se indica en el prompt'}</p>
           </div>
           <Select
-            value={s.production_notes?.enable_tts !== false ? (s.production_notes?.voice_id || 'mateo') : 'off'}
+            value={s.production_notes?.enable_tts !== false ? normalizeVoiceSelectValue(effectiveVoiceForPiece) : 'off'}
             onValueChange={(val) => {
               updateAsset('socials', sIdx, 'production_notes', {
                 ...(s.production_notes || {}),
                 enable_tts: val !== 'off',
-                voice_id: val === 'off' ? (s.production_notes?.voice_id || 'mateo') : val
+                voice_id: val === 'off' ? effectiveVoiceForPiece : val,
+                voice_manual: val !== 'off'
               });
             }}
           >
@@ -332,6 +405,8 @@ export function VideoProductionPanel({
               <SelectItem value="elena" className="text-xs hover:bg-muted focus:bg-muted text-success font-bold">Elena (Argentina - Mujer)</SelectItem>
               <SelectItem value="gonzalo" className="text-xs hover:bg-muted focus:bg-muted text-success font-bold">Gonzalo (Colombia - Hombre)</SelectItem>
               <SelectItem value="salome" className="text-xs hover:bg-muted focus:bg-muted text-success font-bold">Salomé (Colombia - Mujer)</SelectItem>
+              <SelectItem value="guy" className="text-xs hover:bg-muted focus:bg-muted text-success font-bold">Guy (English US - Male)</SelectItem>
+              <SelectItem value="jenny" className="text-xs hover:bg-muted focus:bg-muted text-success font-bold">Jenny (English US - Female)</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -516,22 +591,33 @@ export function VideoProductionPanel({
             </>
           ) : (
             <div className="flex flex-col gap-2">
-              <Button 
-                className="w-full h-12 rounded-xl bg-primary hover:bg-primary/90 text-white font-bold uppercase tracking-wider text-xs gap-3 transition-[background-color,transform] duration-150 ease-out active:scale-[0.98] disabled:opacity-50"
-                onClick={() => {
-                  if (videoEngine === 'omni' || videoEngine === 'long') onGenerateLongVideo?.(s, sIdx);
-                  else onGenerateVideo(s, sIdx);
-                }}
-                disabled={isCurrentlyRendering}
-              >
-                {isCurrentlyRendering ? (
-                  <><Loader2 className="h-5 w-5 animate-spin" /> Encolando render...</>
-                ) : (
-                  (videoEngine === 'omni' || videoEngine === 'long')
-                    ? <><Sparkles className="h-5 w-5" /> Generar con IA (Seedance)</>
-                    : <><MonitorPlay className="h-5 w-5" /> Generar Pack Multimedia</>
-                )}
-              </Button>
+              {hasInfographic && !isDesktopApp ? (
+                <Button
+                  className="w-full h-12 rounded-xl bg-primary hover:bg-primary/90 text-white font-bold uppercase tracking-wider text-xs gap-3"
+                  onClick={() => window.open(getDesktopDownloadUrl(), '_blank', 'noopener,noreferrer')}
+                >
+                  <Download className="h-5 w-5" /> Descargar Fastoria Studio Desktop para exportar Infografía
+                </Button>
+              ) : (
+                <Button
+                  className="w-full h-12 rounded-xl bg-primary hover:bg-primary/90 text-white font-bold uppercase tracking-wider text-xs gap-3 transition-[background-color,transform] duration-150 ease-out active:scale-[0.98] disabled:opacity-50"
+                  onClick={() => {
+                    if (videoEngine === 'omni' || videoEngine === 'long') onGenerateLongVideo?.(s, sIdx);
+                    else onGenerateVideo(s, sIdx);
+                  }}
+                  disabled={isCurrentlyRendering}
+                >
+                  {isCurrentlyRendering ? (
+                    <><Loader2 className="h-5 w-5 animate-spin" /> {isDesktopApp ? 'Renderizando en local...' : 'Encolando render...'}</>
+                  ) : (
+                    (videoEngine === 'omni' || videoEngine === 'long')
+                      ? <><Sparkles className="h-5 w-5" /> Generar con IA (Seedance)</>
+                      : isDesktopApp
+                        ? <><MonitorPlay className="h-5 w-5" /> {hasInfographic ? 'Exportar Infografía en Local (Gratis)' : 'Generar Video en Local (Gratis)'}</>
+                        : <><MonitorPlay className="h-5 w-5" /> Generar Pack Multimedia (Nube)</>
+                  )}
+                </Button>
+              )}
               
               <Button 
                 className="w-full h-12 rounded-xl bg-foreground hover:bg-foreground/90 text-white font-bold uppercase tracking-wider text-[10px] gap-3 transition-[background-color,transform] duration-150 ease-out active:scale-[0.98] disabled:opacity-50"
@@ -550,20 +636,6 @@ export function VideoProductionPanel({
                   <Sparkles className="h-4 w-4 text-primary" /> Generar con Inteligencia Artificial
                 </Button>
               )}
-            </div>
-          )}
-          {isCurrentlyRendering && jobProgress && (
-            <div className="space-y-2 mt-2">
-              <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">{jobProgress.stage}</span>
-                <span className="text-[10px] font-black text-foreground">{jobProgress.progress}%</span>
-              </div>
-              <div className="h-2 w-full rounded-full bg-border overflow-hidden">
-                <div
-                  className="h-full rounded-full bg-gradient-to-r from-primary to-success transition-[width] duration-500 ease-out"
-                  style={{ width: `${jobProgress.progress}%` }}
-                />
-              </div>
             </div>
           )}
         </>
@@ -610,6 +682,10 @@ export function VideoProductionPanel({
                className="flex-1 h-12 rounded-xl bg-primary hover:bg-primary/90 text-white font-bold uppercase tracking-wider text-xs gap-3 border border-primary transition-[background-color,transform] duration-150 ease-out active:scale-[0.98] disabled:opacity-50"
                onClick={() => {
                  setShowConfirm(false);
+                 if (hasInfographic && !isDesktopApp) {
+                   window.open(getDesktopDownloadUrl(), '_blank', 'noopener,noreferrer');
+                   return;
+                 }
                  if (videoEngine === 'omni') onGenerateVideoIA(s, sIdx);
                  else if (videoEngine === 'long') onGenerateLongVideo?.(s, sIdx);
                  else onGenerateVideo(s, sIdx);
@@ -617,7 +693,11 @@ export function VideoProductionPanel({
                disabled={isCurrentlyRendering}
             >
               {isCurrentlyRendering ? (
-                <><Loader2 className="h-5 w-5 animate-spin" /> Actualizando...</>
+                <><Loader2 className="h-5 w-5 animate-spin" /> {isDesktopApp ? 'Regenerando en local...' : 'Actualizando...'}</>
+              ) : hasInfographic && !isDesktopApp ? (
+                <><Download className="h-5 w-5" /> Usar Fastoria Studio Desktop</>
+              ) : isDesktopApp ? (
+                <><MonitorPlay className="h-5 w-5" /> Regenerar en Local (Gratis)</>
               ) : (
                 <><MonitorPlay className="h-5 w-5" /> Regenerar Todo</>
               )}
@@ -643,6 +723,21 @@ export function VideoProductionPanel({
             >
               {showConfirm ? <Trash2 className="h-5 w-5 animate-pulse" /> : <Trash2 className="h-5 w-5" />}
             </Button>
+          </div>
+        </div>
+      )}
+
+      {isCurrentlyRendering && jobProgress && (
+        <div className="space-y-2 mt-2">
+          <div className="flex items-center justify-between">
+            <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">{jobProgress.stage}</span>
+            <span className="text-[10px] font-black text-foreground tabular-nums">{jobProgress.progress}%</span>
+          </div>
+          <div className="h-2 w-full rounded-full bg-border overflow-hidden">
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-primary to-success transition-[width] duration-300 ease-out"
+              style={{ width: `${jobProgress.progress}%` }}
+            />
           </div>
         </div>
       )}

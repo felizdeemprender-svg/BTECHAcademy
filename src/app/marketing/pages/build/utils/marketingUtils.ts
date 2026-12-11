@@ -3,14 +3,20 @@
  * Aquí residen las reglas de negocio sobre resoluciones, cleaning de perfiles y nomenclatura.
  */
 
-export type SocialResolution = '1080x1920' | '1080x1350' | '1080x1080';
+export type SocialResolution = '1080x1920' | '1080x1350' | '1080x1080' | '1920x1080';
 
 /**
  * Retorna la resolución óptima según plataforma y tipo de activo.
  */
 export function getSocialResolution(platform: string, type: string): SocialResolution {
-  if (platform === 'tiktok' || type === 'story') {
+  if (type === 'horizontal' || type === 'landscape' || (platform === 'youtube' && type !== 'short_video' && type !== 'story')) {
+    return '1920x1080';
+  }
+  if (platform === 'tiktok' || type === 'story' || type === 'short_video') {
     return '1080x1920';
+  }
+  if (type === 'square' || type === 'single_post') {
+    return '1080x1080';
   }
   if (['instagram', 'twitter', 'linkedin'].includes(platform)) {
     return '1080x1350';

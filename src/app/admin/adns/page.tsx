@@ -10,6 +10,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, Dialog
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
+import { useAuth } from '@/components/auth-context';
 import { cn } from '@/lib/utils';
 import { 
   Database, 
@@ -30,7 +31,8 @@ import {
   Info,
   Clock,
   ListChecks,
-  Play
+  Play,
+  Music
 } from 'lucide-react';
 
 interface ADN {
@@ -54,10 +56,13 @@ interface AdnSummary {
   hasHook: boolean;
   hasCTA: boolean;
   totalDuration: number;
+  background_music_url?: string;
+  musicName?: string;
 }
 
 export default function AdminAdnsPage() {
   const { toast } = useToast();
+  const { user } = useAuth();
   const [adns, setAdns] = useState<ADN[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
@@ -74,6 +79,8 @@ export default function AdminAdnsPage() {
   const [isFullMode, setIsFullMode] = useState(false);
   const [isSmokeTesting, setIsSmokeTesting] = useState<string | null>(null);
   const [smokeTestPreviewUrl, setSmokeTestPreviewUrl] = useState<string | null>(null);
+  const [isSavingMusic, setIsSavingMusic] = useState(false);
+  const [musicCacheBust, setMusicCacheBust] = useState(0);
 
   // Eliminación
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
@@ -215,21 +222,87 @@ export default function AdminAdnsPage() {
     setLoadingDetail(true);
     setIsDetailOpen(true);
     setCurrentAdnId(adnId);
-    setSmokeTestPreviewUrl(null); // Reset preview when opening new detail
+    setSmokeTestPreviewUrl(null);
     try {
+      const token = await user?.getIdToken();
       const response = await fetch('/api/admin/adns/detail', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
         body: JSON.stringify({ adnId })
       });
       const data = await response.json();
       if (data.success) {
         setSelectedAdnSummary(data.summary);
+        setMusicCacheBust(Date.now());
       }
     } catch {
       toast({ variant: 'destructive', title: 'Error', description: 'No se pudo cargar el detalle del Blueprint.' });
     } finally {
       setLoadingDetail(false);
+    }
+  };
+
+  const handleUploadAdnMusic = async (file: File) => {
+    if (!currentAdnId) return;
+    setIsSavingMusic(true);
+    try {
+      const token = await user?.getIdToken();
+      const formData = new FormData();
+      formData.append('adnId', currentAdnId);
+      formData.append('file', file);
+      const res = await fetch('/api/admin/adns/music', {
+        method: 'POST',
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+        body: formData,
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.error || 'Error subiendo MP3');
+      setMusicCacheBust(Date.now());
+      setSelectedAdnSummary((prev) =>
+        prev ? { ...prev, background_music_url: data.background_music_url, musicName: data.musicName } : prev,
+      );
+      toast({
+        title: 'MP3 guardado en el ADN',
+        description:
+          data.storedIn === 'adn_folder'
+            ? `Guardado directamente en public/adns/${currentAdnId}/music.mp3`
+            : `${data.musicName} quedó asociado al ADN.`,
+      });
+      fetchAdns();
+    } catch (err: any) {
+      toast({ variant: 'destructive', title: 'Error al subir audio', description: err?.message });
+    } finally {
+      setIsSavingMusic(false);
+    }
+  };
+
+  const handleRemoveAdnMusic = async () => {
+    if (!currentAdnId) return;
+    setIsSavingMusic(true);
+    try {
+      const token = await user?.getIdToken();
+      const res = await fetch('/api/admin/adns/music', {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({ adnId: currentAdnId }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.error || 'Error quitando música');
+      setSelectedAdnSummary((prev) =>
+        prev ? { ...prev, background_music_url: '', musicName: '' } : prev,
+      );
+      toast({ title: 'Música quitada', description: 'El ADN quedó sin archivo MP3 por defecto.' });
+      fetchAdns();
+    } catch (err: any) {
+      toast({ variant: 'destructive', title: 'Error', description: err?.message });
+    } finally {
+      setIsSavingMusic(false);
     }
   };
 
@@ -452,6 +525,78 @@ export default function AdminAdnsPage() {
                         ))}
                       </div>
                     </div>
+                  </div>
+                </div>
+
+                {/* Música de Fondo por Defecto del ADN */}
+                <div className="pt-6 border-t border-muted space-y-3">
+                  <div className="flex items-center justify-between">
+                    <p className="text-sm font-bold text-primary uppercase tracking-widest flex items-center gap-2">
+                      <Music className="h-4 w-4 text-primary" /> Música de Fondo por Defecto (MP3)
+                    </p>
+                    {selectedAdnSummary.background_music_url && (
+                      <Badge variant="secondary" className="text-[10px] font-bold">
+                        {selectedAdnSummary.musicName || 'Configurada'}
+                      </Badge>
+                    )}
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    El archivo se guarda directamente dentro del ADN (<code className="font-mono">music.mp3</code>) y se hereda automáticamente en cada video o campaña que use este estilo.
+                  </p>
+
+                  {selectedAdnSummary.background_music_url ? (
+                    <div className="rounded-xl border border-border bg-muted/30 p-3 space-y-2">
+                      <audio
+                        key={`${selectedAdnSummary.background_music_url}-${musicCacheBust}`}
+                        controls
+                        src={
+                          selectedAdnSummary.background_music_url.startsWith('/')
+                            ? `${selectedAdnSummary.background_music_url}?v=${musicCacheBust}`
+                            : selectedAdnSummary.background_music_url
+                        }
+                        className="w-full h-9"
+                      />
+                    </div>
+                  ) : (
+                    <div className="rounded-xl border border-dashed border-border bg-muted/20 p-3 text-xs text-muted-foreground">
+                      Este ADN todavía no tiene un archivo MP3 asociado.
+                    </div>
+                  )}
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <label className="inline-flex">
+                      <input
+                        type="file"
+                        accept=".mp3,audio/mpeg"
+                        className="hidden"
+                        disabled={isSavingMusic}
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) handleUploadAdnMusic(file);
+                          e.target.value = '';
+                        }}
+                      />
+                      <span className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-primary text-white text-xs font-semibold cursor-pointer hover:bg-primary/90">
+                        <Upload className="h-3.5 w-3.5" />
+                        {isSavingMusic
+                          ? 'Guardando MP3...'
+                          : selectedAdnSummary.background_music_url
+                            ? 'Reemplazar archivo MP3'
+                            : 'Subir archivo MP3 al ADN'}
+                      </span>
+                    </label>
+                    {selectedAdnSummary.background_music_url && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="h-9 text-xs text-danger border-danger/30 hover:bg-danger/10 hover:text-danger shrink-0"
+                        disabled={isSavingMusic}
+                        onClick={handleRemoveAdnMusic}
+                      >
+                        Quitar MP3
+                      </Button>
+                    )}
                   </div>
                 </div>
 
