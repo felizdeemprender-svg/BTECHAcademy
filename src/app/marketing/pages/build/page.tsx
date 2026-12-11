@@ -192,38 +192,64 @@ function BuilderContent() {
     }
   }, [editId, db]);
 
-  // Polling silencioso en segundo plano mientras haya piezas generándose con IA
-  useEffect(() => {
-    if (!editId || !user) return;
-    const hasPendingPieces = generatedAssets?.socials?.some((s: any) => !s.isGenerated || (!s.slides?.length && !s.scenes?.length));
-    if (!hasPendingPieces) return;
+  // Polling silencioso en segundo plano mientras haya piezas generandose con IA
+  // (pausa cuando la pestana esta oculta y usa backoff progresivo 5s -> 8s -> 12s)
+  const hasPendingPieces = Boolean(
+    generatedAssets?.socials?.some((s: any) => !s.isGenerated || (!s.slides?.length && !s.scenes?.length)),
+  );
 
-    const intervalId = setInterval(async () => {
+  useEffect(() => {
+    if (!editId || !user || !hasPendingPieces) return;
+
+    let cancelled = false;
+    let timerId: ReturnType<typeof setTimeout> | null = null;
+    let attempt = 0;
+    const delaysMs = [5000, 8000, 12000];
+
+    const scheduleNext = () => {
+      if (cancelled) return;
+      const delay = delaysMs[Math.min(attempt, delaysMs.length - 1)];
+      timerId = setTimeout(pollOnce, delay);
+    };
+
+    const pollOnce = async () => {
+      if (cancelled) return;
+      if (typeof document !== 'undefined' && document.hidden) {
+        scheduleNext();
+        return;
+      }
+      attempt += 1;
       try {
         const token = await user.getIdToken();
         const res = await fetch(`/api/sales-pages/${editId}`, {
           cache: 'no-store',
           headers: token ? { 'Authorization': `Bearer ${token}` } : undefined
         });
-        if (res.ok) {
+        if (res.ok && !cancelled) {
           const data = await res.json();
           const content = data.aiContent || {};
           const latestSocials = content.socials || content.social || [];
           if (latestSocials.length > 0) {
             setGeneratedAssets((prev: any) => {
               if (!prev || !prev.socials) return { ...(prev || {}), socials: latestSocials };
-              // Merge inteligente: actualizar slides generadas e isGenerated sin pisar ADN ni ajustes locales del usuario
-              const mergedSocials = latestSocials.map((ls: any, idx: number) => {
+              // Merge inteligente: actualizar solo piezas aun pendientes en servidor sin pisar slides, ediciones locales ni piezas nuevas creadas por el usuario
+              const mergedFromServer = latestSocials.map((ls: any, idx: number) => {
                 const current = prev.socials[idx];
                 if (!current) return ls;
                 const preservedAdnId = current.production_notes?.adnId || current.adnId || ls.production_notes?.adnId || ls.adnId;
+                const hasLocalSlides = Array.isArray(current.slides) && current.slides.length > 0;
+                const hasLocalScenes = Array.isArray(current.scenes) && current.scenes.length > 0;
                 return {
                   ...ls,
+                  ...current,
                   adnId: preservedAdnId,
                   type: current.type || ls.type,
                   marketingName: current.marketingName || ls.marketingName,
                   hook: current.hook || ls.hook,
                   caption: current.caption || ls.caption,
+                  slides: hasLocalSlides ? current.slides : (ls.slides || []),
+                  scenes: hasLocalSlides ? current.slides : (hasLocalScenes ? current.scenes : (ls.scenes || [])),
+                  isGenerated: Boolean(current.isGenerated || ls.isGenerated),
                   production_notes: {
                     ...(ls.production_notes || {}),
                     ...(current.production_notes || {}),
@@ -231,25 +257,48 @@ function BuilderContent() {
                   }
                 };
               });
+              const localOnlyExtras = prev.socials.length > latestSocials.length
+                ? prev.socials.slice(latestSocials.length)
+                : [];
               return {
                 ...prev,
-                socials: mergedSocials
+                socials: [...mergedFromServer, ...localOnlyExtras]
               };
             });
             const allDone = latestSocials.every((s: any) => s.isGenerated && (s.slides?.length > 0 || s.scenes?.length > 0));
             if (allDone) {
-              clearInterval(intervalId);
-              toast({ title: 'Campaña Sincronizada', description: 'Todas las piezas e imágenes fueron generadas exitosamente.' });
+              toast({ title: 'Campana Sincronizada', description: 'Todas las piezas e imagenes fueron generadas exitosamente.' });
+              return;
             }
           }
         }
       } catch (e) {
         console.warn('[AutoPoll Error]', e);
       }
-    }, 5000);
+      scheduleNext();
+    };
 
-    return () => clearInterval(intervalId);
-  }, [editId, user, generatedAssets, toast]);
+    const handleVisibility = () => {
+      if (!cancelled && typeof document !== 'undefined' && !document.hidden) {
+        if (timerId) clearTimeout(timerId);
+        attempt = 0;
+        timerId = setTimeout(pollOnce, 1500);
+      }
+    };
+
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', handleVisibility);
+    }
+    scheduleNext();
+
+    return () => {
+      cancelled = true;
+      if (timerId) clearTimeout(timerId);
+      if (typeof document !== 'undefined') {
+        document.removeEventListener('visibilitychange', handleVisibility);
+      }
+    };
+  }, [editId, user, hasPendingPieces, toast]);
 
   // Load blueprint data when collection is selected or loaded
   useEffect(() => {
@@ -646,6 +695,13 @@ function BuilderContent() {
         (variant as any)[field] = fieldArray;
       } else {
         (variant as any)[field] = value;
+        // Mantener scenes sincronizado con slides cuando se editan/agregan placas
+        if (channel === 'socials' && field === 'slides' && Array.isArray(value)) {
+          (variant as any).scenes = value;
+          if (value.length > 0) {
+            (variant as any).isGenerated = true;
+          }
+        }
       }
 
       channelData[variantIdx] = variant as any;

@@ -2,6 +2,7 @@ import { resolveGateway } from '@/lib/api/gateway';
 import { FirestoreCommerceGateway } from '@/data/firestore/commerce-gateway';
 import { processEnrollment, type EmailService } from '@/domain/commerce/use-cases/process-enrollment';
 import { sendWelcomeEmailServer } from '@/lib/emails/welcome';
+import { dispatchAutomationEventSafe } from '@/lib/automations/dispatch-server';
 
 /**
  * Procesa una inscripción exitosa de forma atómica e idempotente.
@@ -48,6 +49,33 @@ export async function processSuccessfulEnrollment({
   if (alreadyEnrolled) {
     console.log(`[Enrollment] El alumno ya está inscrito. Idempotencia resuelta.`);
     return { success: true, alreadyEnrolled: true, enrollmentId };
+  }
+
+  // Disparar automatización course_enrollment (no bloqueante)
+  try {
+    const enrollSnap = await baseGateway.getDoc('enrollments', enrollmentId);
+    const eData = enrollSnap?.data() || {};
+    const mentorId = (eData.mentorId as string) || '';
+    const courseId = (eData.courseId as string) || (eData.productId as string) || '';
+    const studentId = (eData.studentId as string) || (eData.userId as string) || enrollmentId;
+    if (mentorId && courseId) {
+      await dispatchAutomationEventSafe({
+        tutorId: mentorId,
+        triggerType: 'course_enrollment',
+        targetId: courseId,
+        eventKey: `course_enrollment:${enrollmentId}`,
+        student: {
+          id: studentId,
+          name: (eData.studentName as string) || 'Alumno',
+          email: (eData.studentEmail as string) || (eData.inviteEmail as string),
+        },
+        variables: {
+          Nombre_Curso: (eData.courseTitle as string) || 'Curso',
+        },
+      });
+    }
+  } catch {
+    // non-blocking
   }
 
   console.log(`[Enrollment] ÉXITO: Inscripción ${enrollmentId} creada.`);

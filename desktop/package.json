@@ -1,0 +1,76 @@
+{
+  "name": "fastoria-studio-desktop",
+  "version": "1.0.0",
+  "description": "Fastoria Studio Desktop — Render local de videos e infografías animadas HTML con subida directa a Google Drive (0 créditos de render)",
+  "main": "dist/desktop/src/main.js",
+  "scripts": {
+    "build:ts": "tsc -p tsconfig.json",
+    "dev": "npm run build:ts && cross-env FASTORIA_APP_URL=http://localhost:9002 electron .",
+    "dev:test": "npm run build:ts && cross-env FASTORIA_APP_URL=https://btechacademy-test--feliz-de-emprender.us-central1.hosted.app electron .",
+    "start": "npm run build:ts && electron .",
+    "build:win": "npm run build:ts && electron-builder --win",
+    "build:mac": "npm run build:ts && electron-builder --mac",
+    "release:win": "npm run build:ts && electron-builder --win --publish always"
+  },
+  "dependencies": {
+    "electron-updater": "^6.3.9",
+    "ffmpeg-static": "^5.2.0"
+  },
+  "devDependencies": {
+    "cross-env": "^7.0.3",
+    "electron": "^35.1.5",
+    "electron-builder": "^26.0.12",
+    "typescript": "^5.8.2"
+  },
+  "build": {
+    "appId": "ar.com.fastoria.studio",
+    "productName": "Fastoria Studio",
+    "asar": true,
+    "asarUnpack": [
+      "node_modules/ffmpeg-static/**"
+    ],
+    "extraResources": [
+      {
+        "from": "../public/fonts",
+        "to": "fonts"
+      }
+    ],
+    "files": [
+      "dist/**/*",
+      "package.json"
+    ],
+    "protocols": [
+      {
+        "name": "Fastoria Studio",
+        "schemes": ["fastoria"]
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        }
+      ],
+      "artifactName": "Fastoria-Studio-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    },
+    "mac": {
+      "target": ["dmg"],
+      "category": "public.app-category.video"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "felizdeemprender-svg",
+        "repo": "BTECHAcademy",
+        "releaseType": "release"
+      }
+    ]
+  }
+}

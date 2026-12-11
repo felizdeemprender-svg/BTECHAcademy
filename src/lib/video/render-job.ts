@@ -15,6 +15,7 @@ export interface Scene {
   subtitle?: string;
   watermark?: string;
   voiceover?: string;
+  voiceAudioUrl?: string;
   segment_label?: string;
   duration?: number;
 }
@@ -31,6 +32,7 @@ export interface RenderRequest {
   adnId?: string;
   enable_tts?: boolean;
   voice_id?: string;
+  language?: string;
   voiceover?: string;
   audioEffect?: 'none' | 'studio' | 'auto';
   googleToken?: string;
@@ -157,6 +159,21 @@ export async function runRenderJob(jobId: string, body: RenderRequest) {
       adnConfig = JSON.parse(await fsPromises.readFile(targetPath, 'utf-8'));
     }
 
+    // Mezclar override persistente de música por ADN desde Firestore (config_adns/{adnId})
+    try {
+      const ovSnap = await adminDb.collection('config_adns').doc(adnId || '01_CINEMA').get();
+      if (ovSnap.exists && typeof ovSnap.data()?.background_music_url === 'string') {
+        const overrideMusic = ovSnap.data()!.background_music_url;
+        adnConfig.background_music_url = overrideMusic;
+        adnConfig.default_blueprint = {
+          ...(adnConfig.default_blueprint || {}),
+          background_music_url: overrideMusic,
+        };
+      }
+    } catch {
+      // continuar con el blueprint local si Firestore no está disponible
+    }
+
     const [width, height] = (resolution || '1080x1920').split('x').map(Number);
     let formatStr: 'vertical' | 'portrait' | 'square' | 'horizontal' = 'vertical';
     if (width === height) formatStr = 'square';
@@ -168,21 +185,47 @@ export async function runRenderJob(jobId: string, body: RenderRequest) {
     await updateJob(jobId, { progress: 10, stage: 'Descargando audio de fondo...' });
 
     let backgroundMusicUrl = undefined;
-    if (audioUrl) {
+    const localAdnMp3Path = path.join(targetPath, 'music.mp3');
+    const effectiveAudioUrl =
+      audioUrl ||
+      (fs.existsSync(localAdnMp3Path) ? localAdnMp3Path : '') ||
+      adnConfig.default_blueprint?.background_music_url ||
+      adnConfig.background_music_url ||
+      '';
+    if (effectiveAudioUrl) {
       try {
-        const urlToFetch = audioUrl.startsWith('/') ? `http://127.0.0.1:9002${audioUrl}` : audioUrl;
-        const res = await fetch(urlToFetch, { signal: AbortSignal.timeout(8000) });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const audioPath = path.join(workDir, 'bg.mp3');
-        await fsPromises.writeFile(audioPath, Buffer.from(await res.arrayBuffer()));
-        backgroundMusicUrl = audioPath.replace(/\\/g, '/');
+        if (fs.existsSync(effectiveAudioUrl)) {
+          await fsPromises.copyFile(effectiveAudioUrl, audioPath);
+          backgroundMusicUrl = audioPath.replace(/\\/g, '/');
+        } else {
+          const publicLocalCandidate = effectiveAudioUrl.startsWith('/')
+            ? path.join(process.cwd(), 'public', effectiveAudioUrl.replace(/^\/+/, ''))
+            : '';
+          if (publicLocalCandidate && fs.existsSync(publicLocalCandidate)) {
+            await fsPromises.copyFile(publicLocalCandidate, audioPath);
+            backgroundMusicUrl = audioPath.replace(/\\/g, '/');
+          } else {
+            const urlToFetch = effectiveAudioUrl.startsWith('/') ? `http://127.0.0.1:9002${effectiveAudioUrl}` : effectiveAudioUrl;
+            const res = await fetch(urlToFetch, { signal: AbortSignal.timeout(30000) });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const buf = Buffer.from(await res.arrayBuffer());
+            if (buf.byteLength < 1024) throw new Error(`Archivo de audio vacío o inválido (${buf.byteLength} bytes)`);
+            await fsPromises.writeFile(audioPath, buf);
+            backgroundMusicUrl = audioPath.replace(/\\/g, '/');
+          }
+        }
       } catch (err: any) {
-        console.warn(`[Render V2] Failed to fetch audioUrl. Error: ${err.message}`);
+        console.warn(`[Render V2] Failed to fetch audioUrl (${effectiveAudioUrl}). Error: ${err.message}`);
       }
     }
 
     // ── PASO 3: Generar TTS y descargar imágenes por escena ────────────────
-    const activeVoiceId = voice_id || adnConfig.global_fx?.voiceId || 'mateo';
+    const { resolveDefaultVoiceForLanguage } = await import('@/lib/languages');
+    const activeVoiceId =
+      voice_id ||
+      adnConfig.global_fx?.voiceId ||
+      resolveDefaultVoiceForLanguage(body.language, 0);
     const engineSlices: EngineSlice[] = [];
     const { generateSpeechV2, getAudioDuration } = await import('../tts');
 
@@ -196,16 +239,43 @@ export async function runRenderJob(jobId: string, body: RenderRequest) {
 
       let sceneDuration = scene.duration || 5;
       let voicePath = null;
+      const { preprocessSceneVoice } = await import('./audio-preprocess');
+      const transDur = adnConfig.motion_engine?.transitions?.duration ?? 0.5;
+      const isLast = i === scenes.length - 1;
 
-      if (enable_tts && (scene.voiceover || scene.text)) {
+      if (scene.voiceAudioUrl) {
+        try {
+          const urlToFetch = scene.voiceAudioUrl.startsWith('/') ? `http://127.0.0.1:9002${scene.voiceAudioUrl}` : scene.voiceAudioUrl;
+          const res = await fetch(urlToFetch, { signal: AbortSignal.timeout(25000) });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const rawVoicePath = path.join(workDir, `raw_recorded_${i}.webm`);
+          await fsPromises.writeFile(rawVoicePath, Buffer.from(await res.arrayBuffer()));
+          const cleanVoicePath = path.join(workDir, `voice_${i}.mp3`);
+          const pre = await preprocessSceneVoice({
+            inputPath: rawVoicePath,
+            outputPath: cleanVoicePath,
+            isHumanRecording: true,
+          });
+          voicePath = pre.outputPath;
+          if (pre.durationSec > 0) {
+            sceneDuration = pre.durationSec + (isLast ? 0.4 : transDur + 0.3);
+          }
+        } catch (recErr: any) {
+          console.error(`❌ [Recorded Voice Error] Escena ${i}:`, recErr);
+        }
+      } else if (enable_tts && (scene.voiceover || scene.text)) {
         try {
           const cachedVoicePath = await generateSpeechV2(scene.voiceover || scene.text, activeVoiceId, isSmokeTest);
-          const localVoicePath = path.join(workDir, `voice_${i}.mp3`);
-          await fsPromises.copyFile(cachedVoicePath, localVoicePath);
-          voicePath = localVoicePath;
-          const voiceDur = await getAudioDuration(voicePath);
-          const transDur = adnConfig.motion_engine?.transitions?.duration ?? 0.5;
-          const isLast = i === scenes.length - 1;
+          const rawVoicePath = path.join(workDir, `raw_tts_${i}.mp3`);
+          await fsPromises.copyFile(cachedVoicePath, rawVoicePath);
+          const cleanVoicePath = path.join(workDir, `voice_${i}.mp3`);
+          const pre = await preprocessSceneVoice({
+            inputPath: rawVoicePath,
+            outputPath: cleanVoicePath,
+            isHumanRecording: false,
+          });
+          voicePath = pre.outputPath;
+          const voiceDur = pre.durationSec > 0 ? pre.durationSec : await getAudioDuration(voicePath);
           sceneDuration = voiceDur + (isLast ? 0.4 : transDur + 0.3);
         } catch (err: any) {
           console.error(`❌ [TTS Error] Escena ${i}:`, err);

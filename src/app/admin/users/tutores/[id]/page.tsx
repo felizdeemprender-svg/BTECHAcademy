@@ -434,7 +434,9 @@ export default function TutorDetailPage() {
                 ) : (
                   <div className="divide-y divide-border">
                     {landings.map((landing: any) => {
-                      const isV2 = !!landing.content?.sections;
+                      const isV2 =
+                        Array.isArray(landing.content?.sections) &&
+                        landing.content.sections.some((s: any) => typeof s?.id === 'string' && s.id.trim().length > 0);
                       return (
                         <div key={landing.id} className="flex items-center justify-between p-4 hover:bg-muted transition-colors">
                           <div className="flex items-center gap-3 min-w-0">

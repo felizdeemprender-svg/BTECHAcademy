@@ -2,7 +2,7 @@
   "id": "09_TITANPRO",
   "name": "Titan Display Pro Default Blueprint",
   "adnId": "09_TITANPRO",
-  "background_music_url": "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
+  "background_music_url": "/adns/09_TITANPRO/music.mp3",
   "concatenate_slices": true,
   "slices": [
     {

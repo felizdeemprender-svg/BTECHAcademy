@@ -20,6 +20,15 @@ vi.mock('@/components/ui/tabs', () => ({
   TabsContent: ({ children, value }: any) => <div data-content={value}>{children}</div>,
 }));
 
+vi.mock('@/components/auth-context', () => ({
+  useAuth: () => ({ user: { uid: 'user-1' }, profile: { uid: 'user-1', role: 'mentor' } }),
+}));
+
+vi.mock('@/firebase', () => ({
+  useFirebase: () => ({ storage: null, firestore: null, auth: null }),
+  initializeFirebase: () => ({ storage: null, firestore: null, auth: null }),
+}));
+
 import { SocialChannelEditor } from '../SocialChannelEditor';
 
 describe('SocialChannelEditor (src/app/marketing/pages/build/components/editor/SocialChannelEditor.tsx)', () => {
@@ -63,7 +72,26 @@ describe('SocialChannelEditor (src/app/marketing/pages/build/components/editor/S
     );
 
     expect(html).toContain('No hay videos generados todavía.');
-    expect(html).toContain('Nueva Pieza ADN');
+    expect(html).toContain('Nueva Pieza');
+  });
+
+  it('muestra Estilo de Infografía y Variante Inicial (y oculta ADN) al crear una pieza infográfica', () => {
+    const html = renderToStaticMarkup(
+      <SocialChannelEditor
+        {...baseProps}
+        newPieceConfig={{
+          ...baseProps.newPieceConfig,
+          videoEngine: 'infographic',
+          infographicStyleId: 'executive-dark',
+          infographicArchetype: 'comparison_table',
+        }}
+      />
+    );
+
+    expect(html).toContain('Estilo de Infografía');
+    expect(html).toContain('Estructura Narrativa');
+    expect(html).toContain('Variante de Apertura (Escena 1)');
+    expect(html).not.toContain('ADN Maestro');
   });
 
   it('debe renderizar las pestañas de plataforma cuando existen piezas sociales', () => {
@@ -106,6 +134,33 @@ describe('SocialChannelEditor (src/app/marketing/pages/build/components/editor/S
 
     expect(html).toContain('Pieza Sellada');
     expect(html).toContain('Reel Sellado');
+    expect(html).toContain('Video generado');
+    expect(html).toContain('title="Descargar Video"');
+  });
+
+  it('oculta el icono de descarga y muestra "Video no generado" cuando la pieza no tiene link de video', () => {
+    const propsWithoutVideo = {
+      ...baseProps,
+      generatedAssets: {
+        socials: [
+          {
+            platform: 'instagram',
+            type: 'story',
+            marketingName: 'Reel Sin Video',
+            isGenerated: true,
+            slides: [{ text: 'Escena 1' }],
+            production_notes: { video_engine: 'ffmpeg' }
+          }
+        ]
+      }
+    };
+
+    const html = renderToStaticMarkup(
+      <SocialChannelEditor {...propsWithoutVideo} />
+    );
+
+    expect(html).toContain('Video no generado');
+    expect(html).not.toContain('title="Descargar Video"');
   });
 
   it('debe cumplir con la política estricta de CERO EMOJIS en todos los textos renderizados', () => {

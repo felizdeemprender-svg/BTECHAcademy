@@ -42,7 +42,7 @@ import { VideoProductionPanel } from '../VideoProductionPanel';
 import { PdfProductionPanel } from '../PdfProductionPanel';
 import { SceneNarrativeEditor } from '../SceneNarrativeEditor';
 import { getSocialResolution, cleanSocialHandle, getPlatformLabels } from '../../utils/marketingUtils';
-import { SUPPORTED_LANGUAGES } from '@/lib/languages';
+import { SUPPORTED_LANGUAGES, resolveDefaultVoiceForLanguage } from '@/lib/languages';
 import { useToast } from '@/hooks/use-toast';
 import {
   Select,
@@ -62,6 +62,16 @@ import {
   getAllVideoBrandPalettes,
   resolveVideoBrandPalette
 } from '@/lib/video/brand-palettes';
+import {
+  createDefaultInfographicSpec,
+  INFOGRAPHIC_ARCHETYPES,
+  InfographicArchetype,
+  resolveDefaultReelSequence,
+  resolveInfographicBrandFromSystem,
+  resolveNarrativeRolesForSequence,
+} from '@/domain/infographics/types';
+import { getLandingStyle, LANDING_STYLES } from '@/lib/landing-styles';
+import { isFastoriaDesktopAvailable } from '@/lib/desktop/desktop-bridge';
 import {
   Dialog,
   DialogContent,
@@ -89,6 +99,8 @@ interface SocialChannelEditorProps {
   isGeneratingBreakdown: string | null;
   handleGenerateBreakdown: (variant: any, index: number, channel: 'emails' | 'socials' | 'ads', selectedLandingIndex?: number) => Promise<void>;
   handleGenerateVideo: (s: any, sIdx: number) => Promise<void>;
+  handleBatchGenerateLocal?: (includeAlreadyRendered?: boolean) => Promise<void>;
+  batchLocalProgress?: { current: number; total: number; currentName: string } | null;
   handleGenerateVideoIA: (s: any, sIdx: number) => Promise<void>;
   handleGenerateLongVideo: (s: any, sIdx: number) => Promise<void>;
   handleGeneratePrompt: (s: any, sIdx: number) => Promise<void>;
@@ -123,6 +135,8 @@ export function SocialChannelEditor({
   isGeneratingBreakdown,
   handleGenerateBreakdown,
   handleGenerateVideo,
+  handleBatchGenerateLocal,
+  batchLocalProgress,
   handleGenerateVideoIA,
   handleGenerateLongVideo,
   handleGeneratePrompt,
@@ -225,8 +239,59 @@ export function SocialChannelEditor({
   const platforms = Array.from(new Set(rawSocials.map((s: any) => s.platform).filter(Boolean)))
     .filter(p => p !== 'linkedin') as string[];
 
+  const isDesktopApp = isFastoriaDesktopAvailable();
+  const renderableEntries = rawSocials
+    .map((s: any, globalIdx: number) => ({ s, globalIdx }))
+    .filter(({ s }: { s: any }) => {
+      const eng = s?.production_notes?.video_engine || 'ffmpeg';
+      const slides = (s?.slides?.length ? s.slides : s?.scenes) || [];
+      return (eng === 'ffmpeg' || eng === 'infographic') && slides.length > 0;
+    });
+  const renderableSocials = renderableEntries.map(({ s }: { s: any }) => s);
+  const pendingRenderCount = renderableEntries.filter(
+    ({ s, globalIdx }: { s: any; globalIdx: number }) =>
+      !(renderedVideos[globalIdx] || s?.production_notes?.video_url),
+  ).length;
+
   return (
     <div className="space-y-6">
+      {isDesktopApp && handleBatchGenerateLocal && renderableSocials.length > 0 && (
+        <div className="p-4 rounded-xl border border-success/30 bg-success/5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="space-y-0.5">
+            <p className="text-xs font-bold uppercase tracking-wider text-foreground">
+              {batchLocalProgress
+                ? `Procesando lote local: pieza ${batchLocalProgress.current} de ${batchLocalProgress.total} (${batchLocalProgress.currentName})`
+                : `Producción Automática Local · ${pendingRenderCount} pendiente${pendingRenderCount === 1 ? '' : 's'} de ${renderableSocials.length} piezas`}
+            </p>
+            <p className="text-[11px] text-muted-foreground">
+              Alterna automáticamente los locutores TTS del modismo y hereda la música MP3 de cada ADN (0 créditos de render).
+            </p>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <Button
+              type="button"
+              size="sm"
+              className="h-9 rounded-lg text-xs font-bold gap-2"
+              disabled={Boolean(batchLocalProgress) || Boolean(isRenderingVideo)}
+              onClick={() => handleBatchGenerateLocal(pendingRenderCount === 0)}
+            >
+              {batchLocalProgress ? (
+                <>
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  Generando {batchLocalProgress.current}/{batchLocalProgress.total}
+                </>
+              ) : (
+                <>
+                  <Play className="h-3.5 w-3.5" />
+                  {pendingRenderCount > 0
+                    ? `Generar ${pendingRenderCount} en Local (Gratis)`
+                    : `Regenerar ${renderableSocials.length} en Local`}
+                </>
+              )}
+            </Button>
+          </div>
+        </div>
+      )}
       {hasPendingPieces && (
         <div className="p-4 rounded-xl border border-amber-300 bg-amber-50/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xs">
           <div className="flex items-center gap-3">
@@ -284,7 +349,7 @@ export function SocialChannelEditor({
                   <Dialog open={showSocialConfigurator} onOpenChange={setShowSocialConfigurator}>
                     <DialogTrigger asChild>
                       <Button variant="outline" className="bg-primary/10 text-primary border-primary/20 hover:bg-primary/20 h-12 px-6 rounded-xl font-bold tracking-widest text-[10px] uppercase">
-                        <Plus className="h-4 w-4 mr-2" /> Nueva Pieza ADN
+                        <Plus className="h-4 w-4 mr-2" /> Nueva Pieza
                       </Button>
                     </DialogTrigger>
                     <DialogContent className="max-w-4xl w-full p-8 bg-card border-border rounded-xl">
@@ -308,9 +373,25 @@ export function SocialChannelEditor({
                             className="bg-white border-border text-sm font-bold text-foreground px-6"
                             size="xl" />
                         </div>
+                        <div className="space-y-3">
+                          <Label className="text-[10px] font-black uppercase text-muted-foreground ml-2 tracking-widest">1. Motor de Producción</Label>
+                          <Select value={newPieceConfig.videoEngine} onValueChange={(v) => setNewPieceConfig((prev: any) => ({ ...prev, videoEngine: v }))}>
+                            <SelectTrigger size="xl" className="bg-white border-border text-xs font-bold text-foreground px-6">
+                              <SelectValue placeholder="Generador" />
+                            </SelectTrigger>
+                            <SelectContent className="bg-white border-border text-foreground">
+                              <SelectItem value="ffmpeg" className="text-[10px] uppercase font-bold">FFmpeg (Motor Propio)</SelectItem>
+                              <SelectItem value="infographic" className="text-[10px] uppercase font-bold">Infografía Animada (HTML · 5 Variantes · Desktop)</SelectItem>
+                              <SelectItem value="omni" className="text-[10px] uppercase font-bold">Omni (Gemini)</SelectItem>
+                              <SelectItem value="prompt" className="text-[10px] uppercase font-bold">Solo Prompt (Externos: Seedance, Veo...)</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <p className="text-[10px] font-bold text-muted-foreground ml-2 italic">FFmpeg arma el video con ADN + voz TTS · Infografía Animada usa Estilo Visual + Brand + Logo (exportable en Fastoria Studio Desktop) · Omni genera con IA · Prompt exporta guion.</p>
+                        </div>
+
                         <div className="grid md:grid-cols-3 gap-6 w-full">
                           <div className="space-y-3">
-                            <Label className="text-[10px] font-black uppercase text-muted-foreground ml-2 tracking-widest">1. Red Social</Label>
+                            <Label className="text-[10px] font-black uppercase text-muted-foreground ml-2 tracking-widest">2. Red Social</Label>
                             <Select
                               value={newPieceConfig.platform}
                               onValueChange={(v) => {
@@ -332,7 +413,7 @@ export function SocialChannelEditor({
                           </div>
 
                           <div className="space-y-3">
-                            <Label className="text-[10px] font-black uppercase text-muted-foreground ml-2 tracking-widest">2. Formato</Label>
+                            <Label className="text-[10px] font-black uppercase text-muted-foreground ml-2 tracking-widest">3. Formato</Label>
                             <Select value={newPieceConfig.type} onValueChange={(v) => setNewPieceConfig((prev: any) => ({ ...prev, type: v }))}>
                               <SelectTrigger size="xl" className="bg-white border-border text-xs font-bold text-foreground px-6">
                                 <SelectValue placeholder="Tipo" />
@@ -342,14 +423,20 @@ export function SocialChannelEditor({
                                   <>
                                     <SelectItem value="story">Story / Reel (9:16)</SelectItem>
                                     <SelectItem value="portrait_post">Post Vertical (4:5)</SelectItem>
-                                    <SelectItem value="carousel">Carrusel (4:5)</SelectItem>
-                                    <SelectItem value="single_post">Post Cuadrado (1:1)</SelectItem>
+                                    {newPieceConfig.videoEngine !== 'infographic' && (
+                                      <>
+                                        <SelectItem value="carousel">Carrusel (4:5)</SelectItem>
+                                        <SelectItem value="single_post">Post Cuadrado (1:1)</SelectItem>
+                                      </>
+                                    )}
                                   </>
                                 )}
                                 {newPieceConfig.platform === 'tiktok' && (
                                   <>
                                     <SelectItem value="story">TikTok Video (9:16)</SelectItem>
-                                    <SelectItem value="carousel">Carrusel (9:16)</SelectItem>
+                                    {newPieceConfig.videoEngine !== 'infographic' && (
+                                      <SelectItem value="carousel">Carrusel (9:16)</SelectItem>
+                                    )}
                                   </>
                                 )}
                                 {newPieceConfig.platform === 'twitter' && (
@@ -362,70 +449,209 @@ export function SocialChannelEditor({
                             </Select>
                           </div>
 
-                          <div className="space-y-3">
-                            <Label className="text-[10px] font-black uppercase text-muted-foreground ml-2 tracking-widest">3. ADN Maestro</Label>
-                            <Select value={newPieceConfig.adnId} onValueChange={(v) => setNewPieceConfig((prev: any) => ({ ...prev, adnId: v }))}>
-                              <SelectTrigger size="xl" className="bg-primary border-none text-xs font-black uppercase text-white px-6">
-                                <SelectValue placeholder="Estilo ADN" />
-                              </SelectTrigger>
-                              <SelectContent className="bg-white border-border text-foreground">
-                                {Object.values(dynamicAdns).map((adn: any) => (
-                                  <SelectItem key={adn.id} value={adn.id} className="text-[10px] uppercase font-bold">ADN: {adn.name}</SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
+                          {newPieceConfig.videoEngine === 'infographic' ? (
+                            <div className="space-y-3">
+                              <Label className="text-[10px] font-black uppercase text-muted-foreground ml-2 tracking-widest">4. Estilo de Infografía</Label>
+                              <Select
+                                value={newPieceConfig.infographicStyleId || 'editorial'}
+                                onValueChange={(v) => setNewPieceConfig((prev: any) => ({ ...prev, infographicStyleId: v }))}
+                              >
+                                <SelectTrigger size="xl" className="bg-primary border-none text-xs font-black uppercase text-white px-6">
+                                  <SelectValue placeholder="Estilo Visual" />
+                                </SelectTrigger>
+                                <SelectContent className="bg-white border-border text-foreground">
+                                  {LANDING_STYLES.map((st) => (
+                                    <SelectItem key={st.id} value={st.id} className="text-[10px] uppercase font-bold">
+                                      <div className="flex items-center gap-2">
+                                        <span
+                                          className="w-2.5 h-2.5 rounded-full border border-black/15 shrink-0"
+                                          style={{ backgroundColor: st.brands?.[0]?.palette?.primary || '#3B2D86' }}
+                                        />
+                                        <span>{st.name}</span>
+                                      </div>
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                            </div>
+                          ) : (
+                            <div className="space-y-3">
+                              <Label className="text-[10px] font-black uppercase text-muted-foreground ml-2 tracking-widest">4. ADN Maestro</Label>
+                              <Select value={newPieceConfig.adnId} onValueChange={(v) => setNewPieceConfig((prev: any) => ({ ...prev, adnId: v }))}>
+                                <SelectTrigger size="xl" className="bg-primary border-none text-xs font-black uppercase text-white px-6">
+                                  <SelectValue placeholder="Estilo ADN" />
+                                </SelectTrigger>
+                                <SelectContent className="bg-white border-border text-foreground">
+                                  {Object.values(dynamicAdns).map((adn: any) => (
+                                    <SelectItem key={adn.id} value={adn.id} className="text-[10px] uppercase font-bold">ADN: {adn.name}</SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                            </div>
+                          )}
+                        </div>
+
+                        {newPieceConfig.videoEngine === 'infographic' && (
+                          <div className="grid md:grid-cols-2 gap-6 w-full">
+                            <div className="space-y-3">
+                              <Label className="text-[10px] font-black uppercase text-muted-foreground ml-2 tracking-widest">5. Estructura Narrativa</Label>
+                              <Select
+                                value={String(newPieceConfig.infographicSceneCount || 3)}
+                                onValueChange={(v) => setNewPieceConfig((prev: any) => ({ ...prev, infographicSceneCount: Number(v) || 1 }))}
+                              >
+                                <SelectTrigger size="xl" className="bg-white border-border text-xs font-bold text-foreground px-6">
+                                  <SelectValue placeholder="Escenas" />
+                                </SelectTrigger>
+                                <SelectContent className="bg-white border-border text-foreground">
+                                  <SelectItem value="1" className="text-xs font-semibold">Story · 1 escena completa (6s)</SelectItem>
+                                  <SelectItem value="2" className="text-xs font-semibold">Reel corto · 2 escenas (Gancho → Cierre CTA)</SelectItem>
+                                  <SelectItem value="3" className="text-xs font-semibold">Reel continuo · 3 escenas (Gancho → Desarrollo → CTA)</SelectItem>
+                                  <SelectItem value="4" className="text-xs font-semibold">Reel profundo · 4 escenas continuas</SelectItem>
+                                  <SelectItem value="5" className="text-xs font-semibold">Reel completo · 5 escenas (las 5 variantes)</SelectItem>
+                                </SelectContent>
+                              </Select>
+                            </div>
+                            <div className="space-y-3">
+                              <Label className="text-[10px] font-black uppercase text-muted-foreground ml-2 tracking-widest">6. Variante de Apertura (Escena 1)</Label>
+                              <Select
+                                value={newPieceConfig.infographicArchetype || 'hero_spotlight'}
+                                onValueChange={(v) => setNewPieceConfig((prev: any) => ({ ...prev, infographicArchetype: v }))}
+                              >
+                                <SelectTrigger size="xl" className="bg-white border-border text-xs font-bold text-foreground px-6">
+                                  <SelectValue placeholder="Variante" />
+                                </SelectTrigger>
+                                <SelectContent className="bg-white border-border text-foreground">
+                                  {INFOGRAPHIC_ARCHETYPES.map((arch) => (
+                                    <SelectItem key={arch.id} value={arch.id} className="text-xs font-semibold">
+                                      {arch.label} — {arch.shortDesc}
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                            </div>
                           </div>
-                        </div>
-                        <div className="space-y-3">
-                          <Label className="text-[10px] font-black uppercase text-muted-foreground ml-2 tracking-widest">4. Motor de Video</Label>
-                          <Select value={newPieceConfig.videoEngine} onValueChange={(v) => setNewPieceConfig((prev: any) => ({ ...prev, videoEngine: v }))}>
-                            <SelectTrigger size="xl" className="bg-white border-border text-xs font-bold text-foreground px-6">
-                              <SelectValue placeholder="Generador" />
-                            </SelectTrigger>
-                            <SelectContent className="bg-white border-border text-foreground">
-                              <SelectItem value="ffmpeg" className="text-[10px] uppercase font-bold">FFmpeg (Motor Propio)</SelectItem>
-                              <SelectItem value="omni" className="text-[10px] uppercase font-bold">Omni (Gemini)</SelectItem>
-                              <SelectItem value="prompt" className="text-[10px] uppercase font-bold">Solo Prompt (Externos: Seedance, Veo...)</SelectItem>
-                            </SelectContent>
-                          </Select>
-                          <p className="text-[10px] font-bold text-muted-foreground ml-2 italic">FFmpeg arma el video con tus placas · Largo unifica voz y video · Omni genera con IA · Prompt exporta guion para externos.</p>
-                        </div>
+                        )}
                       </div>
 
                       <DialogFooter className="mt-8 justify-center sm:justify-center">
                         <Button
                           onClick={() => {
                             const selectedAdn = dynamicAdns[newPieceConfig.adnId];
-                            const initialSlides = (selectedAdn?.defaultSlices || []).map((s: any) => ({
-                              segment: s.segment_label || 'VALOR',
-                              title: s.text || '',
-                              text: s.text || '',
-                              subtitle: s.subtitle || '',
-                              watermark: s.watermark || '',
-                              voiceover: s.voiceover || '',
-                              duration: Math.max(Number(s.duration) || 4.5, 2.5),
-                              imageUrl: s.imageUrl || ''
-                            }));
+                            const selectedCourse = courses?.find((c: any) => c.id === selectedCourseId);
+                            const isInfographicPiece = newPieceConfig.videoEngine === 'infographic';
+                            const chosenStyleId =
+                              newPieceConfig.infographicStyleId ||
+                              rawSocials.find((item: any) => item?.production_notes?.campaign_infographic_style_id)?.production_notes?.campaign_infographic_style_id ||
+                              coordinationPlan?.infographicStyleId ||
+                              'editorial';
+                            const chosenArchetype: InfographicArchetype =
+                              (newPieceConfig.infographicArchetype as InfographicArchetype) || 'hero_spotlight';
+                            const initialInfographicBrand = resolveInfographicBrandFromSystem({
+                              visualStyleId: chosenStyleId,
+                              profile,
+                              course: selectedCourse,
+                            });
+                            const requestedSceneCount = Math.max(
+                              1,
+                              Math.min(5, Number(newPieceConfig.infographicSceneCount) || 3),
+                            );
+                            const seqArchetypes = [
+                              chosenArchetype,
+                              ...resolveDefaultReelSequence(5).filter((a) => a !== chosenArchetype),
+                            ].slice(0, requestedSceneCount);
+                            const seqRoles = resolveNarrativeRolesForSequence(requestedSceneCount);
+                            const heroFallback = selectedCourse?.imageUrl || selectedCourse?.heroImage || '';
+                            const initialInfoSpecs = seqArchetypes.map((arch, idx) => {
+                              const role = seqRoles[idx] || 'standalone';
+                              return createDefaultInfographicSpec(arch, {
+                                sceneRole: role,
+                                sceneIndex: requestedSceneCount > 1 ? idx + 1 : undefined,
+                                sceneTotal: requestedSceneCount > 1 ? requestedSceneCount : undefined,
+                                heroImageUrl: arch === 'hero_spotlight' || arch === 'mockup_showcase' ? heroFallback : undefined,
+                                cta: role === 'hook' || role === 'body' ? '' : undefined,
+                              });
+                            });
+                            const defaultInfoSpec = initialInfoSpecs[0];
+                            const initialSlides = isInfographicPiece
+                              ? initialInfoSpecs.map((specItem, idx) => {
+                                  const role = seqRoles[idx] || 'standalone';
+                                  return {
+                                    segment: role === 'hook' || role === 'standalone' ? 'GANCHO' : role === 'cta' ? 'CTA' : 'VALOR',
+                                    sceneType: 'infographic',
+                                    infographicSpec: specItem,
+                                    title: specItem.hook,
+                                    text: specItem.hook,
+                                    subtitle: '',
+                                    watermark: '',
+                                    voiceover: '',
+                                    duration: specItem.durationSec,
+                                    imageUrl: '',
+                                  };
+                                })
+                              : (selectedAdn?.defaultSlices || []).map((s: any) => ({
+                                  segment: s.segment_label || 'VALOR',
+                                  title: s.text || '',
+                                  text: s.text || '',
+                                  subtitle: s.subtitle || '',
+                                  watermark: s.watermark || '',
+                                  voiceover: s.voiceover || '',
+                                  duration: Math.max(Number(s.duration) || 4.5, 2.5),
+                                  imageUrl: s.imageUrl || ''
+                                }));
+
+                            const defaultVoice = resolveDefaultVoiceForLanguage(
+                              newPieceConfig.language || 'es-AR',
+                              rawSocials.length,
+                            );
+                            const defaultAdnMusic =
+                              selectedAdn?.background_music_url ||
+                              selectedAdn?.default_blueprint?.background_music_url ||
+                              '';
 
                             const newSocial = {
                               platform: newPieceConfig.platform,
                               type: newPieceConfig.type,
-                              marketingName: newPieceConfig.name || `NUEVA PIEZA ${newPieceConfig.platform.toUpperCase()}`,
-                              hook: selectedAdn?.defaultSlices?.[0]?.text || '',
-                              caption: '',
+                              language: newPieceConfig.language || 'es-AR',
+                              marketingName:
+                                newPieceConfig.name ||
+                                (isInfographicPiece
+                                  ? `INFOGRAFÍA ${newPieceConfig.platform.toUpperCase()} (${getLandingStyle(chosenStyleId)?.name || chosenStyleId})`
+                                  : `NUEVA PIEZA ${newPieceConfig.platform.toUpperCase()}`),
+                              hook: isInfographicPiece ? defaultInfoSpec.hook : (selectedAdn?.defaultSlices?.[0]?.text || ''),
+                              caption: isInfographicPiece ? `${defaultInfoSpec.hook}. ${defaultInfoSpec.cta || ''}`.trim() : '',
                               slides: initialSlides,
+                              scenes: initialSlides,
+                              isGenerated: true,
                               production_notes: {
-                                adnId: newPieceConfig.adnId,
-                                voice_id: 'jorge',
-                                enable_tts: true,
+                                ...(isInfographicPiece ? {} : { adnId: newPieceConfig.adnId }),
+                                voice_id: defaultVoice,
+                                enable_tts: !isInfographicPiece,
+                                language: newPieceConfig.language || 'es-AR',
+                                ...(!isInfographicPiece && defaultAdnMusic ? { audio_url: defaultAdnMusic } : {}),
                                 video_engine: newPieceConfig.videoEngine,
+                                ...(isInfographicPiece
+                                  ? {
+                                      infographic_archetype: chosenArchetype,
+                                      infographic_style_id: chosenStyleId,
+                                      infographic_brand_name: initialInfographicBrand.brandName,
+                                      infographic_brand: initialInfographicBrand,
+                                    }
+                                  : {}),
                                 concatenate_slices: newPieceConfig.type !== 'carousel'
                               }
                             };
                             updateAsset('socials', rawSocials.length, 'new', newSocial);
+                            if (generatedAssets) {
+                              onSave({ ...generatedAssets, socials: [...rawSocials, newSocial] }, true);
+                            }
                             setNewPieceConfig((prev: any) => ({ ...prev, name: '' })); // Limpiar el campo
                             setShowSocialConfigurator(false);
-                            toast({ title: "Pieza Creada", description: `Cargadas ${initialSlides.length} placas desde el ADN.` });
+                            toast({
+                              title: isInfographicPiece ? 'Infografía Creada' : 'Pieza Creada',
+                              description: isInfographicPiece
+                                ? `Estilo ${getLandingStyle(chosenStyleId)?.name || chosenStyleId} listo para editar.`
+                                : `Cargadas ${initialSlides.length} placas desde el ADN.`,
+                            });
                           }}
                           className="h-14 px-10 rounded-xl bg-card text-foreground hover:bg-success/10 font-bold text-base gap-3 transition-[color,background-color,border-color,transform] duration-150 ease-out active:scale-[0.98] border border-border"
                         >
@@ -444,6 +670,13 @@ export function SocialChannelEditor({
                         {rawSocials.map((s: any, globalIdx: number) => {
                           if (s.platform !== p) return null;
                           const isLocked = s.production_notes?.isLocked;
+                          const downloadableVideoUrl = String(
+                            s.production_notes?.video_url ||
+                            renderedVideos[globalIdx] ||
+                            s.exportUrls?.socialExportUrl ||
+                            ''
+                          ).trim();
+                          const hasDownloadableVideo = Boolean(downloadableVideoUrl);
                           return (
                             <div key={globalIdx} className="space-y-4 animate-in zoom-in-95 duration-500">
                               {isLocked ? (
@@ -453,20 +686,33 @@ export function SocialChannelEditor({
                                       <div className="w-12 h-12 md:w-16 md:h-16 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xl md:text-2xl font-black shadow-lg shadow-emerald-200">{globalIdx + 1}</div>
                                       <div>
                                         <h3 className="text-xl md:text-2xl font-black text-foreground uppercase tracking-widest">{s.marketingName || `${getPlatformLabels(s.type).badge} ${globalIdx + 1}`}</h3>
-                                        <Badge className="bg-emerald-600 hover:bg-emerald-700 text-white border-none mt-2 text-xs font-bold uppercase tracking-widest px-3 py-1 shadow-sm shadow-emerald-300">
-                                          <Lock className="h-3.5 w-3.5 mr-1.5 inline -translate-y-[1px]" /> Pieza Sellada
-                                        </Badge>
+                                        <div className="flex items-center gap-2 flex-wrap mt-2">
+                                          <Badge className="bg-emerald-600 hover:bg-emerald-700 text-white border-none text-xs font-bold uppercase tracking-widest px-3 py-1 shadow-sm shadow-emerald-300">
+                                            <Lock className="h-3.5 w-3.5 mr-1.5 inline -translate-y-[1px]" /> Pieza Sellada
+                                          </Badge>
+                                          {hasDownloadableVideo ? (
+                                            <Badge variant="outline" className="text-emerald-800 bg-white border-emerald-300 text-[10px] font-bold">
+                                              Video generado
+                                            </Badge>
+                                          ) : (
+                                            <Badge variant="outline" className="text-muted-foreground bg-muted/50 border-border text-[10px] font-semibold">
+                                              Video no generado
+                                            </Badge>
+                                          )}
+                                        </div>
                                       </div>
                                     </div>
                                     <div className="flex items-center gap-3">
-                                      <Button
-                                        size="icon"
-                                        title="Descargar Video"
-                                        onClick={() => handleDownloadVideo(s.production_notes?.video_url || renderedVideos[globalIdx] || s.exportUrls?.socialExportUrl, `${s.marketingName || 'Video_Sellado'}.mp4`, s.production_notes?.video_drive_id)}
-                                        className="h-10 w-10 md:h-12 md:w-12 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 transition-[background-color,transform] duration-150 ease-out active:scale-[0.97]"
-                                      >
-                                        <Download className="h-5 w-5" />
-                                      </Button>
+                                      {hasDownloadableVideo && (
+                                        <Button
+                                          size="icon"
+                                          title="Descargar Video"
+                                          onClick={() => handleDownloadVideo(downloadableVideoUrl, `${s.marketingName || 'Video_Sellado'}.mp4`, s.production_notes?.video_drive_id)}
+                                          className="h-10 w-10 md:h-12 md:w-12 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 transition-[background-color,transform] duration-150 ease-out active:scale-[0.97]"
+                                        >
+                                          <Download className="h-5 w-5" />
+                                        </Button>
+                                      )}
 
                                       <Dialog>
                                         <DialogTrigger asChild>
@@ -554,6 +800,15 @@ export function SocialChannelEditor({
                                               <Loader2 className="h-3 w-3 mr-1 animate-spin inline" /> Generando con IA...
                                             </Badge>
                                           )}
+                                          {hasDownloadableVideo ? (
+                                            <Badge variant="outline" className="text-success bg-success/10 border-success/25 text-[10px] font-bold">
+                                              Video generado
+                                            </Badge>
+                                          ) : (
+                                            <Badge variant="outline" className="text-muted-foreground bg-muted/50 border-border text-[10px] font-semibold">
+                                              Video no generado
+                                            </Badge>
+                                          )}
                                         </div>
                                         {s.hook && (
                                           <p className="text-xs text-muted-foreground mt-1 line-clamp-1 italic font-medium">
@@ -563,15 +818,17 @@ export function SocialChannelEditor({
                                       </div>
                                     </div>
                                     <div className="flex items-center gap-2 shrink-0">
-                                      <Button
-                                        variant="outline"
-                                        size="icon"
-                                        title="Descargar Video Temporal"
-                                        onClick={() => handleDownloadVideo(s.production_notes?.video_url || renderedVideos[globalIdx] || s.exportUrls?.socialExportUrl, `${s.marketingName || 'Video_Temporal'}.mp4`, s.production_notes?.video_drive_id)}
-                                        className="h-10 w-10 md:h-12 md:w-12 rounded-xl bg-success/10 border-success/20 hover:bg-success hover:text-white text-success"
-                                      >
-                                        <Download className="h-5 w-5" />
-                                      </Button>
+                                      {hasDownloadableVideo && (
+                                        <Button
+                                          variant="outline"
+                                          size="icon"
+                                          title="Descargar Video"
+                                          onClick={() => handleDownloadVideo(downloadableVideoUrl, `${s.marketingName || 'Video'}.mp4`, s.production_notes?.video_drive_id)}
+                                          className="h-10 w-10 md:h-12 md:w-12 rounded-xl bg-success/10 border-success/20 hover:bg-success hover:text-white text-success"
+                                        >
+                                          <Download className="h-5 w-5" />
+                                        </Button>
+                                      )}
 
                                       <Dialog>
                                         <DialogTrigger asChild>
@@ -594,46 +851,97 @@ export function SocialChannelEditor({
                                                 <div className="lg:col-span-7 p-6 md:p-8 space-y-8 z-10">
                                                   <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-muted/40 p-5 rounded-lg border border-border mb-2">
                                                     <div className="flex flex-wrap md:flex-nowrap items-center gap-4 flex-1">
-                                                      <div className="flex-1 max-w-[180px]">
-                                                        <Select
-                                                          value={s.production_notes?.adnId || s.adnId || '01_CINEMA'}
-                                                          onValueChange={(val) => {
-                                                            const selectedAdn = dynamicAdns[val];
-                                                            updateAsset('socials', globalIdx, 'adnId', val);
-                                                            updateAsset('socials', globalIdx, 'production_notes', {
-                                                              ...(s.production_notes || {}),
-                                                              adnId: val
-                                                            });
-                                                            if (generatedAssets?.socials) {
-                                                              const updatedSocials = [...generatedAssets.socials];
-                                                              updatedSocials[globalIdx] = {
-                                                                ...updatedSocials[globalIdx],
-                                                                adnId: val,
-                                                                production_notes: {
-                                                                  ...(updatedSocials[globalIdx]?.production_notes || {}),
-                                                                  adnId: val
-                                                                }
+                                                      {s.production_notes?.video_engine === 'infographic' ? (
+                                                        <div className="flex-1 max-w-[210px]">
+                                                          <Select
+                                                            value={s.production_notes?.infographic_style_id || s.production_notes?.campaign_infographic_style_id || 'editorial'}
+                                                            onValueChange={(val) => {
+                                                              const selectedCourse = courses?.find((c: any) => c.id === selectedCourseId);
+                                                              const nextBrand = resolveInfographicBrandFromSystem({
+                                                                visualStyleId: val,
+                                                                brandName: s.production_notes?.infographic_brand_name,
+                                                                profile,
+                                                                course: selectedCourse,
+                                                                logoUrlOverride: s.production_notes?.infographic_brand?.logoUrl,
+                                                              });
+                                                              const nextNotes = {
+                                                                ...(s.production_notes || {}),
+                                                                infographic_style_id: val,
+                                                                infographic_brand: nextBrand,
+                                                                infographic_brand_name: nextBrand.brandName,
                                                               };
-                                                              onSave({ ...generatedAssets, socials: updatedSocials }, true);
-                                                            }
-                                                            toast({ title: `ADN ${selectedAdn?.name || val} Seleccionado`, description: "Pulsa 'Re-generar' para ajustar el guion a este estilo." });
-                                                          }}
-                                                        >
-                                                          <SelectTrigger className="h-11 bg-white border-border text-[9px] font-black uppercase text-foreground tracking-widest">
-                                                            <div className="flex items-center gap-2">
-                                                              <Clapperboard className="h-3.5 w-3.5" />
-                                                              <span>ESTILO: <SelectValue placeholder="ADN" /></span>
-                                                            </div>
-                                                          </SelectTrigger>
-                                                          <SelectContent className="bg-white border-border text-foreground">
-                                                            {Object.values(dynamicAdns).map((adn: any) => (
-                                                              <SelectItem key={adn.id} value={adn.id} className="text-[10px] uppercase font-bold hover:bg-muted/40">
-                                                                {adn.name}
-                                                              </SelectItem>
-                                                            ))}
-                                                          </SelectContent>
-                                                        </Select>
-                                                      </div>
+                                                              updateAsset('socials', globalIdx, 'production_notes', nextNotes);
+                                                              if (generatedAssets?.socials) {
+                                                                const updatedSocials = [...generatedAssets.socials];
+                                                                updatedSocials[globalIdx] = {
+                                                                  ...updatedSocials[globalIdx],
+                                                                  production_notes: nextNotes,
+                                                                };
+                                                                onSave({ ...generatedAssets, socials: updatedSocials }, true);
+                                                              }
+                                                              toast({
+                                                                title: `Estilo ${getLandingStyle(val)?.name || val} aplicado`,
+                                                                description: 'Las 5 variantes de esta infografía adoptan el nuevo estilo.',
+                                                              });
+                                                            }}
+                                                          >
+                                                            <SelectTrigger className="h-11 bg-white border-border text-[9px] font-black uppercase text-foreground tracking-widest">
+                                                              <div className="flex items-center gap-2 truncate">
+                                                                <Palette className="h-3.5 w-3.5 text-primary shrink-0" />
+                                                                <span className="truncate">INFOGRAFÍA: <SelectValue placeholder="Estilo" /></span>
+                                                              </div>
+                                                            </SelectTrigger>
+                                                            <SelectContent className="bg-white border-border text-foreground">
+                                                              {LANDING_STYLES.map((st) => (
+                                                                <SelectItem key={st.id} value={st.id} className="text-[10px] uppercase font-bold">
+                                                                  {st.name}
+                                                                </SelectItem>
+                                                              ))}
+                                                            </SelectContent>
+                                                          </Select>
+                                                        </div>
+                                                      ) : (
+                                                        <div className="flex-1 max-w-[180px]">
+                                                          <Select
+                                                            value={s.production_notes?.adnId || s.adnId || '01_CINEMA'}
+                                                            onValueChange={(val) => {
+                                                              const selectedAdn = dynamicAdns[val];
+                                                              updateAsset('socials', globalIdx, 'adnId', val);
+                                                              updateAsset('socials', globalIdx, 'production_notes', {
+                                                                ...(s.production_notes || {}),
+                                                                adnId: val
+                                                              });
+                                                              if (generatedAssets?.socials) {
+                                                                const updatedSocials = [...generatedAssets.socials];
+                                                                updatedSocials[globalIdx] = {
+                                                                  ...updatedSocials[globalIdx],
+                                                                  adnId: val,
+                                                                  production_notes: {
+                                                                    ...(updatedSocials[globalIdx]?.production_notes || {}),
+                                                                    adnId: val
+                                                                  }
+                                                                };
+                                                                onSave({ ...generatedAssets, socials: updatedSocials }, true);
+                                                              }
+                                                              toast({ title: `ADN ${selectedAdn?.name || val} Seleccionado`, description: "Pulsa 'Re-generar' para ajustar el guion a este estilo." });
+                                                            }}
+                                                          >
+                                                            <SelectTrigger className="h-11 bg-white border-border text-[9px] font-black uppercase text-foreground tracking-widest">
+                                                              <div className="flex items-center gap-2">
+                                                                <Clapperboard className="h-3.5 w-3.5" />
+                                                                <span>ESTILO: <SelectValue placeholder="ADN" /></span>
+                                                              </div>
+                                                            </SelectTrigger>
+                                                            <SelectContent className="bg-white border-border text-foreground">
+                                                              {Object.values(dynamicAdns).map((adn: any) => (
+                                                                <SelectItem key={adn.id} value={adn.id} className="text-[10px] uppercase font-bold hover:bg-muted/40">
+                                                                  {adn.name}
+                                                                </SelectItem>
+                                                              ))}
+                                                            </SelectContent>
+                                                          </Select>
+                                                        </div>
+                                                      )}
 
                                                       <div className="flex-1 max-w-[150px]">
                                                         <Select
@@ -716,6 +1024,7 @@ export function SocialChannelEditor({
                                                          </Select>
                                                        </div>
 
+{s.production_notes?.video_engine !== 'infographic' && (
 <div className="flex-1 max-w-[170px]">
                                                         <Select
                                                           value={s.production_notes?.brandPaletteId || 'adn'}
@@ -782,6 +1091,7 @@ export function SocialChannelEditor({
                                                           </SelectContent>
                                                         </Select>
                                                       </div>
+)}
 
                                                       <div className="flex-1 max-w-[170px]">
                                                         <Popover>
@@ -929,7 +1239,56 @@ export function SocialChannelEditor({
                                                     </div>
                                                   </div>
 
-                                                  <SceneNarrativeEditor asset={s} sIdx={globalIdx} selectedCourseId={selectedCourseId} courseTitle={courses?.find(c => c.id === selectedCourseId)?.title} updateAsset={updateAsset as any} isGeneratingBreakdown={isGeneratingBreakdown} onGenerateBreakdown={handleGenerateBreakdown} />
+                                                  {(() => {
+                                                    const appOrigin = (
+                                                      process.env.NEXT_PUBLIC_APP_URL ||
+                                                      (typeof window !== 'undefined' ? window.location.origin : 'https://fastoria.com.ar')
+                                                    ).replace(/\/+$/, '');
+                                                    const includeLanding = s.includeLandingUrl ?? (s.landingId !== 'mentor');
+                                                    const includeMentor = s.includeMentorUrl ?? (s.landingId === 'mentor');
+                                                    const matchedLanding =
+                                                      normalizedLandingsList.find((l) => l.id === s.landingId) ||
+                                                      normalizedLandingsList[0];
+                                                    const rawLandingPath =
+                                                      s.landingUrl ||
+                                                      matchedLanding?.url ||
+                                                      (blueprintData?.salesPageId ? `/v/${blueprintData.salesPageId}` : '') ||
+                                                      (selectedCourseId ? `/v/${selectedCourseId}` : '');
+                                                    const resolvedLandingUrl =
+                                                      includeLanding && rawLandingPath
+                                                        ? rawLandingPath.startsWith('http')
+                                                          ? rawLandingPath
+                                                          : `${appOrigin}${rawLandingPath.startsWith('/') ? '' : '/'}${rawLandingPath}`
+                                                        : undefined;
+                                                    const resolvedMentorUrl =
+                                                      includeMentor && profile?.username
+                                                        ? `${appOrigin}/tutor/${profile.username}`
+                                                        : undefined;
+                                                    return (
+                                                      <SceneNarrativeEditor
+                                                        asset={s}
+                                                        sIdx={globalIdx}
+                                                        selectedCourseId={selectedCourseId}
+                                                        courseTitle={courses?.find(c => c.id === selectedCourseId)?.title}
+                                                        profile={profile}
+                                                        course={courses?.find(c => c.id === selectedCourseId)}
+                                                        landingUrl={resolvedLandingUrl}
+                                                        mentorUrl={resolvedMentorUrl}
+                                                        updateAsset={updateAsset as any}
+                                                        onPersistSocial={(patch) => {
+                                                          if (!generatedAssets?.socials) return;
+                                                          const updatedSocials = [...generatedAssets.socials];
+                                                          updatedSocials[globalIdx] = {
+                                                            ...(updatedSocials[globalIdx] || s),
+                                                            ...patch,
+                                                          };
+                                                          onSave({ ...generatedAssets, socials: updatedSocials }, true);
+                                                        }}
+                                                        isGeneratingBreakdown={isGeneratingBreakdown}
+                                                        onGenerateBreakdown={handleGenerateBreakdown}
+                                                      />
+                                                    );
+                                                  })()}
 
                                                   {getPlatformLabels(s.type).isDocument && s.platform === 'linkedin' ? (
                                                     <PdfProductionPanel
@@ -964,7 +1323,13 @@ export function SocialChannelEditor({
                                                 </div>
                                                 <div className="lg:col-span-5 p-6 md:p-8 bg-muted/20 border-t lg:border-t-0 lg:border-l border-border">
                                                   <div className="sticky top-0">
-                                                    <SocialLivePreview social={s} tokens={blueprintData?.assets?.socials?.[globalIdx]?.designTokens || s.designTokens} adn={dynamicAdns[s.production_notes?.adnId || s.adnId || s.production_notes?.adn || '01_CINEMA'] || dynamicAdns['01_CINEMA'] || Object.values(dynamicAdns)[0]} />
+                                                    <SocialLivePreview
+                                                      social={s}
+                                                      tokens={blueprintData?.assets?.socials?.[globalIdx]?.designTokens || s.designTokens}
+                                                      adn={dynamicAdns[s.production_notes?.adnId || s.adnId || s.production_notes?.adn || '01_CINEMA'] || dynamicAdns['01_CINEMA'] || Object.values(dynamicAdns)[0]}
+                                                      profile={profile}
+                                                      course={courses?.find(c => c.id === selectedCourseId)}
+                                                    />
                                                   </div>
                                                 </div>
                                               </div>

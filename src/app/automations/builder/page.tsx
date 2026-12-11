@@ -1,9 +1,11 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
+import { useState, useEffect, useCallback } from 'react';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Cpu, Plus, Clock, MessageSquare, Play, Pause, Trash2, Edit2 } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { Badge } from '@/components/ui/badge';
+import { Cpu, Plus, Clock, MessageSquare, Play, Pause, Trash2, Mail, Sparkles } from 'lucide-react';
 import { DashboardLayout } from '@/components/dashboard/dashboard-layout';
 import {
   Dialog,
@@ -13,30 +15,57 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog";
+} from '@/components/ui/dialog';
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/ui/popover";
+} from '@/components/ui/popover';
 import { useAuth } from '@/components/auth-context';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, query, where, orderBy } from 'firebase/firestore';
 import { useApiSalesPages } from '@/hooks/use-api-sales-pages';
+import { useToast } from '@/hooks/use-toast';
+import type { AutomationRule, RuleScope, TriggerType } from '@/lib/automations/rules-schema';
+
+const TRIGGER_LABELS: Record<TriggerType, string> = {
+  inactivity: 'Tiempo de Inactividad (App)',
+  specific_date: 'Fecha Específica',
+  birthday: 'Cumpleaños del Alumno',
+  course_completion: 'Finalización de Curso',
+  module_completion: 'Finalización de Módulo Específico',
+  course_enrollment: 'Inscripción / Inicio de Curso',
+  landing_registration: 'Registro Exitoso en Landing',
+  landing_abandonment: 'Abandono de Carrito (Pagos)',
+  task_assigned: 'Nueva Tarea/Desafío Asignado',
+  task_completed: 'Tarea/Desafío Completado por el Alumno',
+  session_scheduled: 'Sesión Agendada',
+  session_closed: 'Sesión Cerrada/Completada',
+};
 
 export default function BuilderPage() {
-  const { profile } = useAuth();
+  const { profile, user } = useAuth();
   const db = useFirestore();
-  
+  const { toast } = useToast();
+
   const [isOpen, setIsOpen] = useState(false);
-  const [scope, setScope] = useState('global'); // global, courses, landings, tasks, followups
-  const [triggerType, setTriggerType] = useState('inactivity');
+  const [saving, setSaving] = useState(false);
+  const [ruleName, setRuleName] = useState('');
+  const [scope, setScope] = useState<RuleScope>('global');
+  const [triggerType, setTriggerType] = useState<TriggerType>('inactivity');
   const [targetId, setTargetId] = useState('all');
   const [targetModuleId, setTargetModuleId] = useState('all');
-  const [rules, setRules] = useState<any[]>([]);
+
+  // Parámetros controlados de trigger.config
+  const [inactivityDays, setInactivityDays] = useState<number>(14);
+  const [executionTime, setExecutionTime] = useState<string>('09:00');
+  const [frequency, setFrequency] = useState<'daily' | 'hourly'>('daily');
+  const [specificDateIso, setSpecificDateIso] = useState<string>('');
+  const [abandonmentHours, setAbandonmentHours] = useState<number>(2);
+
+  const [rules, setRules] = useState<AutomationRule[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Queries para Cursos y Landings
   const coursesQuery = useMemoFirebase(() => {
     if (!profile) return null;
     if (profile.roles?.includes('admin')) return query(collection(db, 'courses'));
@@ -47,7 +76,7 @@ export default function BuilderPage() {
   const { data: rawLandings } = useApiSalesPages({
     type: 'all',
     mentorId: profile?.roles?.includes('admin') ? undefined : profile?.uid,
-    skip: !profile
+    skip: !profile,
   });
   const landings = rawLandings || [];
 
@@ -63,38 +92,49 @@ export default function BuilderPage() {
     return query(collection(db, 'courses', targetId, 'modules'), orderBy('order', 'asc'));
   }, [db, scope, triggerType, targetId]);
   const { data: modules = [] } = useCollection(modulesQuery);
-  
-  // Estado para los medios de envío
+
   const [channels, setChannels] = useState({
-    whatsapp: true,
-    email: false
+    whatsapp: false,
+    email: true,
   });
 
-  // Estado para múltiples acciones
-  const [actions, setActions] = useState([
-    { id: 1, type: 'dynamic_message', config: '' }
+  const [actions, setActions] = useState<Array<{ id: number; type: string; config: string }>>([
+    { id: 1, type: 'fixed_template', config: '' },
   ]);
 
-  useEffect(() => {
-    fetchRules();
-  }, []);
+  const getAuthHeaders = useCallback(async (withJson = false): Promise<HeadersInit> => {
+    const token = user ? await user.getIdToken() : '';
+    const headers: Record<string, string> = {};
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+    if (withJson) headers['Content-Type'] = 'application/json';
+    return headers;
+  }, [user]);
 
-  const fetchRules = async () => {
+  const fetchRules = useCallback(async () => {
+    if (!user) return;
     try {
-      const res = await fetch('/api/automations/rules');
+      const res = await fetch('/api/automations/rules', {
+        headers: await getAuthHeaders(),
+      });
       const json = await res.json();
-      if (json.success) {
+      if (json.success && Array.isArray(json.data)) {
         setRules(json.data);
       }
     } catch (e) {
-      console.error("Error cargando reglas", e);
+      console.error('Error cargando reglas', e);
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [user, getAuthHeaders]);
+
+  useEffect(() => {
+    if (user) {
+      fetchRules();
+    }
+  }, [user, fetchRules]);
 
   const toggleChannel = (channel: 'whatsapp' | 'email') => {
-    setChannels(prev => ({ ...prev, [channel]: !prev[channel] }));
+    setChannels((prev) => ({ ...prev, [channel]: !prev[channel] }));
   };
 
   const addAction = () => {
@@ -102,80 +142,198 @@ export default function BuilderPage() {
   };
 
   const removeAction = (id: number) => {
-    setActions(actions.filter(a => a.id !== id));
+    setActions(actions.filter((a) => a.id !== id));
   };
 
   const updateActionType = (id: number, type: string) => {
-    setActions(actions.map(a => a.id === id ? { ...a, type } : a));
+    setActions(actions.map((a) => (a.id === id ? { ...a, type, config: '' } : a)));
   };
 
-  const handleScopeChange = (newScope: string) => {
+  const updateActionConfig = (id: number, config: string) => {
+    setActions(actions.map((a) => (a.id === id ? { ...a, config } : a)));
+  };
+
+  const handleScopeChange = (newScope: RuleScope) => {
     setScope(newScope);
     setTargetId('all');
     setTargetModuleId('all');
     if (newScope === 'global') setTriggerType('inactivity');
     if (newScope === 'courses') setTriggerType('course_completion');
     if (newScope === 'landings') setTriggerType('landing_registration');
-    if (newScope === 'tasks') setTriggerType('task_assigned');
+    if (newScope === 'tasks') setTriggerType('task_completed');
     if (newScope === 'followups') setTriggerType('session_scheduled');
   };
 
-  const getDefaultPrompt = (trigger: string) => {
-    switch(trigger) {
-      case 'inactivity': return 'Actúa como un mentor amable. Escribe un mensaje corto por WhatsApp a [Nombre_Alumno] notando que no ingresa hace [Dias_Inactivo] días. Pregúntale si necesita ayuda.';
-      case 'birthday': return 'Escribe un mensaje entusiasta de feliz cumpleaños para [Nombre_Alumno]. Deséale éxitos en su camino emprendedor.';
-      case 'course_completion': return 'Felicita a [Nombre_Alumno] por terminar el curso [Nombre_Curso] con nota [Nota_Promedio]. Sugiérele revisar el catálogo para su próximo paso.';
-      case 'module_completion': return 'Anima a [Nombre_Alumno] que acaba de terminar el [Nombre_Modulo] de [Nombre_Curso]. Dile que va por buen camino.';
-      case 'landing_registration': return 'Da una cálida bienvenida a [Nombre_Alumno] por registrarse en [Nombre_Landing]. Recuérdale que revise su correo.';
-      case 'landing_abandonment': return 'Escribe un mensaje sutil a [Nombre_Alumno] diciendo que vimos que le interesó [Nombre_Landing] pero no completó la inscripción. Ofrécele resolver sus dudas.';
-      case 'task_assigned': return 'Notifica a [Nombre_Alumno] que tiene un nuevo desafío asignado: [Nombre_Tarea]. Invítalo a revisarlo en la plataforma.';
-      case 'session_scheduled': return 'Confirma a [Nombre_Alumno] su sesión agendada para [Fecha] a las [Hora] y recuérdale el enlace: [Link_Calendar].';
-      case 'session_closed': return 'Felicita a [Nombre_Alumno] por finalizar su sesión y avísale que el registro y las notas ya están disponibles en su mentoría.';
-      default: return 'Escribe un mensaje corto preguntándole a [Nombre_Alumno] cómo está...';
+  const getDefaultPrompt = (trigger: TriggerType) => {
+    switch (trigger) {
+      case 'inactivity':
+        return 'Actúa como un mentor amable. Escribe un mensaje corto a [Nombre_Alumno] notando que no ingresa hace [Dias_Inactivo] días. Pregúntale si necesita ayuda.';
+      case 'birthday':
+        return 'Escribe un mensaje cálido de feliz cumpleaños para [Nombre_Alumno]. Deséale éxitos en su camino emprendedor.';
+      case 'course_completion':
+        return 'Felicita a [Nombre_Alumno] por terminar el curso [Nombre_Curso] con nota [Nota_Promedio]. Sugiérele revisar el catálogo para su próximo paso.';
+      case 'module_completion':
+        return 'Anima a [Nombre_Alumno] que acaba de terminar el módulo [Nombre_Modulo] de [Nombre_Curso]. Dile que va por buen camino.';
+      case 'course_enrollment':
+        return 'Da la bienvenida a [Nombre_Alumno] al curso [Nombre_Curso] e invítalo a completar el primer módulo esta semana.';
+      case 'landing_registration':
+        return 'Da una cálida bienvenida a [Nombre_Alumno] por registrarse en [Nombre_Landing]. Recuérdale revisar su correo.';
+      case 'landing_abandonment':
+        return 'Escribe un mensaje breve a [Nombre_Alumno] comentando que vimos su interés en [Nombre_Landing] y ofrécele resolver dudas.';
+      case 'task_assigned':
+        return 'Notifica a [Nombre_Alumno] que tiene una nueva tarea asignada: [Nombre_Tarea]. Invítalo a revisarla en la plataforma.';
+      case 'task_completed':
+        return 'Felicita a [Nombre_Alumno] por completar la tarea [Nombre_Tarea] con resultado [Nota_Promedio] y anímalo con el siguiente paso.';
+      case 'session_scheduled':
+        return 'Confirma a [Nombre_Alumno] su sesión agendada para [Fecha] a las [Hora] y recuérdale el enlace: [Link_Calendar].';
+      case 'session_closed':
+        return 'Felicita a [Nombre_Alumno] por finalizar su sesión y avísale que las notas ya están disponibles en su mentoría.';
+      default:
+        return 'Escribe un mensaje corto para [Nombre_Alumno]...';
     }
   };
 
+  const resetForm = () => {
+    setRuleName('');
+    setScope('global');
+    setTriggerType('inactivity');
+    setTargetId('all');
+    setTargetModuleId('all');
+    setInactivityDays(14);
+    setExecutionTime('09:00');
+    setFrequency('daily');
+    setSpecificDateIso('');
+    setAbandonmentHours(2);
+    setChannels({ whatsapp: false, email: true });
+    setActions([{ id: Date.now(), type: 'fixed_template', config: '' }]);
+  };
+
   const handleSaveRule = async () => {
+    const hasMessageAction = actions.some((a) => a.type === 'dynamic_message' || a.type === 'fixed_template' || a.type === 'email');
+    if (hasMessageAction && !channels.whatsapp && !channels.email) {
+      toast({
+        variant: 'destructive',
+        title: 'Selecciona al menos un canal',
+        description: 'Activa WhatsApp (Tutor) o Correo Electrónico para enviar el mensaje.',
+      });
+      return;
+    }
+
+    const emptyAction = actions.find((a) => !a.config.trim());
+    if (emptyAction) {
+      toast({
+        variant: 'destructive',
+        title: 'Completa la configuración de la acción',
+        description: 'Cada acción debe tener un texto, prompt o tag configurado.',
+      });
+      return;
+    }
+
+    setSaving(true);
     try {
+      const triggerConfig: Record<string, unknown> = { targetId };
+      if (triggerType === 'module_completion') triggerConfig.moduleId = targetModuleId;
+      if (triggerType === 'inactivity') {
+        triggerConfig.inactivityDays = Math.max(1, Number(inactivityDays) || 14);
+        triggerConfig.executionTime = executionTime || '09:00';
+        triggerConfig.frequency = frequency;
+      }
+      if (triggerType === 'birthday') {
+        triggerConfig.executionTime = executionTime || '09:00';
+      }
+      if (triggerType === 'specific_date') {
+        triggerConfig.specificDateIso = specificDateIso;
+      }
+      if (triggerType === 'landing_abandonment') {
+        triggerConfig.abandonmentHours = Math.max(1, Number(abandonmentHours) || 2);
+      }
+
       const newRule = {
-        name: `Regla ${triggerType} - ${scope}`,
+        name: ruleName.trim() || `${TRIGGER_LABELS[triggerType]} (${scope})`,
         scope,
-        trigger: { 
-          type: triggerType, 
-          config: { 
-            targetId, 
-            ...(triggerType === 'module_completion' ? { moduleId: targetModuleId } : {}) 
-          } 
+        targetId,
+        trigger: {
+          type: triggerType,
+          config: triggerConfig,
         },
         channels,
-        actions: actions.map(a => ({ id: String(a.id), type: a.type, config: a.config })),
-        isActive: true
+        actions: actions.map((a) => ({ id: String(a.id), type: a.type, config: a.config.trim() })),
+        isActive: true,
       };
 
-      await fetch('/api/automations/rules', {
+      const res = await fetch('/api/automations/rules', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(newRule)
+        headers: await getAuthHeaders(true),
+        body: JSON.stringify(newRule),
       });
-      
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        throw new Error(json.error || 'No se pudo guardar la regla');
+      }
+
+      toast({ title: 'Regla guardada', description: 'La automatización ya está activa para tus alumnos.' });
       setIsOpen(false);
-      fetchRules(); // Recargar lista
-    } catch (error) {
-      console.error("Error guardando la regla", error);
+      resetForm();
+      await fetchRules();
+    } catch (error: any) {
+      toast({
+        variant: 'destructive',
+        title: 'Error al guardar regla',
+        description: error?.message || 'Ocurrió un error inesperado.',
+      });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleToggleRule = async (rule: AutomationRule) => {
+    if (!rule.id) return;
+    try {
+      const res = await fetch('/api/automations/rules', {
+        method: 'PATCH',
+        headers: await getAuthHeaders(true),
+        body: JSON.stringify({ id: rule.id, isActive: !rule.isActive }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success) throw new Error(json.error || 'No se pudo actualizar');
+      setRules((prev) =>
+        prev.map((r) => (r.id === rule.id ? { ...r, isActive: !rule.isActive } : r)),
+      );
+      toast({
+        title: rule.isActive ? 'Regla pausada' : 'Regla activada',
+      });
+    } catch (error: any) {
+      toast({ variant: 'destructive', title: 'Error', description: error?.message });
+    }
+  };
+
+  const handleDeleteRule = async (ruleId?: string) => {
+    if (!ruleId) return;
+    try {
+      const res = await fetch(`/api/automations/rules?id=${encodeURIComponent(ruleId)}`, {
+        method: 'DELETE',
+        headers: await getAuthHeaders(),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success) throw new Error(json.error || 'No se pudo eliminar');
+      setRules((prev) => prev.filter((r) => r.id !== ruleId));
+      toast({ title: 'Regla eliminada' });
+    } catch (error: any) {
+      toast({ variant: 'destructive', title: 'Error', description: error?.message });
     }
   };
 
   return (
     <DashboardLayout>
       <div className="container py-8 max-w-5xl space-y-8">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight">Configurador Global de Reglas</h1>
-            <p className="text-muted-foreground mt-2">
-              Programa acciones automáticas para todos los alumnos, independientes de un curso o landing específico.
+            <h1 className="text-3xl font-headline font-bold tracking-tight">Configurador de Reglas</h1>
+            <p className="text-muted-foreground mt-1 text-sm">
+              Programa envíos automáticos por correo y WhatsApp propio del tutor cuando ocurren eventos en tareas, cursos, landings o mentorías.
             </p>
           </div>
-          
+
           <Dialog open={isOpen} onOpenChange={setIsOpen}>
             <DialogTrigger asChild>
               <Button className="gap-2 bg-primary">
@@ -183,62 +341,72 @@ export default function BuilderPage() {
                 Crear Regla
               </Button>
             </DialogTrigger>
-            <DialogContent className="sm:max-w-[700px] border-border bg-background max-h-[90vh] overflow-y-auto custom-scrollbar">
+            <DialogContent className="sm:max-w-[700px] border-border bg-card max-h-[90vh] overflow-y-auto custom-scrollbar">
               <DialogHeader>
                 <DialogTitle className="flex items-center gap-2">
-                  <Cpu className="h-5 w-5 text-accent" />
+                  <Cpu className="h-5 w-5 text-primary" />
                   Nueva Regla de Automatización
                 </DialogTitle>
                 <DialogDescription>
-                  Configura el disparador, los canales de comunicación y la secuencia de acciones de Evo.
+                  Configura el disparador, los canales de comunicación y la secuencia de acciones.
                 </DialogDescription>
               </DialogHeader>
-              
+
               <div className="space-y-6 py-4">
+                <div className="space-y-2">
+                  <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    Nombre de la Regla
+                  </label>
+                  <Input
+                    value={ruleName}
+                    onChange={(e) => setRuleName(e.target.value)}
+                    placeholder={`Ej: ${TRIGGER_LABELS[triggerType]}`}
+                  />
+                </div>
+
                 {/* PASO 1: CONDICION */}
                 <div className="space-y-4">
                   <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
-                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary/20 text-primary text-[10px]">1</span>
+                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary/15 text-primary text-[10px] tabular-nums">1</span>
                     ¿Cuándo debe ocurrir esto? (Condición)
                   </h3>
-                  
-                  {/* Selector de Alcance (Scope) */}
-                  <div className="bg-muted/30 p-4 rounded-xl border border-border space-y-3 mb-2">
+
+                  <div className="bg-muted/30 p-4 rounded-xl border border-border space-y-3">
                     <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Alcance de la Regla</label>
-                    <div className="flex gap-4">
-                      <label className="flex items-center gap-2 cursor-pointer">
-                        <input type="radio" name="scope" checked={scope === 'global'} onChange={() => handleScopeChange('global')} className="text-primary focus:ring-primary h-4 w-4" />
-                        <span className="text-sm">Global</span>
-                      </label>
-                      <label className="flex items-center gap-2 cursor-pointer">
-                        <input type="radio" name="scope" checked={scope === 'courses'} onChange={() => handleScopeChange('courses')} className="text-primary focus:ring-primary h-4 w-4" />
-                        <span className="text-sm">Cursos</span>
-                      </label>
-                      <label className="flex items-center gap-2 cursor-pointer">
-                        <input type="radio" name="scope" checked={scope === 'landings'} onChange={() => handleScopeChange('landings')} className="text-primary focus:ring-primary h-4 w-4" />
-                        <span className="text-sm">Landings</span>
-                      </label>
-                      <label className="flex items-center gap-2 cursor-pointer">
-                        <input type="radio" name="scope" checked={scope === 'tasks'} onChange={() => handleScopeChange('tasks')} className="text-primary focus:ring-primary h-4 w-4" />
-                        <span className="text-sm">Tareas</span>
-                      </label>
-                      <label className="flex items-center gap-2 cursor-pointer">
-                        <input type="radio" name="scope" checked={scope === 'followups'} onChange={() => handleScopeChange('followups')} className="text-primary focus:ring-primary h-4 w-4" />
-                        <span className="text-sm">Mentorías</span>
-                      </label>
+                    <div className="flex flex-wrap gap-4">
+                      {([
+                        ['global', 'Global'],
+                        ['courses', 'Cursos'],
+                        ['landings', 'Landings'],
+                        ['tasks', 'Tareas'],
+                        ['followups', 'Mentorías'],
+                      ] as const).map(([val, label]) => (
+                        <label key={val} className="flex items-center gap-2 cursor-pointer">
+                          <input
+                            type="radio"
+                            name="scope"
+                            checked={scope === val}
+                            onChange={() => handleScopeChange(val)}
+                            className="text-primary focus:ring-primary h-4 w-4"
+                          />
+                          <span className="text-sm">{label}</span>
+                        </label>
+                      ))}
                     </div>
-                    
-                    {/* Selectores dinámicos basados en el Scope */}
+
                     {scope === 'courses' && (
                       <div className="mt-3 pt-3 border-t border-border">
-                        <label className="text-xs font-semibold">Selecciona los Cursos donde aplicará:</label>
-                        <select 
+                        <label className="text-xs font-semibold">Selecciona el curso donde aplicará:</label>
+                        <select
                           value={targetId}
-                          onChange={(e) => setTargetId(e.target.value)}
+                          onChange={(e) => {
+                            setTargetId(e.target.value);
+                            setTargetModuleId('all');
+                          }}
                           className="flex h-9 w-full mt-1 rounded-md border border-input bg-background px-3 text-sm"
                         >
-                          <option value="all">Todos los cursos</option>
-                          {courses?.map(c => (
+                          <option value="all">Todos mis cursos</option>
+                          {courses?.map((c: any) => (
                             <option key={c.id} value={c.id}>{c.title}</option>
                           ))}
                         </select>
@@ -246,29 +414,29 @@ export default function BuilderPage() {
                     )}
                     {scope === 'landings' && (
                       <div className="mt-3 pt-3 border-t border-border">
-                        <label className="text-xs font-semibold">Selecciona las Landings donde aplicará:</label>
-                        <select 
+                        <label className="text-xs font-semibold">Selecciona la Landing donde aplicará:</label>
+                        <select
                           value={targetId}
                           onChange={(e) => setTargetId(e.target.value)}
                           className="flex h-9 w-full mt-1 rounded-md border border-input bg-background px-3 text-sm"
                         >
-                          <option value="all">Todas las landings activas</option>
-                          {landings?.map(l => (
+                          <option value="all">Todas mis landings activas</option>
+                          {landings?.map((l: any) => (
                             <option key={l.id} value={l.id}>{l.title || 'Landing Sin Nombre'}</option>
                           ))}
                         </select>
                       </div>
                     )}
-                    {scope === 'followups' && (
+                    {(scope === 'followups' || scope === 'tasks') && (
                       <div className="mt-3 pt-3 border-t border-border">
-                        <label className="text-xs font-semibold">Selecciona las Mentorías donde aplicará:</label>
-                        <select 
+                        <label className="text-xs font-semibold">Selecciona la Mentoría / Programa (opcional):</label>
+                        <select
                           value={targetId}
                           onChange={(e) => setTargetId(e.target.value)}
                           className="flex h-9 w-full mt-1 rounded-md border border-input bg-background px-3 text-sm"
                         >
-                          <option value="all">Todas las mentorías activas</option>
-                          {followups?.map(f => (
+                          <option value="all">Todas mis mentorías y tareas</option>
+                          {followups?.map((f: any) => (
                             <option key={f.id} value={f.id}>{f.title || f.studentName || 'Mentoría Sin Título'}</option>
                           ))}
                         </select>
@@ -277,64 +445,78 @@ export default function BuilderPage() {
                   </div>
 
                   <div className="grid gap-4">
-                    <select 
+                    <select
                       value={triggerType}
-                      onChange={(e) => setTriggerType(e.target.value)}
-                      className="flex h-10 w-full md:w-1/2 items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                      onChange={(e) => setTriggerType(e.target.value as TriggerType)}
+                      className="flex h-10 w-full md:w-2/3 items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm"
                     >
                       {scope === 'global' && (
                         <>
-                          <option value="inactivity">Tiempo de Inactividad (App)</option>
-                          <option value="specific_date">Fecha Específica</option>
-                          <option value="birthday">Cumpleaños del Alumno</option>
+                          <option value="inactivity">{TRIGGER_LABELS.inactivity}</option>
+                          <option value="specific_date">{TRIGGER_LABELS.specific_date}</option>
+                          <option value="birthday">{TRIGGER_LABELS.birthday}</option>
                         </>
                       )}
                       {scope === 'courses' && (
                         <>
-                          <option value="course_completion">Finalización de Curso</option>
-                          <option value="module_completion">Finalización de Módulo Específico</option>
-                          <option value="course_enrollment">Inscripción / Inicio de Curso</option>
+                          <option value="course_completion">{TRIGGER_LABELS.course_completion}</option>
+                          <option value="module_completion">{TRIGGER_LABELS.module_completion}</option>
+                          <option value="course_enrollment">{TRIGGER_LABELS.course_enrollment}</option>
                         </>
                       )}
                       {scope === 'landings' && (
                         <>
-                          <option value="landing_registration">Registro Exitoso en Landing</option>
-                          <option value="landing_abandonment">Abandono de Carrito (Pagos)</option>
+                          <option value="landing_registration">{TRIGGER_LABELS.landing_registration}</option>
+                          <option value="landing_abandonment">{TRIGGER_LABELS.landing_abandonment}</option>
                         </>
                       )}
                       {scope === 'tasks' && (
                         <>
-                          <option value="task_assigned">Nueva Tarea/Desafío Asignado</option>
+                          <option value="task_completed">{TRIGGER_LABELS.task_completed}</option>
+                          <option value="task_assigned">{TRIGGER_LABELS.task_assigned}</option>
                         </>
                       )}
                       {scope === 'followups' && (
                         <>
-                          <option value="session_scheduled">Sesión Agendada</option>
-                          <option value="session_closed">Sesión Cerrada/Completada</option>
+                          <option value="session_scheduled">{TRIGGER_LABELS.session_scheduled}</option>
+                          <option value="session_closed">{TRIGGER_LABELS.session_closed}</option>
                         </>
                       )}
                     </select>
 
                     <div className="rounded-xl border border-border bg-muted/20 p-4">
-                      {/* GLOBAL TRIGGERS */}
                       {triggerType === 'inactivity' && (
                         <div className="flex flex-col gap-4">
                           <div className="flex items-center gap-3">
                             <span className="text-sm font-medium">Ejecutar si no ingresa a la app por más de:</span>
                             <div className="flex items-center gap-2">
-                              <input type="number" defaultValue="14" min="1" className="flex h-10 w-24 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background" />
+                              <input
+                                type="number"
+                                value={inactivityDays}
+                                onChange={(e) => setInactivityDays(Number(e.target.value) || 1)}
+                                min={1}
+                                className="flex h-10 w-24 rounded-md border border-input bg-background px-3 py-2 text-sm tabular-nums"
+                              />
                               <span className="text-sm text-muted-foreground">días</span>
                             </div>
                           </div>
-                          
-                          <div className="flex items-center gap-4 mt-2 pt-4 border-t border-border">
+                          <div className="flex items-center gap-4 pt-3 border-t border-border">
                             <div className="flex flex-col gap-1 w-1/2">
                               <label className="text-xs font-semibold text-muted-foreground">Hora de Ejecución:</label>
-                              <input type="time" defaultValue="09:00" className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm" />
+                              <input
+                                type="time"
+                                value={executionTime}
+                                onChange={(e) => setExecutionTime(e.target.value)}
+                                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                              />
                             </div>
                             <div className="flex flex-col gap-1 w-1/2">
-                              <label className="text-xs font-semibold text-muted-foreground">Periodicidad de Chequeo:</label>
-                              <select className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
+                              <label className="text-xs font-semibold text-muted-foreground">Periodicidad:</label>
+                              <select
+                                value={frequency}
+                                onChange={(e) => setFrequency(e.target.value as 'daily' | 'hourly')}
+                                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                              >
                                 <option value="daily">Chequeo Diario</option>
                                 <option value="hourly">Chequeo cada Hora</option>
                               </select>
@@ -344,42 +526,47 @@ export default function BuilderPage() {
                       )}
                       {triggerType === 'specific_date' && (
                         <div className="flex flex-col gap-2">
-                          <label className="text-sm font-medium">Seleccionar Fecha y Hora de Ejecución:</label>
-                          <input type="datetime-local" className="flex h-10 w-full max-w-xs rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background" />
+                          <label className="text-sm font-medium">Fecha y Hora de Ejecución:</label>
+                          <input
+                            type="datetime-local"
+                            value={specificDateIso}
+                            onChange={(e) => setSpecificDateIso(e.target.value)}
+                            className="flex h-10 w-full max-w-xs rounded-md border border-input bg-background px-3 py-2 text-sm"
+                          />
                         </div>
                       )}
                       {triggerType === 'birthday' && (
                         <div className="flex flex-col gap-2">
-                          <p className="text-sm font-medium">Ejecutar el día del cumpleaños del alumno.</p>
+                          <p className="text-sm font-medium">Se ejecuta el día del cumpleaños del alumno.</p>
                           <div className="flex items-center gap-2 mt-1">
                             <span className="text-xs text-muted-foreground">Enviar saludo a las:</span>
-                            <input type="time" defaultValue="09:00" className="flex h-8 w-24 rounded-md border border-input bg-background px-2 py-1 text-xs ring-offset-background" />
+                            <input
+                              type="time"
+                              value={executionTime}
+                              onChange={(e) => setExecutionTime(e.target.value)}
+                              className="flex h-8 w-28 rounded-md border border-input bg-background px-2 py-1 text-xs"
+                            />
                           </div>
                         </div>
                       )}
-                      
-                      {/* COURSE TRIGGERS */}
                       {triggerType === 'course_completion' && (
-                        <div className="flex flex-col gap-2">
-                          <p className="text-sm font-medium">Se dispara al obtener el certificado del curso.</p>
-                          <p className="text-[10px] text-muted-foreground">Ideal para cross-selling de "siguientes pasos" o felicitaciones.</p>
-                        </div>
+                        <p className="text-sm font-medium">Se dispara al completar el 100% de los módulos evaluados del curso.</p>
                       )}
                       {triggerType === 'module_completion' && (
                         <div className="flex flex-col gap-2">
                           <label className="text-sm font-medium">¿Cuál módulo?</label>
                           {targetId === 'all' ? (
                             <p className="text-xs text-muted-foreground p-2 bg-background border border-input rounded-md">
-                              Debes seleccionar un curso específico arriba para poder elegir un módulo.
+                              Aplicará a cualquier módulo completado. Para elegir uno específico, selecciona un curso arriba.
                             </p>
                           ) : (
-                            <select 
+                            <select
                               value={targetModuleId}
                               onChange={(e) => setTargetModuleId(e.target.value)}
                               className="flex h-9 w-full max-w-xs mt-1 rounded-md border border-input bg-background px-3 text-sm"
                             >
-                              <option value="all">Selecciona un módulo...</option>
-                              {modules?.map(m => (
+                              <option value="all">Cualquier módulo del curso</option>
+                              {modules?.map((m: any) => (
                                 <option key={m.id} value={m.id}>{m.title}</option>
                               ))}
                             </select>
@@ -387,241 +574,190 @@ export default function BuilderPage() {
                         </div>
                       )}
                       {triggerType === 'course_enrollment' && (
-                        <div className="flex flex-col gap-2">
-                          <p className="text-sm font-medium">Se dispara cuando el alumno se inscribe por primera vez.</p>
-                        </div>
+                        <p className="text-sm font-medium">Se dispara cuando un alumno se inscribe por primera vez.</p>
                       )}
-
-                      {/* LANDING TRIGGERS */}
                       {triggerType === 'landing_registration' && (
-                        <div className="flex flex-col gap-2">
-                          <p className="text-sm font-medium">Se dispara en el instante que el usuario deja sus datos en la Landing.</p>
-                        </div>
+                        <p className="text-sm font-medium">Se dispara en el instante que un nuevo lead se registra en la Landing.</p>
                       )}
                       {triggerType === 'landing_abandonment' && (
                         <div className="flex flex-col gap-2">
-                          <p className="text-sm font-medium">Ejecutar si llega al checkout y no compra tras:</p>
+                          <p className="text-sm font-medium">Se ejecuta si el lead queda pendiente sin comprar tras:</p>
                           <div className="flex items-center gap-2 mt-1">
-                            <input type="number" defaultValue="2" min="1" className="flex h-8 w-16 rounded-md border border-input bg-background px-2 text-sm" />
+                            <input
+                              type="number"
+                              value={abandonmentHours}
+                              onChange={(e) => setAbandonmentHours(Number(e.target.value) || 1)}
+                              min={1}
+                              className="flex h-8 w-20 rounded-md border border-input bg-background px-2 text-sm tabular-nums"
+                            />
                             <span className="text-xs text-muted-foreground">horas</span>
                           </div>
                         </div>
                       )}
-
-                      {/* FOLLOWUPS TRIGGERS */}
+                      {triggerType === 'task_completed' && (
+                        <p className="text-sm font-medium">Se dispara cuando el alumno entrega o completa una tarea/desafío (100%).</p>
+                      )}
                       {triggerType === 'task_assigned' && (
-                        <div className="flex flex-col gap-2">
-                          <p className="text-sm font-medium">Se dispara al asignar un desafío/compromiso a un alumno.</p>
-                        </div>
+                        <p className="text-sm font-medium">Se dispara al asignar una nueva tarea o desafío a un alumno.</p>
                       )}
                       {triggerType === 'session_scheduled' && (
-                        <div className="flex flex-col gap-2">
-                          <p className="text-sm font-medium">Se dispara al agendar una sesión sincrónica (Google Calendar).</p>
-                        </div>
+                        <p className="text-sm font-medium">Se dispara al agendar una sesión de mentoría.</p>
                       )}
                       {triggerType === 'session_closed' && (
-                        <div className="flex flex-col gap-2">
-                          <p className="text-sm font-medium">Se dispara al marcar una sesión como Completada.</p>
-                        </div>
+                        <p className="text-sm font-medium">Se dispara al marcar una sesión como completada/cerrada.</p>
                       )}
                     </div>
                   </div>
                 </div>
 
-                <div className="w-full h-px bg-border"></div>
+                <div className="w-full h-px bg-border" />
 
-                {/* PASO 2: MEDIOS / CANALES */}
-                <div className="space-y-4">
+                {/* PASO 2: CANALES */}
+                <div className="space-y-3">
                   <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
-                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary/20 text-primary text-[10px]">2</span>
-                    Medios de Comunicación (Canales)
+                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary/15 text-primary text-[10px] tabular-nums">2</span>
+                    Medios de Comunicación (Tutor → Alumnos)
                   </h3>
-                  <p className="text-xs text-muted-foreground">Selecciona por dónde se enviarán los mensajes (puedes elegir varios).</p>
-                  
-                  <div className="flex gap-4">
-                    <label className={`flex items-center gap-3 p-3 rounded-lg border cursor-pointer transition-colors ${channels.whatsapp ? 'bg-[#25D366]/10 border-[#25D366]/30' : 'bg-background border-border hover:bg-muted'}`}>
-                      <input 
-                        type="checkbox" 
-                        className="h-4 w-4 text-[#25D366] rounded border-border"
+                  <p className="text-xs text-muted-foreground">
+                    WhatsApp envía desde tu instancia propia conectada en Automatizaciones / WhatsApp. Correo utiliza el envío transaccional de la plataforma.
+                  </p>
+
+                  <div className="flex flex-wrap gap-4">
+                    <label className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-colors ${channels.whatsapp ? 'bg-success/10 border-success/40' : 'bg-background border-border hover:bg-muted'}`}>
+                      <input
+                        type="checkbox"
+                        className="h-4 w-4 rounded border-border"
                         checked={channels.whatsapp}
                         onChange={() => toggleChannel('whatsapp')}
                       />
                       <div className="flex items-center gap-2">
-                        <MessageSquare className={`h-4 w-4 ${channels.whatsapp ? 'text-[#25D366]' : 'text-muted-foreground'}`} />
-                        <span className={`text-sm font-medium ${channels.whatsapp ? 'text-foreground' : 'text-muted-foreground'}`}>WhatsApp (Tutor)</span>
+                        <MessageSquare className={`h-4 w-4 ${channels.whatsapp ? 'text-success' : 'text-muted-foreground'}`} />
+                        <span className="text-sm font-medium">WhatsApp (Instancia del Tutor)</span>
                       </div>
                     </label>
 
-                    <label className={`flex items-center gap-3 p-3 rounded-lg border cursor-pointer transition-colors ${channels.email ? 'bg-primary/10 border-primary/30' : 'bg-background border-border hover:bg-muted'}`}>
-                      <input 
-                        type="checkbox" 
-                        className="h-4 w-4 text-primary rounded border-border"
+                    <label className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-colors ${channels.email ? 'bg-primary/10 border-primary/40' : 'bg-background border-border hover:bg-muted'}`}>
+                      <input
+                        type="checkbox"
+                        className="h-4 w-4 rounded border-border"
                         checked={channels.email}
                         onChange={() => toggleChannel('email')}
                       />
                       <div className="flex items-center gap-2">
-                        <span className={`text-sm font-medium ${channels.email ? 'text-foreground' : 'text-muted-foreground'}`}>Correo Electrónico</span>
+                        <Mail className={`h-4 w-4 ${channels.email ? 'text-primary' : 'text-muted-foreground'}`} />
+                        <span className="text-sm font-medium">Correo Electrónico</span>
                       </div>
                     </label>
                   </div>
                 </div>
 
-                <div className="w-full h-px bg-border"></div>
+                <div className="w-full h-px bg-border" />
 
-                {/* PASO 3: SECUENCIA DE ACCIONES */}
+                {/* PASO 3: ACCIONES */}
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
-                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary/20 text-primary text-[10px]">3</span>
-                      ¿Qué acciones ejecutará Evo?
-                    </h3>
-                  </div>
-                  
-                  <div className="space-y-4 relative before:absolute before:inset-0 before:ml-5 before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-0.5 before:bg-gradient-to-b before:from-transparent before:via-border before:to-transparent">
+                  <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
+                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary/15 text-primary text-[10px] tabular-nums">3</span>
+                    ¿Qué acciones se ejecutarán?
+                  </h3>
+
+                  <div className="space-y-4">
                     {actions.map((action, index) => (
-                      <div key={action.id} className="relative flex items-start gap-4">
-                        <div className="flex items-center justify-center w-10 h-10 rounded-full border-4 border-background bg-muted text-muted-foreground font-bold z-10 shrink-0 mt-2">
+                      <div key={action.id} className="flex items-start gap-3">
+                        <div className="flex items-center justify-center w-8 h-8 rounded-full border border-border bg-muted text-muted-foreground font-bold text-xs shrink-0 mt-1 tabular-nums">
                           {index + 1}
                         </div>
-                        
-                        <div className="flex-1 rounded-xl border border-border bg-muted/10 p-4 space-y-3 relative overflow-hidden group">
+
+                        <div className="flex-1 rounded-xl border border-border bg-muted/15 p-4 space-y-3 relative">
                           {actions.length > 1 && (
-                            <Button 
-                              variant="ghost" 
-                              size="icon" 
-                              className="absolute top-2 right-2 h-6 w-6 text-muted-foreground hover:text-destructive opacity-0 group-hover:opacity-100 transition-opacity"
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon"
+                              className="absolute top-2 right-2 h-7 w-7 text-muted-foreground hover:text-destructive"
                               onClick={() => removeAction(action.id)}
                             >
-                              <Trash2 className="h-3 w-3" />
+                              <Trash2 className="h-3.5 w-3.5" />
                             </Button>
                           )}
-                          
-                          <select 
+
+                          <select
                             value={action.type}
                             onChange={(e) => updateActionType(action.id, e.target.value)}
-                            className="flex h-9 w-full md:w-1/2 items-center justify-between rounded-md border border-input bg-background px-3 py-1 text-sm ring-offset-background pr-8"
+                            className="flex h-9 w-full md:w-2/3 items-center justify-between rounded-md border border-input bg-background px-3 py-1 text-sm"
                           >
-                            <option value="dynamic_message">Mensaje Dinámico (IA)</option>
-                            <option value="fixed_template">Plantilla Fija / Landing Page</option>
-                            <option value="tag">Acción Interna: Asignar Tag</option>
+                            <option value="fixed_template">Plantilla Fija con Variables (Sin costo IA)</option>
+                            <option value="dynamic_message">Mensaje Dinámico con IA (Consume créditos IA)</option>
+                            <option value="tag">Acción Interna: Asignar Tag al Alumno/Lead</option>
                           </select>
 
-                          {action.type === 'dynamic_message' && (
-                            <div className="space-y-2 mt-2">
+                          {(action.type === 'dynamic_message' || action.type === 'fixed_template') && (
+                            <div className="space-y-2">
                               <div className="flex items-center justify-between">
-                                <label className="text-xs font-semibold">Prompt Dinámico (Instrucción para Evo):</label>
+                                <label className="text-xs font-semibold">
+                                  {action.type === 'dynamic_message'
+                                    ? 'Prompt Dinámico (si no hay saldo IA, la ejecución falla):'
+                                    : 'Texto del Mensaje (reemplaza variables automáticamente):'}
+                                </label>
                                 <Popover>
                                   <PopoverTrigger asChild>
-                                    <button className="text-[10px] font-semibold text-primary hover:underline flex items-center gap-1">
-                                      Ver variables dinámicas
+                                    <button type="button" className="text-[11px] font-semibold text-primary hover:underline">
+                                      Ver variables
                                     </button>
                                   </PopoverTrigger>
                                   <PopoverContent className="w-80 p-4" align="end">
                                     <h4 className="font-semibold text-sm mb-2">Variables Disponibles</h4>
-                                    <p className="text-xs text-muted-foreground mb-3">
-                                      Puedes usar estos tags en tu prompt. Evo los reemplazará con los datos reales del alumno al enviar el mensaje.
-                                    </p>
-                                    <ul className="space-y-2 text-xs">
-                                      <li className="grid grid-cols-[110px_1fr] gap-2 items-start">
-                                        <code className="bg-muted px-1 py-0.5 rounded text-primary font-medium">[Nombre_Alumno]</code>
-                                        <span className="text-muted-foreground">El primer nombre del alumno.</span>
-                                      </li>
-                                      
-                                      {/* Variables para Inactividad */}
-                                      {triggerType === 'inactivity' && (
-                                        <li className="grid grid-cols-[110px_1fr] gap-2 items-start">
-                                          <code className="bg-muted px-1 py-0.5 rounded text-primary font-medium">[Dias_Inactivo]</code>
-                                          <span className="text-muted-foreground">Días desde su último inicio de sesión.</span>
-                                        </li>
-                                      )}
-
-                                      {/* Variables para Cursos */}
+                                    <ul className="space-y-1.5 text-xs">
+                                      <li><code className="bg-muted px-1 rounded text-primary">[Nombre_Alumno]</code> — Nombre del alumno</li>
+                                      {triggerType === 'inactivity' && <li><code className="bg-muted px-1 rounded text-primary">[Dias_Inactivo]</code> — Días sin actividad</li>}
                                       {(triggerType === 'course_completion' || triggerType === 'course_enrollment' || triggerType === 'module_completion') && (
-                                        <li className="grid grid-cols-[110px_1fr] gap-2 items-start">
-                                          <code className="bg-muted px-1 py-0.5 rounded text-primary font-medium">[Nombre_Curso]</code>
-                                          <span className="text-muted-foreground">El nombre del curso.</span>
-                                        </li>
+                                        <li><code className="bg-muted px-1 rounded text-primary">[Nombre_Curso]</code> — Título del curso</li>
                                       )}
-                                      
-                                      {triggerType === 'module_completion' && (
-                                        <li className="grid grid-cols-[110px_1fr] gap-2 items-start">
-                                          <code className="bg-muted px-1 py-0.5 rounded text-primary font-medium">[Nombre_Modulo]</code>
-                                          <span className="text-muted-foreground">Nombre del módulo recién completado.</span>
-                                        </li>
+                                      {triggerType === 'module_completion' && <li><code className="bg-muted px-1 rounded text-primary">[Nombre_Modulo]</code> — Título del módulo</li>}
+                                      {(triggerType === 'course_completion' || triggerType === 'task_completed') && (
+                                        <li><code className="bg-muted px-1 rounded text-primary">[Nota_Promedio]</code> — Calificación/score</li>
                                       )}
-
-                                      {triggerType === 'course_completion' && (
-                                        <li className="grid grid-cols-[110px_1fr] gap-2 items-start">
-                                          <code className="bg-muted px-1 py-0.5 rounded text-primary font-medium">[Nota_Promedio]</code>
-                                          <span className="text-muted-foreground">Nota promedio obtenida (si aplica).</span>
-                                        </li>
-                                      )}
-
-                                      {/* Variables para Landings */}
                                       {(triggerType === 'landing_registration' || triggerType === 'landing_abandonment') && (
-                                        <li className="grid grid-cols-[110px_1fr] gap-2 items-start">
-                                          <code className="bg-muted px-1 py-0.5 rounded text-primary font-medium">[Nombre_Landing]</code>
-                                          <span className="text-muted-foreground">Nombre de la página de captura/venta.</span>
-                                        </li>
+                                        <li><code className="bg-muted px-1 rounded text-primary">[Nombre_Landing]</code> — Nombre de la landing</li>
                                       )}
-                                      
-                                      {/* Variables para Mentorías */}
-                                      {triggerType === 'task_assigned' && (
-                                        <li className="grid grid-cols-[110px_1fr] gap-2 items-start">
-                                          <code className="bg-muted px-1 py-0.5 rounded text-primary font-medium">[Nombre_Tarea]</code>
-                                          <span className="text-muted-foreground">El título del desafío o módulo asignado.</span>
-                                        </li>
+                                      {(triggerType === 'task_assigned' || triggerType === 'task_completed') && (
+                                        <li><code className="bg-muted px-1 rounded text-primary">[Nombre_Tarea]</code> — Título de la tarea</li>
                                       )}
                                       {(triggerType === 'session_scheduled' || triggerType === 'session_closed') && (
                                         <>
-                                          <li className="grid grid-cols-[110px_1fr] gap-2 items-start">
-                                            <code className="bg-muted px-1 py-0.5 rounded text-primary font-medium">[Fecha]</code>
-                                            <span className="text-muted-foreground">Fecha de la sesión.</span>
-                                          </li>
-                                          <li className="grid grid-cols-[110px_1fr] gap-2 items-start">
-                                            <code className="bg-muted px-1 py-0.5 rounded text-primary font-medium">[Hora]</code>
-                                            <span className="text-muted-foreground">Hora de la sesión.</span>
-                                          </li>
-                                          {triggerType === 'session_scheduled' && (
-                                            <li className="grid grid-cols-[110px_1fr] gap-2 items-start">
-                                              <code className="bg-muted px-1 py-0.5 rounded text-primary font-medium">[Link_Calendar]</code>
-                                              <span className="text-muted-foreground">Enlace a Google Calendar de la sesión.</span>
-                                            </li>
-                                          )}
+                                          <li><code className="bg-muted px-1 rounded text-primary">[Fecha]</code> — Fecha de la sesión</li>
+                                          <li><code className="bg-muted px-1 rounded text-primary">[Hora]</code> — Hora de la sesión</li>
+                                          <li><code className="bg-muted px-1 rounded text-primary">[Link_Calendar]</code> — Enlace de reunión</li>
                                         </>
                                       )}
                                     </ul>
                                   </PopoverContent>
                                 </Popover>
                               </div>
-                              <textarea 
-                                className="min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                              <textarea
+                                className="min-h-[84px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                                 placeholder={`Ej: ${getDefaultPrompt(triggerType)}`}
                                 value={action.config}
-                                onChange={(e) => {
-                                  setActions(actions.map(a => a.id === action.id ? { ...a, config: e.target.value } : a));
-                                }}
+                                onChange={(e) => updateActionConfig(action.id, e.target.value)}
                               />
-                              <button 
-                                className="text-xs text-muted-foreground hover:text-primary transition-colors mt-1 flex items-center gap-1"
-                                onClick={() => setActions(actions.map(a => a.id === action.id ? { ...a, config: getDefaultPrompt(triggerType) } : a))}
+                              <button
+                                type="button"
+                                className="text-xs text-muted-foreground hover:text-primary transition-colors flex items-center gap-1"
+                                onClick={() => updateActionConfig(action.id, getDefaultPrompt(triggerType))}
                               >
-                                {action.config ? '✨ Reemplazar con ejemplo para esta regla' : '✨ Usar texto de ejemplo'}
+                                <Sparkles className="h-3 w-3" />
+                                {action.config ? 'Reemplazar con texto de ejemplo' : 'Usar texto de ejemplo'}
                               </button>
                             </div>
                           )}
 
-                          {action.type === 'fixed_template' && (
-                            <div className="space-y-2 mt-2">
-                              <label className="text-xs font-semibold">URL o Texto Fijo a Enviar:</label>
-                              <input type="text" placeholder="Ej: https://academia.com/landing-promo" className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-2 text-sm" />
-                            </div>
-                          )}
-
                           {action.type === 'tag' && (
-                            <div className="space-y-2 mt-2">
-                              <label className="text-xs font-semibold">Tag a asignar (Proceso interno):</label>
-                              <input type="text" placeholder="Ej: Riesgo de Abandono" className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-2 text-sm" />
+                            <div className="space-y-2">
+                              <label className="text-xs font-semibold">Nombre del Tag a asignar:</label>
+                              <Input
+                                value={action.config}
+                                onChange={(e) => updateActionConfig(action.id, e.target.value)}
+                                placeholder="Ej: tarea-completada"
+                              />
                             </div>
                           )}
                         </div>
@@ -629,9 +765,10 @@ export default function BuilderPage() {
                     ))}
                   </div>
 
-                  <Button 
-                    variant="outline" 
-                    className="w-full border-dashed gap-2 mt-4 text-muted-foreground hover:text-foreground"
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="w-full border-dashed gap-2 text-muted-foreground hover:text-foreground"
                     onClick={addAction}
                   >
                     <Plus className="h-4 w-4" />
@@ -639,71 +776,85 @@ export default function BuilderPage() {
                   </Button>
                 </div>
               </div>
-              
-              <DialogFooter className="sticky bottom-0 bg-background pt-4 pb-2 border-t border-border mt-4">
-                <Button variant="ghost" onClick={() => setIsOpen(false)}>Cancelar</Button>
-                <Button onClick={handleSaveRule}>Guardar Tarea</Button>
+
+              <DialogFooter className="sticky bottom-0 bg-card pt-4 pb-2 border-t border-border mt-4">
+                <Button type="button" variant="ghost" onClick={() => setIsOpen(false)}>Cancelar</Button>
+                <Button type="button" onClick={handleSaveRule} disabled={saving}>
+                  {saving ? 'Guardando...' : 'Guardar Regla'}
+                </Button>
               </DialogFooter>
             </DialogContent>
           </Dialog>
         </div>
 
-        {/* Tabla (Sin cambios) */}
-        <Card className="border-border bg-background shadow-sm">
+        <Card className="border border-border bg-card">
           <CardHeader>
             <CardTitle className="text-lg">Reglas Configuradas</CardTitle>
-            <CardDescription>Administra las automatizaciones globales activas.</CardDescription>
+            <CardDescription>Automatizaciones asociadas a tu cuenta de tutor.</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="rounded-md border border-border overflow-hidden">
+            <div className="rounded-xl border border-border overflow-hidden">
               <table className="w-full text-sm text-left">
                 <thead className="bg-muted/50 border-b border-border text-xs uppercase text-muted-foreground">
                   <tr>
-                    <th className="px-4 py-3 font-medium">ID / Nombre</th>
-                    <th className="px-4 py-3 font-medium">Trigger (Condición)</th>
-                    <th className="px-4 py-3 font-medium">Acción</th>
+                    <th className="px-4 py-3 font-medium">Nombre</th>
+                    <th className="px-4 py-3 font-medium">Disparador</th>
+                    <th className="px-4 py-3 font-medium">Canales y Acciones</th>
                     <th className="px-4 py-3 font-medium">Estado</th>
                     <th className="px-4 py-3 font-medium text-right">Acciones</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
                   {isLoading ? (
-                    <tr><td colSpan={5} className="p-4 text-center text-muted-foreground">Cargando reglas...</td></tr>
+                    <tr><td colSpan={5} className="p-6 text-center text-muted-foreground">Cargando reglas...</td></tr>
                   ) : rules.length === 0 ? (
-                    <tr><td colSpan={5} className="p-4 text-center text-muted-foreground">No hay reglas configuradas. Haz clic en 'Crear Regla' para empezar.</td></tr>
+                    <tr><td colSpan={5} className="p-6 text-center text-muted-foreground">No hay reglas configuradas. Haz clic en &ldquo;Crear Regla&rdquo; para empezar.</td></tr>
                   ) : rules.map((rule) => (
-                    <tr key={rule.id} className="bg-background hover:bg-muted/10 transition-colors">
+                    <tr key={rule.id} className="bg-card hover:bg-muted/20 transition-colors">
                       <td className="px-4 py-3">
-                        <p className="font-semibold">{rule.name}</p>
-                        <p className="text-xs text-muted-foreground">{rule.id}</p>
+                        <p className="font-semibold text-foreground">{rule.name}</p>
+                        <p className="text-xs text-muted-foreground font-mono">{rule.scope}</p>
                       </td>
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-1.5 text-muted-foreground text-xs">
-                          <Clock className="h-3.5 w-3.5" />
-                          {rule.trigger.type} ({rule.scope})
+                          <Clock className="h-3.5 w-3.5 shrink-0" />
+                          <span>{TRIGGER_LABELS[rule.trigger?.type] || rule.trigger?.type}</span>
                         </div>
                       </td>
                       <td className="px-4 py-3">
-                        <div className="flex items-center gap-1.5 text-primary text-xs font-medium">
-                          <MessageSquare className="h-3.5 w-3.5" />
-                          {rule.actions.length} acción(es)
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {rule.channels?.email && <Badge variant="secondary" className="text-[10px]">Email</Badge>}
+                          {rule.channels?.whatsapp && <Badge variant="secondary" className="text-[10px]">WhatsApp</Badge>}
+                          <span className="text-xs text-muted-foreground tabular-nums">
+                            {rule.actions?.length || 0} acción(es)
+                          </span>
                         </div>
                       </td>
                       <td className="px-4 py-3">
                         <span className={`px-2 py-1 rounded-full text-[10px] font-bold uppercase ${rule.isActive ? 'bg-success/10 text-success' : 'bg-muted text-muted-foreground'}`}>
-                          {rule.isActive ? 'Activa' : 'Inactiva'}
+                          {rule.isActive ? 'Activa' : 'Pausada'}
                         </span>
                       </td>
                       <td className="px-4 py-3">
-                        <div className="flex items-center justify-end gap-2">
-                          <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-foreground">
-                            <Pause className="h-4 w-4" />
+                        <div className="flex items-center justify-end gap-1.5">
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8 text-muted-foreground hover:text-foreground"
+                            title={rule.isActive ? 'Pausar regla' : 'Activar regla'}
+                            onClick={() => handleToggleRule(rule)}
+                          >
+                            {rule.isActive ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
                           </Button>
-                          <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:bg-destructive/10"
-                                  onClick={async () => {
-                                    await fetch(`/api/automations/rules?id=${rule.id}`, { method: 'DELETE' });
-                                    fetchRules();
-                                  }}>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8 text-destructive hover:bg-destructive/10"
+                            title="Eliminar regla"
+                            onClick={() => handleDeleteRule(rule.id)}
+                          >
                             <Trash2 className="h-4 w-4" />
                           </Button>
                         </div>

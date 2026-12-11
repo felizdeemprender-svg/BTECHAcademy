@@ -83,3 +83,9 @@ image-test*.json
 models.json
 node-test.log
 test-select-options.js
+
+# Fastoria Studio Desktop build & dependencies
+desktop/node_modules/
+desktop/dist/
+desktop/release/
+desktop/*.log

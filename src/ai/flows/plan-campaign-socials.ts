@@ -2,6 +2,7 @@ import { ai } from '../genkit';
 import { z } from 'genkit';
 import fs from 'fs/promises';
 import path from 'path';
+import { resolveDefaultVoiceForLanguage } from '@/lib/languages';
 
 export interface PlanCampaignSocialsParams {
   socials: any[];
@@ -10,6 +11,7 @@ export interface PlanCampaignSocialsParams {
   campaignMission: string;
   uid: string;
   role: string;
+  language?: string;
 }
 
 async function getAvailableAdns() {
@@ -50,7 +52,6 @@ const SocialPlanSchema = z.object({
   socials: z.array(z.object({
     marketingName: z.string().describe('Nombre interno de la pieza'),
     adnId: z.string().describe('El ID del ADN seleccionado de la lista provista.'),
-    voice_id: z.enum(['mateo', 'silvia', 'pablo', 'camila']).describe('ID de la voz elegida.'),
     music_vibe: z.string().describe('Estilo de música de fondo (ej: corporate_1, epic_2, lofi_chill).'),
     designTokens: z.object({
       primary: z.string().describe('Color primario en HEX (ej: #FF0000)'),
@@ -61,7 +62,7 @@ const SocialPlanSchema = z.object({
   }))
 });
 
-export async function planCampaignSocials({ socials, courseTitle, targetAudience, campaignMission, uid, role }: PlanCampaignSocialsParams) {
+export async function planCampaignSocials({ socials, courseTitle, targetAudience, campaignMission, uid, role, language }: PlanCampaignSocialsParams) {
   if (!socials || socials.length === 0) return socials;
 
   const adnsList = await getAvailableAdns();
@@ -111,7 +112,7 @@ ${socials.map((s, i) => `${i + 1}. Plataforma: ${s.platform} | Tipo: ${s.type}`)
           production_notes: {
             ...(social.production_notes || {}),
             adnId: plan.adnId || social.production_notes?.adnId || '01_CINEMA',
-            voice_id: plan.voice_id || social.production_notes?.voice_id || 'mateo',
+            voice_id: resolveDefaultVoiceForLanguage(language || social.language || social.production_notes?.language, i),
             music_url: `/audio/music/${plan.music_vibe || 'corporate_1'}.mp3`,
             music_vibe: plan.music_vibe || 'corporate_1'
           }

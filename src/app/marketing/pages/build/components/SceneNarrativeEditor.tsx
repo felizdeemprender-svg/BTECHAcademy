@@ -14,13 +14,29 @@ import {
 } from 'lucide-react';
 import { ImageEditor } from '@/components/courses/ImageEditor';
 import { Switch } from '@/components/ui/switch';
+import { InfographicSceneEditor } from '@/components/infographics/InfographicSceneEditor';
+import { InfographicPieceStylePanel } from '@/components/infographics/InfographicPieceStylePanel';
+import { SceneVoiceRecorder } from '@/components/marketing/SceneVoiceRecorder';
+import {
+  CAMPAIGN_FIVE_VARIANTS,
+  createDefaultInfographicSpec,
+  InfographicImageStyle,
+  resolveInfographicAspectRatioForSocial,
+  resolveInfographicBrandFromSystem,
+  resolveNarrativeRolesForSequence,
+} from '@/domain/infographics/types';
 
 interface SceneNarrativeEditorProps {
   asset: any;
   sIdx: number;
   selectedCourseId: string | null;
   courseTitle?: string;
+  profile?: any;
+  course?: any;
+  landingUrl?: string;
+  mentorUrl?: string;
   updateAsset: (channel: 'socials', variantIdx: number, field: string, value: any, subIndex?: number) => void;
+  onPersistSocial?: (patch: Record<string, any>) => void;
   isGeneratingBreakdown: string | null;
   onGenerateBreakdown: (variant: any, index: number, channel: 'socials') => void;
 }
@@ -34,34 +50,247 @@ export function SceneNarrativeEditor({
   sIdx,
   selectedCourseId,
   courseTitle,
+  profile,
+  course,
+  landingUrl,
+  mentorUrl,
   updateAsset,
+  onPersistSocial,
   isGeneratingBreakdown,
   onGenerateBreakdown
 }: SceneNarrativeEditorProps) {
   
   const items = (s.slides && s.slides.length > 0) ? s.slides : ((s.scenes && s.scenes.length > 0) ? s.scenes : []);
   const isGeneratingThis = isGeneratingBreakdown === `socials-${sIdx}`;
-  const isAiEngine = s.production_notes?.video_engine && s.production_notes.video_engine !== 'ffmpeg';
+  const videoEngine = s.production_notes?.video_engine || 'ffmpeg';
+  const isInfographicEngine = videoEngine === 'infographic';
+  const isAiEngine = videoEngine !== 'ffmpeg' && videoEngine !== 'infographic';
+  const lockedCampaignStyleId = s.production_notes?.campaign_infographic_style_id || null;
+  const infographicBrand =
+    s.production_notes?.infographic_brand ||
+    resolveInfographicBrandFromSystem({
+      visualStyleId: lockedCampaignStyleId || s.production_notes?.infographic_style_id,
+      brandName: s.production_notes?.infographic_brand_name,
+      profile,
+      course,
+      fallbackBrandColors: s.production_notes?.brandColors,
+    });
+  const infographicAspect = resolveInfographicAspectRatioForSocial(s);
+  const sharedBgUrl: string =
+    s.production_notes?.shared_background_image_url ??
+    items.find((it: any) => it?.infographicSpec?.backgroundImageUrl)?.infographicSpec?.backgroundImageUrl ??
+    '';
+  const sharedOverlayOpacity: number =
+    typeof s.production_notes?.shared_background_overlay === 'number'
+      ? s.production_notes.shared_background_overlay
+      : (items[0]?.infographicSpec?.backgroundOverlayOpacity ?? 0.72);
+  const sharedImageStyle: InfographicImageStyle =
+    (s.production_notes?.shared_image_style as InfographicImageStyle) ||
+    items[0]?.infographicSpec?.imageStyle ||
+    'realistic';
+  const sharedShowLogo: boolean =
+    s.production_notes?.shared_show_logo !== undefined
+      ? Boolean(s.production_notes.shared_show_logo)
+      : (items[0]?.infographicSpec?.showLogo ?? true);
+
+  const sequenceRoles = resolveNarrativeRolesForSequence(items.length || 1);
+
+  const rebalanceInfographicItems = (
+    rawList: any[],
+    overrides?: {
+      backgroundImageUrl?: string;
+      backgroundOverlayOpacity?: number;
+      imageStyle?: InfographicImageStyle;
+      showLogo?: boolean;
+    },
+  ) => {
+    const roles = resolveNarrativeRolesForSequence(rawList.length || 1);
+    const bg = overrides?.backgroundImageUrl !== undefined ? overrides.backgroundImageUrl : sharedBgUrl;
+    const ov = overrides?.backgroundOverlayOpacity !== undefined ? overrides.backgroundOverlayOpacity : sharedOverlayOpacity;
+    const imgSt = overrides?.imageStyle !== undefined ? overrides.imageStyle : sharedImageStyle;
+    const logoFlag = overrides?.showLogo !== undefined ? overrides.showLogo : sharedShowLogo;
+
+    return rawList.map((slideItem: any, idx: number) => {
+      const role = roles[idx] || 'standalone';
+      const segmentLabel = role === 'hook' || role === 'standalone' ? 'GANCHO' : role === 'cta' ? 'CTA' : 'VALOR';
+      if (!slideItem?.infographicSpec && !isInfographicEngine) return slideItem;
+      const baseSpec =
+        slideItem?.infographicSpec ||
+        createDefaultInfographicSpec(CAMPAIGN_FIVE_VARIANTS[idx % CAMPAIGN_FIVE_VARIANTS.length], {
+          hook: slideItem?.text || s.hook || 'Construí tu sistema paso a paso',
+        });
+      return {
+        ...slideItem,
+        segment: segmentLabel,
+        sceneType: 'infographic',
+        infographicSpec: {
+          ...baseSpec,
+          sceneRole: role,
+          sceneIndex: rawList.length > 1 ? idx + 1 : undefined,
+          sceneTotal: rawList.length > 1 ? rawList.length : undefined,
+          backgroundImageUrl: bg,
+          backgroundOverlayOpacity: ov,
+          imageStyle: imgSt,
+          showLogo: logoFlag,
+          cta: role === 'hook' || role === 'body' ? '' : (baseSpec.cta || ''),
+        },
+      };
+    });
+  };
 
   return (
     <div className="space-y-6">
+      {isInfographicEngine && (
+        <InfographicPieceStylePanel
+          brand={infographicBrand}
+          profile={profile}
+          course={course}
+          courseId={selectedCourseId || 'draft'}
+          courseTitle={courseTitle}
+          pieceHook={s.hook}
+          lockedCampaignStyleId={lockedCampaignStyleId}
+          sharedBackgroundImageUrl={sharedBgUrl}
+          sharedOverlayOpacity={sharedOverlayOpacity}
+          sharedImageStyle={sharedImageStyle}
+          sharedShowLogo={sharedShowLogo}
+          aspectRatio={infographicAspect}
+          sceneCount={items.length || 1}
+          onAspectRatioChange={(nextRatio) => {
+            const nextNotes = {
+              ...(s.production_notes || {}),
+              infographic_aspect_ratio: nextRatio,
+            };
+            updateAsset('socials', sIdx, 'production_notes', nextNotes);
+            onPersistSocial?.({ production_notes: nextNotes });
+          }}
+          onBrandChange={(nextBrand) => {
+            const nextNotes = {
+              ...(s.production_notes || {}),
+              infographic_brand: nextBrand,
+              infographic_style_id: nextBrand.visualStyleId || lockedCampaignStyleId || 'editorial',
+              infographic_brand_name: nextBrand.brandName,
+            };
+            updateAsset('socials', sIdx, 'production_notes', nextNotes);
+            onPersistSocial?.({ production_notes: nextNotes });
+          }}
+          onSharedVisualChange={(visualPatch) => {
+            const nextNotes = {
+              ...(s.production_notes || {}),
+              ...(visualPatch.backgroundImageUrl !== undefined
+                ? { shared_background_image_url: visualPatch.backgroundImageUrl }
+                : {}),
+              ...(visualPatch.backgroundOverlayOpacity !== undefined
+                ? { shared_background_overlay: visualPatch.backgroundOverlayOpacity }
+                : {}),
+              ...(visualPatch.imageStyle !== undefined
+                ? { shared_image_style: visualPatch.imageStyle }
+                : {}),
+              ...(visualPatch.showLogo !== undefined
+                ? { shared_show_logo: visualPatch.showLogo }
+                : {}),
+            };
+            const syncedItems = rebalanceInfographicItems(items, visualPatch);
+            updateAsset('socials', sIdx, 'production_notes', nextNotes);
+            updateAsset('socials', sIdx, 'slides', syncedItems);
+            onPersistSocial?.({
+              production_notes: nextNotes,
+              slides: syncedItems,
+              scenes: syncedItems,
+            });
+          }}
+        />
+      )}
+
       <div className="flex items-center justify-between gap-4 mb-2">
         <p className="text-[10px] text-muted-foreground font-medium leading-relaxed max-w-md italic">
-          * Cada placa visual representa un segmento de tu video o carrusel.
+          {isInfographicEngine
+            ? '* Secuencia continua: Escena 1 abre el gancho, escenas intermedias desarrollan valor/datos/tabla y la última cierra con CTA.'
+            : '* Cada placa visual representa un segmento de tu video o carrusel.'}
         </p>
       </div>
 
       <div className="grid gap-12">
-        {items.map((sl: any, i: number) => (
+        {items.map((sl: any, i: number) => {
+          const isInfographicScene =
+            isInfographicEngine || sl.sceneType === 'infographic' || Boolean(sl.infographicSpec);
+          const effectiveRole = sequenceRoles[i] || 'standalone';
+          const currentInfographicSpec = {
+            ...(sl.infographicSpec ||
+              createDefaultInfographicSpec(s.production_notes?.infographic_archetype || 'hero_spotlight', {
+                hook: sl.text || s.hook || 'Construí tu sistema paso a paso',
+                heroImageUrl: sl.imageUrl || course?.imageUrl || course?.heroImage || '',
+                durationSec: Math.max(3, Math.min(12, Number(sl.duration) || 6)),
+              })),
+            ...(isInfographicEngine
+              ? {
+                  sceneRole: effectiveRole,
+                  sceneIndex: items.length > 1 ? i + 1 : undefined,
+                  sceneTotal: items.length > 1 ? items.length : undefined,
+                  backgroundImageUrl: sharedBgUrl,
+                  backgroundOverlayOpacity: sharedOverlayOpacity,
+                  imageStyle: sharedImageStyle,
+                  showLogo: sharedShowLogo,
+                }
+              : {}),
+          };
+          const siblingStoryContext =
+            items.length > 1
+              ? items
+                  .map((other: any, otherIdx: number) => {
+                    if (otherIdx === i) return null;
+                    const r = sequenceRoles[otherIdx] || 'body';
+                    const h = other?.infographicSpec?.hook || other?.text || '';
+                    return h ? `Escena ${otherIdx + 1}/${items.length} (${r}): "${h}"` : null;
+                  })
+                  .filter(Boolean)
+                  .join('\n')
+              : undefined;
+
+          return (
           <div key={i} className="group relative grid md:grid-cols-12 gap-8 items-start animate-in fade-in slide-in-from-bottom-4 duration-500">
             {/* 1. SECCIÓN VISUAL (PANTALLA) */}
-            <div className="md:col-span-4 space-y-3">
+            <div className={isInfographicScene ? 'md:col-span-12 space-y-3' : 'md:col-span-4 space-y-3'}>
               <div className="flex items-center justify-between px-1">
                 <Label className="text-xs font-black uppercase text-foreground tracking-wider flex items-center gap-2">
                   <span className="w-5 h-5 rounded-lg bg-muted/40 flex items-center justify-center text-[10px] text-muted-foreground">{i + 1}</span>
-                  {isAiEngine ? 'Ref. Visual' : 'Escena Visual'}
+                  {isInfographicScene ? 'Escena Infográfica HTML' : isAiEngine ? 'Ref. Visual' : 'Escena Visual'}
                 </Label>
                 <div className="flex items-center gap-3">
+                  {!isAiEngine && !isInfographicEngine && (
+                    <div className="flex items-center rounded-lg border border-border bg-muted/30 p-0.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const newItems = [...items];
+                          newItems[i] = { ...newItems[i], sceneType: 'image', infographicSpec: undefined };
+                          updateAsset('socials', sIdx, 'slides', newItems);
+                        }}
+                        className={`px-2 py-0.5 rounded-md text-[10px] font-bold transition-colors ${
+                          !isInfographicScene ? 'bg-card text-foreground border border-border' : 'text-muted-foreground'
+                        }`}
+                      >
+                        Imagen
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const newItems = [...items];
+                          newItems[i] = {
+                            ...newItems[i],
+                            sceneType: 'infographic',
+                            infographicSpec: currentInfographicSpec,
+                            duration: currentInfographicSpec.durationSec,
+                          };
+                          updateAsset('socials', sIdx, 'slides', newItems);
+                        }}
+                        className={`px-2 py-0.5 rounded-md text-[10px] font-bold transition-colors ${
+                          isInfographicScene ? 'bg-primary text-white' : 'text-muted-foreground'
+                        }`}
+                      >
+                        Infografía HTML
+                      </button>
+                    </div>
+                  )}
                   {isAiEngine && (
                     <div className="flex items-center gap-2 bg-muted/30 px-2 py-1 rounded-lg border border-border">
                       <Label htmlFor={`use-visual-${i}`} className="text-[9px] font-bold text-muted-foreground cursor-pointer">
@@ -88,9 +317,13 @@ export function SceneNarrativeEditor({
                       size="icon" 
                       className="h-6 w-6 text-muted-foreground hover:text-danger hover:bg-danger/10 rounded-full transition-colors"
                       onClick={() => {
-                        const newSlides = [...items];
-                        newSlides.splice(i, 1);
-                        updateAsset('socials', sIdx, 'slides', newSlides);
+                        const rawRemaining = [...items];
+                        rawRemaining.splice(i, 1);
+                        const nextSlides = isInfographicEngine
+                          ? rebalanceInfographicItems(rawRemaining)
+                          : rawRemaining;
+                        updateAsset('socials', sIdx, 'slides', nextSlides);
+                        onPersistSocial?.({ slides: nextSlides, scenes: nextSlides });
                       }}
                     >
                       <Trash2 className="h-3 w-3" />
@@ -99,7 +332,55 @@ export function SceneNarrativeEditor({
                 </div>
               </div>
               
-              {sl.use_visual_reference !== false ? (
+              {isInfographicScene ? (
+                <InfographicSceneEditor
+                  spec={currentInfographicSpec}
+                  brand={infographicBrand}
+                  aspectRatio={infographicAspect}
+                  courseId={selectedCourseId || 'draft'}
+                  courseTitle={courseTitle}
+                  funnelPhase={s.phase || s.marketingName}
+                  language={s.language || s.production_notes?.language || 'es-AR'}
+                  landingUrl={landingUrl}
+                  mentorUrl={mentorUrl}
+                  usePieceLevelStyle={isInfographicEngine}
+                  sceneRole={effectiveRole}
+                  sceneIndex={i + 1}
+                  sceneTotal={items.length}
+                  storyContext={siblingStoryContext}
+                  lockedCampaignStyleId={lockedCampaignStyleId}
+                  onPieceCopyGenerated={({ hook, caption }) => {
+                    if (hook) updateAsset('socials', sIdx, 'hook', hook);
+                    if (caption) updateAsset('socials', sIdx, 'caption', caption);
+                    onPersistSocial?.({
+                      ...(hook ? { hook } : {}),
+                      ...(caption ? { caption } : {}),
+                    });
+                  }}
+                  onBrandChange={(nextBrand) => {
+                    const nextNotes = {
+                      ...(s.production_notes || {}),
+                      infographic_brand: nextBrand,
+                      infographic_style_id: nextBrand.visualStyleId || lockedCampaignStyleId || 'editorial',
+                      infographic_brand_name: nextBrand.brandName,
+                    };
+                    updateAsset('socials', sIdx, 'production_notes', nextNotes);
+                    onPersistSocial?.({ production_notes: nextNotes });
+                  }}
+                  onChange={(nextSpec) => {
+                    const newItems = [...items];
+                    newItems[i] = {
+                      ...newItems[i],
+                      sceneType: 'infographic',
+                      infographicSpec: nextSpec,
+                      title: nextSpec.hook,
+                      text: nextSpec.hook,
+                      duration: nextSpec.durationSec,
+                    };
+                    updateAsset('socials', sIdx, 'slides', newItems);
+                  }}
+                />
+              ) : sl.use_visual_reference !== false ? (
                 <div className="relative">
                   {!(sl.voiceover?.trim() || sl.text?.trim() || s.caption?.trim()) && (
                     <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-background/80 backdrop-blur-sm rounded-xl px-4 text-center border-2 border-border">
@@ -148,6 +429,7 @@ export function SceneNarrativeEditor({
             </div>
 
             {/* 2. SECCIÓN NARRATIVA (GUION) */}
+            {!isInfographicScene && (
             <div className="md:col-span-8 space-y-4 pt-2">
               <div className={`grid ${s.type === 'carousel' ? 'md:grid-cols-2' : 'grid-cols-1'} gap-4`}>
                 {/* Mostrar Voiceover Individual en todos los formatos para Narrativa Dual */}
@@ -170,6 +452,31 @@ export function SceneNarrativeEditor({
                       * Usando guion maestro como base.
                     </p>
                   )}
+                  <SceneVoiceRecorder
+                    courseId={selectedCourseId || 'draft'}
+                    socialIndex={sIdx}
+                    sceneIndex={i}
+                    voiceAudioUrl={sl.voiceAudioUrl}
+                    onRecorded={({ url, durationSec }) => {
+                      const newItems = [...items];
+                      newItems[i] = {
+                        ...newItems[i],
+                        voiceAudioUrl: url,
+                        voiceDuration: durationSec,
+                        duration: Math.max(2.5, Number((durationSec + 0.6).toFixed(1))),
+                      };
+                      updateAsset('socials', sIdx, 'slides', newItems);
+                    }}
+                    onClear={() => {
+                      const newItems = [...items];
+                      newItems[i] = {
+                        ...newItems[i],
+                        voiceAudioUrl: undefined,
+                        voiceDuration: undefined,
+                      };
+                      updateAsset('socials', sIdx, 'slides', newItems);
+                    }}
+                  />
                 </div>
 
                   <div className="grid grid-cols-1 gap-4">
@@ -385,22 +692,68 @@ export function SceneNarrativeEditor({
                  );
                })()}
             </div>
+            )}
 
             {/* Decoración lateral de línea de tiempo */}
             {i < items.length - 1 && (
               <div className="hidden md:block absolute left-[16.6%] bottom-[-48px] w-0.5 h-12 bg-gradient-to-b from-muted to-transparent" />
             )}
           </div>
-        ))}
+          );
+        })}
       </div>
 
-      {items.length === 0 && (
+      {(!isInfographicEngine || items.length < 5) && (
         <Button 
           variant="outline" 
-          className="w-full h-14 rounded-2xl border-dashed border-2 text-muted-foreground hover:text-foreground" 
-          onClick={() => updateAsset('socials', sIdx, 'slides', [{ text: '', imageUrl: '' }])}
+          className="w-full h-12 rounded-xl border-dashed border-2 text-muted-foreground hover:text-foreground font-bold text-xs" 
+          onClick={() => {
+            let nextSlide: any;
+            if (isInfographicEngine) {
+              const used = new Set(items.map((it: any) => it?.infographicSpec?.archetype).filter(Boolean));
+              const nextArch =
+                CAMPAIGN_FIVE_VARIANTS.find((v) => !used.has(v)) ||
+                CAMPAIGN_FIVE_VARIANTS[items.length % CAMPAIGN_FIVE_VARIANTS.length];
+              const newSpec = createDefaultInfographicSpec(nextArch, {
+                heroImageUrl: course?.imageUrl || course?.heroImage || '',
+                backgroundImageUrl: sharedBgUrl,
+                backgroundOverlayOpacity: sharedOverlayOpacity,
+                imageStyle: sharedImageStyle,
+                showLogo: sharedShowLogo,
+              });
+              nextSlide = {
+                segment: 'VALOR',
+                sceneType: 'infographic',
+                infographicSpec: newSpec,
+                title: newSpec.hook,
+                text: newSpec.hook,
+                subtitle: '',
+                watermark: '',
+                voiceover: '',
+                duration: newSpec.durationSec,
+                imageUrl: '',
+              };
+            } else {
+              nextSlide = {
+                segment: items.length === 0 ? 'GANCHO' : 'VALOR',
+                title: '',
+                text: '',
+                subtitle: '',
+                voiceover: '',
+                duration: 4.5,
+                imageUrl: '',
+              };
+            }
+            const nextItems = isInfographicEngine
+              ? rebalanceInfographicItems([...items, nextSlide])
+              : [...items, nextSlide];
+            updateAsset('socials', sIdx, 'slides', nextItems);
+            onPersistSocial?.({ slides: nextItems, scenes: nextItems, isGenerated: true });
+          }}
         >
-          + Agregar Placa Visual
+          {isInfographicEngine
+            ? `+ Agregar Escena Infográfica al Reel (${items.length}/5)`
+            : '+ Agregar Placa Visual'}
         </Button>
       )}
     </div>
