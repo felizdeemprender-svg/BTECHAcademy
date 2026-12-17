@@ -35,7 +35,9 @@ export function triggerDesktopDownload(): void {
   if (typeof document !== 'undefined') {
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'Fastoria-Studio-Setup-1.0.0.exe';
+    link.download = url.includes('Fastoria-Studio-Test-Setup')
+      ? 'Fastoria-Studio-Test-Setup-1.0.0.exe'
+      : 'Fastoria-Studio-Setup-1.0.0.exe';
     link.rel = 'noopener noreferrer';
     document.body.appendChild(link);
     link.click();
