@@ -12,6 +12,11 @@
     "version": { "type": "string", "enum": ["1.0", "2.0"] },
     "name": { "type": "string" },
     "description": { "type": "string" },
+    "visual_directive": { "type": "string" },
+    "default_image_style": {
+      "type": "string",
+      "enum": ["realistic", "cartoon", "3d", "editorial"]
+    },
     "target_format": { "type": "string" },
     "engine_requirements": { "$ref": "engine-requirements.json#" },
     "global_fx": { "$ref": "global-fx.json#" },

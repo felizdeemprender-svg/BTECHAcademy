@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="560" viewBox="0 0 1200 560" role="img" aria-labelledby="title desc">
+  <title id="title">Ejemplo simulado de ficha de alumno</title>
+  <desc id="desc">Perfil ficticio con cursos, actividad y seguimiento. No contiene datos de una persona real.</desc>
+  <rect width="1200" height="560" rx="24" fill="#f7f5fc"/>
+  <text x="42" y="50" fill="#241b57" font-family="Arial,sans-serif" font-size="24" font-weight="700">Alumnos · ficha de demostración</text>
+  <rect x="42" y="78" width="1116" height="430" rx="18" fill="#fff" stroke="#d9d3ef" stroke-width="2"/>
+  <g font-family="Arial,sans-serif">
+    <circle cx="115" cy="158" r="38" fill="#eeeaf8"/>
+    <text x="115" y="166" fill="#3b2d86" font-size="20" font-weight="700" text-anchor="middle">SD</text>
+    <text x="174" y="144" fill="#241b57" font-size="19" font-weight="700">Sofía Demo</text>
+    <text x="174" y="170" fill="#625d70" font-size="13">sofia.demo@example.test · perfil ficticio</text>
+    <rect x="174" y="188" width="150" height="28" rx="14" fill="#eef7f1"/>
+    <text x="195" y="207" fill="#276749" font-size="11" font-weight="700">ALUMNA ACTIVA</text>
+    <rect x="72" y="250" width="500" height="216" rx="12" fill="#fff" stroke="#e0dce9"/>
+    <text x="96" y="285" fill="#3b2d86" font-size="13" font-weight="700">CURSOS Y PROGRESO</text>
+    <text x="96" y="326" fill="#241b57" font-size="14" font-weight="700">Comunicación que vende</text>
+    <rect x="96" y="341" width="420" height="10" rx="5" fill="#eeeaf8"/>
+    <rect x="96" y="341" width="280" height="10" rx="5" fill="#3b2d86"/>
+    <text x="96" y="374" fill="#625d70" font-size="12">4 de 6 clases completadas</text>
+    <text x="96" y="414" fill="#241b57" font-size="14" font-weight="700">Estrategia digital</text>
+    <text x="96" y="439" fill="#625d70" font-size="12">Inscripción: cortesía · seguimiento activo</text>
+    <rect x="600" y="250" width="526" height="216" rx="12" fill="#f8f6ff" stroke="#e0dce9"/>
+    <text x="624" y="285" fill="#3b2d86" font-size="13" font-weight="700">SEGUIMIENTO Y NOTAS</text>
+    <circle cx="632" cy="324" r="5" fill="#d97706"/>
+    <text x="649" y="329" fill="#49445a" font-size="12">Último seguimiento · 12/03/2027</text>
+    <circle cx="632" cy="362" r="5" fill="#3b2d86"/>
+    <text x="649" y="367" fill="#49445a" font-size="12">Próximo paso · revisar la clase 5</text>
+    <rect x="624" y="391" width="478" height="48" rx="8" fill="#fff" stroke="#e0dce9"/>
+    <text x="642" y="420" fill="#6c6680" font-size="12">Nota de tutoría de ejemplo, no guardada.</text>
+  </g>
+</svg>

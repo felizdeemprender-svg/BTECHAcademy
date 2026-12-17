@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="540" viewBox="0 0 1200 540" role="img" aria-labelledby="title desc">
+  <title id="title">Ejemplo simulado de uso de Evo</title>
+  <desc id="desc">Intercambio ficticio con Evo. No se envió una consulta al asistente.</desc>
+  <rect width="1200" height="540" rx="24" fill="#f7f5fc"/>
+  <text x="42" y="50" fill="#241b57" font-family="Arial,sans-serif" font-size="24" font-weight="700">Evo · ejemplo de consulta</text>
+  <rect x="42" y="78" width="1116" height="420" rx="18" fill="#fff" stroke="#d9d3ef" stroke-width="2"/>
+  <g font-family="Arial,sans-serif">
+    <rect x="72" y="112" width="1056" height="48" rx="10" fill="#f0edf8"/>
+    <circle cx="100" cy="136" r="14" fill="#3b2d86"/>
+    <text x="126" y="141" fill="#241b57" font-size="14" font-weight="700">Evo · asistente inteligente</text>
+    <rect x="312" y="196" width="772" height="76" rx="14" fill="#f7f5fc" stroke="#e0dce9"/>
+    <text x="336" y="227" fill="#241b57" font-size="13" font-weight="700">Consulta de ejemplo</text>
+    <text x="336" y="250" fill="#49445a" font-size="13">¿Cómo puedo mejorar la participación en mi curso?</text>
+    <rect x="92" y="302" width="820" height="116" rx="14" fill="#eef7f1" stroke="#c8e3d1"/>
+    <text x="116" y="335" fill="#276749" font-size="13" font-weight="700">Respuesta ilustrativa</text>
+    <text x="116" y="361" fill="#49445a" font-size="13">Revisa qué clases tienen menos actividad. Prueba una pregunta breve,</text>
+    <text x="116" y="384" fill="#49445a" font-size="13">una tarea aplicada y un recordatorio claro. Evalúa el resultado antes de cambiar el curso.</text>
+    <rect x="72" y="444" width="1056" height="34" rx="9" fill="#fff" stroke="#d9d5e5"/>
+    <text x="92" y="466" fill="#8a8495" font-size="12">Escribe una consulta · no enviada</text>
+  </g>
+  <text x="42" y="519" fill="#6c6680" font-family="Arial,sans-serif" font-size="11">Ejemplo ficticio. No se consultó a Evo ni se aplicaron cambios.</text>
+</svg>

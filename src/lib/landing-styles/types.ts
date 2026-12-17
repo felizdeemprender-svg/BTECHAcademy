@@ -105,6 +105,7 @@ export interface LandingStyle {
   name: string;
   description: string;
   thumbnail: string;
+  defaultImageStyle?: import('@/domain/images/image-style').ImageVisualStyle;
 
   // Grupo de estilo (determina tono de escritura e intercambiabilidad de contenido)
   group: StyleGroup;

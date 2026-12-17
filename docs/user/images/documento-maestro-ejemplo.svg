@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="520" viewBox="0 0 1200 520" role="img" aria-labelledby="title desc">
+  <title id="title">Ejemplo simulado para usar un documento maestro</title>
+  <desc id="desc">Pasos para cargar un DOCX o TXT, marcarlo como maestro y revisar sugerencias sin ejecutar IA.</desc>
+  <rect width="1200" height="520" rx="24" fill="#f7f5fc"/>
+  <text x="42" y="50" fill="#241b57" font-family="Arial,sans-serif" font-size="24" font-weight="700">Evaluaciones · documento maestro</text>
+  <g font-family="Arial,sans-serif">
+    <rect x="42" y="92" width="320" height="254" rx="16" fill="#fff" stroke="#d9d3ef" stroke-width="2"/>
+    <text x="68" y="130" fill="#3b2d86" font-size="12" font-weight="700">1 · CARGAR ARCHIVO</text>
+    <rect x="68" y="154" width="268" height="74" rx="10" fill="#f8f6ff" stroke="#ded8ed"/>
+    <path d="M92 174h26v34H92zM98 183h14M98 190h14M98 197h10" fill="none" stroke="#3b2d86" stroke-width="2"/>
+    <text x="132" y="184" fill="#241b57" font-size="12" font-weight="700">guia-demo.docx</text>
+    <text x="132" y="205" fill="#625d70" font-size="10">Archivo de ejemplo</text>
+    <text x="68" y="268" fill="#276749" font-size="12" font-weight="700">Formato admitido</text>
+    <text x="68" y="296" fill="#625d70" font-size="12">Word .docx o texto .txt</text>
+    <rect x="68" y="312" width="150" height="25" rx="12" fill="#eeeaf8"/>
+    <text x="143" y="329" fill="#3b2d86" font-size="10" font-weight="700" text-anchor="middle">PDF: solo material</text>
+    <rect x="440" y="92" width="320" height="254" rx="16" fill="#fff" stroke="#d9d3ef" stroke-width="2"/>
+    <text x="466" y="130" fill="#3b2d86" font-size="12" font-weight="700">2 · MARCAR COMO MAESTRO</text>
+    <rect x="466" y="154" width="268" height="74" rx="10" fill="#fff" stroke="#d9d5e5"/>
+    <text x="486" y="184" fill="#241b57" font-size="12" font-weight="700">guia-demo.docx</text>
+    <rect x="486" y="193" width="132" height="24" rx="12" fill="#eef7f1"/>
+    <text x="552" y="209" fill="#276749" font-size="10" font-weight="700" text-anchor="middle">MAESTRO</text>
+    <text x="466" y="268" fill="#625d70" font-size="12">Selecciona “Marcar Maestro”</text>
+    <text x="466" y="293" fill="#625d70" font-size="12">en un archivo compatible.</text>
+    <rect x="466" y="312" width="200" height="25" rx="12" fill="#fff7ed"/>
+    <text x="566" y="329" fill="#9a5b0a" font-size="10" font-weight="700" text-anchor="middle">No visible para alumnos</text>
+    <rect x="838" y="92" width="320" height="254" rx="16" fill="#fff" stroke="#d9d3ef" stroke-width="2"/>
+    <text x="864" y="130" fill="#3b2d86" font-size="12" font-weight="700">3 · REVISAR SUGERENCIAS</text>
+    <text x="864" y="174" fill="#241b57" font-size="12" font-weight="700">Parámetros de ejemplo</text>
+    <text x="864" y="204" fill="#625d70" font-size="11">Cantidad · rol · énfasis</text>
+    <text x="864" y="228" fill="#625d70" font-size="11">Tipos de pregunta</text>
+    <rect x="864" y="253" width="268" height="38" rx="8" fill="#3b2d86"/>
+    <text x="998" y="277" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">Generar Sugerencias · no pulsado</text>
+    <text x="864" y="322" fill="#6c6680" font-size="10">Revisa y guarda la clase después.</text>
+    <rect x="42" y="384" width="1116" height="58" rx="12" fill="#fff7ed"/>
+    <text x="68" y="419" fill="#80510e" font-size="12" font-weight="700">Ejemplo simulado. No se cargó un archivo ni se llamó a IA.</text>
+  </g>
+</svg>

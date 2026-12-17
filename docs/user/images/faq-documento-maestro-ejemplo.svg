@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="420" viewBox="0 0 1000 420" role="img" aria-labelledby="title desc">
+  <title id="title">Formatos para documento maestro y material del curso</title>
+  <desc id="desc">DOCX y TXT se pueden usar como fuente de IA. PDF puede quedar disponible para alumnos como material.</desc>
+  <rect width="1000" height="420" rx="22" fill="#f7f5fc"/>
+  <text x="36" y="48" fill="#241b57" font-family="Arial,sans-serif" font-size="22" font-weight="700">¿Puedo usar un PDF como documento maestro?</text>
+  <g font-family="Arial,sans-serif">
+    <rect x="36" y="87" width="285" height="220" rx="15" fill="#eef7f1" stroke="#c8e3d1" stroke-width="2"/>
+    <rect x="62" y="114" width="52" height="60" rx="7" fill="#fff"/>
+    <text x="88" y="151" fill="#276749" font-size="12" font-weight="700" text-anchor="middle">DOCX</text>
+    <text x="137" y="133" fill="#276749" font-size="12" font-weight="700">Documento maestro</text>
+    <text x="137" y="157" fill="#625d70" font-size="11">Admitido como fuente</text>
+    <text x="62" y="218" fill="#241b57" font-size="13" font-weight="700">Sí, puedes marcarlo</text>
+    <text x="62" y="244" fill="#625d70" font-size="11">como maestro para la IA.</text>
+    <rect x="358" y="87" width="285" height="220" rx="15" fill="#eef7f1" stroke="#c8e3d1" stroke-width="2"/>
+    <rect x="384" y="114" width="52" height="60" rx="7" fill="#fff"/>
+    <text x="410" y="151" fill="#276749" font-size="12" font-weight="700" text-anchor="middle">TXT</text>
+    <text x="459" y="133" fill="#276749" font-size="12" font-weight="700">Documento maestro</text>
+    <text x="459" y="157" fill="#625d70" font-size="11">Admitido como fuente</text>
+    <text x="384" y="218" fill="#241b57" font-size="13" font-weight="700">Sí, puedes marcarlo</text>
+    <text x="384" y="244" fill="#625d70" font-size="11">como maestro para la IA.</text>
+    <rect x="680" y="87" width="284" height="220" rx="15" fill="#fff7ed" stroke="#efcfaa" stroke-width="2"/>
+    <rect x="706" y="114" width="52" height="60" rx="7" fill="#fff"/>
+    <text x="732" y="151" fill="#9a5b0a" font-size="12" font-weight="700" text-anchor="middle">PDF</text>
+    <text x="781" y="133" fill="#9a5b0a" font-size="12" font-weight="700">Material del curso</text>
+    <text x="781" y="157" fill="#625d70" font-size="11">No es fuente maestra</text>
+    <text x="706" y="218" fill="#241b57" font-size="13" font-weight="700">Puedes adjuntarlo</text>
+    <text x="706" y="244" fill="#625d70" font-size="11">para que lo consulten alumnos.</text>
+    <text x="36" y="358" fill="#6c6680" font-size="11">No se cargaron archivos ni se generaron preguntas con IA.</text>
+  </g>
+</svg>

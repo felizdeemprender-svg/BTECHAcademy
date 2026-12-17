@@ -45,6 +45,7 @@ const classicColorProposals: ColorPalette[] = [
 ];
 
 export const classicStyle: LandingStyle = {
+  defaultImageStyle: 'realistic',
   id: 'classic',
   name: 'Classic',
   description: 'El estilo original, balanceado y profesional',

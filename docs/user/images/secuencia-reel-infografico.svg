@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-labelledby="title desc">
+  <title id="title">Secuencia narrativa de un Reel infográfico</title>
+  <desc id="desc">La primera escena abre con un gancho, la escena central desarrolla una idea y la última presenta el llamado a la acción.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#f7f4ff"/>
+      <stop offset="1" stop-color="#fff7ed"/>
+    </linearGradient>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#d08a31"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="320" rx="24" fill="url(#bg)"/>
+  <text x="54" y="58" fill="#241b57" font-family="Arial, sans-serif" font-size="24" font-weight="700">Una idea, varias escenas conectadas</text>
+  <g font-family="Arial, sans-serif">
+    <g transform="translate(80 105)">
+      <rect width="280" height="150" rx="20" fill="#fff" stroke="#d9d3ef" stroke-width="2"/>
+      <rect x="18" y="18" width="58" height="24" rx="12" fill="#3b2d86"/>
+      <text x="47" y="35" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">ESCENA 1</text>
+      <text x="22" y="78" fill="#241b57" font-size="21" font-weight="700">Gancho</text>
+      <text x="22" y="108" fill="#514b66" font-size="14">Presenta el problema o la</text>
+      <text x="22" y="130" fill="#514b66" font-size="14">pregunta. Sin CTA final.</text>
+    </g>
+    <path d="M372 180H423" stroke="#d08a31" stroke-width="3" marker-end="url(#arrow)"/>
+    <g transform="translate(440 105)">
+      <rect width="280" height="150" rx="20" fill="#fff" stroke="#ead9bd" stroke-width="2"/>
+      <rect x="18" y="18" width="58" height="24" rx="12" fill="#d97706"/>
+      <text x="47" y="35" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">ESCENA 2</text>
+      <text x="22" y="78" fill="#241b57" font-size="21" font-weight="700">Desarrollo</text>
+      <text x="22" y="108" fill="#514b66" font-size="14">Explica el valor con datos,</text>
+      <text x="22" y="130" fill="#514b66" font-size="14">pasos o una comparación.</text>
+    </g>
+    <path d="M732 180H783" stroke="#d08a31" stroke-width="3" marker-end="url(#arrow)"/>
+    <g transform="translate(800 105)">
+      <rect width="320" height="150" rx="20" fill="#fff" stroke="#ead9bd" stroke-width="2"/>
+      <rect x="18" y="18" width="58" height="24" rx="12" fill="#d97706"/>
+      <text x="47" y="35" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">ESCENA 3</text>
+      <text x="22" y="78" fill="#241b57" font-size="21" font-weight="700">Cierre y CTA</text>
+      <text x="22" y="108" fill="#514b66" font-size="14">Conecta con la oferta o la</text>
+      <text x="22" y="130" fill="#514b66" font-size="14">acción que buscas.</text>
+    </g>
+  </g>
+  <text x="80" y="286" fill="#6c6680" font-family="Arial, sans-serif" font-size="13">Mantén el mismo tema, estilo visual y marca en todas las escenas.</text>
+</svg>

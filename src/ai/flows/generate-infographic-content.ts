@@ -34,6 +34,7 @@ export const GenerateInfographicContentInputSchema = z.object({
   sceneIndex: z.number().int().min(1).max(5).optional(),
   sceneTotal: z.number().int().min(1).max(5).optional(),
   storyContext: truncateOptional(2000),
+  pieceContext: truncateOptional(2000),
   sceneCount: z.number().int().min(1).max(5).default(1),
   language: z.string().default('es'),
   landingUrl: truncateOptional(400),
@@ -119,11 +120,13 @@ DATOS DEL PRODUCTO / CAMPAÑA:
 - Plan narrativo continuo obligatorio (respetar orden, archetype y sceneRole exactos):
 ${sequencePlanText}
 ${input.storyContext ? `- Continuidad con el resto del Reel (otras escenas de esta misma pieza):\n${input.storyContext}\n` : ''}- Enlace real de la landing de venta: ${input.landingUrl || 'No especificado'}
+- Contexto específico de esta pieza dentro de la campaña (respetar esta fase y acción, manteniendo el foco en el producto y la landing): ${input.pieceContext || 'Sin contexto específico adicional'}
 - Enlace del perfil del mentor: ${input.mentorUrl || 'No especificado'}
 - Contexto adicional: ${input.landingContext || 'Sin contexto adicional'}
 
 REGLAS ESTRICTAS DE DISEÑO, CONTINUIDAD Y COPIA:
 1. CONTINUIDAD NARRATIVA OBLIGATORIA:
+   - TODAS las escenas y piezas (incluida la 2da, 3ra o cualquier fase de campaña) deben mantener el foco concreto en el Curso/Programa y la Landing vinculada; nunca generes consejos genéricos desconectados del producto ni pierdas la referencia a la oferta.
    - Si hay varias escenas, forman UNA SOLA HISTORIA continua: la Escena 1 abre el gancho (sin CTA), las intermedias desarrollan el argumento/datos/tabla (sin repetir gancho ni CTA) y SOLO la última escena remata con el CTA de cierre.
    - Si estás regenerando una sola escena dentro de un Reel (ver "Continuidad con el resto del Reel"), adaptá el texto para que conecte fluidamente con las escenas vecinas sin repetir sus títulos ni romper el arco.
 2. Cada texto debe ser ultra conciso para leerse en móvil sin cortar palabras ni desbordar:
@@ -190,6 +193,8 @@ REGLAS ESTRICTAS DE DISEÑO, CONTINUIDAD Y COPIA:
   const rawText = (response?.text || '').trim();
   const parsed = extractJsonObject(rawText) as Record<string, unknown>;
   const rawScenes = Array.isArray(parsed.scenes) ? parsed.scenes : [];
+  const cleanLandingUrl = input.landingUrl?.trim() || undefined;
+  const cleanMentorUrl = input.mentorUrl?.trim() || undefined;
 
   const normalizedScenes = Array.from({ length: effectiveCount }).map((_, idx) => {
     const sceneObj = rawScenes[idx];
@@ -203,8 +208,13 @@ REGLAS ESTRICTAS DE DISEÑO, CONTINUIDAD Y COPIA:
       sceneRole: expectedRole,
       sceneIndex: effectiveTotal > 1 ? sceneNum : undefined,
       sceneTotal: effectiveTotal > 1 ? effectiveTotal : undefined,
+      ...(cleanLandingUrl ? { landingUrl: cleanLandingUrl } : {}),
     });
-    const validated = InfographicSceneSpecSchema.safeParse({
+    const sceneLandingUrl =
+      cleanLandingUrl ||
+      (typeof s.landingUrl === 'string' && s.landingUrl.trim() ? s.landingUrl.trim() : fallback.landingUrl);
+    // Preservar siempre la referencia de landingUrl sin pisarla cuando la IA devuelve un campo propio
+    const sceneWithLandingRef = {
       ...fallback,
       ...s,
       archetype: sceneArch,
@@ -212,7 +222,9 @@ REGLAS ESTRICTAS DE DISEÑO, CONTINUIDAD Y COPIA:
       sceneIndex: effectiveTotal > 1 ? sceneNum : undefined,
       sceneTotal: effectiveTotal > 1 ? effectiveTotal : undefined,
       cta: expectedRole === 'hook' || expectedRole === 'body' ? '' : (typeof s.cta === 'string' ? s.cta : fallback.cta),
-    });
+      ...(sceneLandingUrl ? { landingUrl: sceneLandingUrl } : {}),
+    };
+    const validated = InfographicSceneSpecSchema.safeParse(sceneWithLandingRef);
     return validated.success ? validated.data : fallback;
   });
 
@@ -222,8 +234,6 @@ REGLAS ESTRICTAS DE DISEÑO, CONTINUIDAD Y COPIA:
       : `${normalizedScenes[0].hook}. ${normalizedScenes[0].cta || ''}`.trim();
 
   const linksToAppend: string[] = [];
-  const cleanLandingUrl = input.landingUrl?.trim();
-  const cleanMentorUrl = input.mentorUrl?.trim();
   if (cleanLandingUrl && !finalCaption.includes(cleanLandingUrl)) {
     linksToAppend.push(`Accedé al programa: ${cleanLandingUrl}`);
   }

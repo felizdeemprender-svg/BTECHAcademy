@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="540" viewBox="0 0 1200 540" role="img" aria-labelledby="title desc">
+  <title id="title">Ejemplo simulado de conexión de WhatsApp Web</title>
+  <desc id="desc">Pantalla ficticia de conexión mediante QR. El código no es escaneable y no se conectó una cuenta.</desc>
+  <rect width="1200" height="540" rx="24" fill="#f7f5fc"/>
+  <text x="42" y="50" fill="#241b57" font-family="Arial,sans-serif" font-size="24" font-weight="700">Servicios de Automatización · WhatsApp Web</text>
+  <rect x="42" y="78" width="1116" height="420" rx="18" fill="#fff" stroke="#d9d3ef" stroke-width="2"/>
+  <g font-family="Arial,sans-serif">
+    <text x="72" y="122" fill="#241b57" font-size="17" font-weight="700">Conecta un número para mensajes proactivos</text>
+    <text x="72" y="151" fill="#625d70" font-size="12">Ejemplo de la pantalla de conexión. No se inició una conexión real.</text>
+    <rect x="72" y="181" width="460" height="246" rx="14" fill="#f8f6ff" stroke="#ded8ed"/>
+    <rect x="105" y="211" width="148" height="148" rx="10" fill="#fff" stroke="#d9d3ef"/>
+    <g fill="#3b2d86">
+      <rect x="117" y="223" width="30" height="30"/><rect x="122" y="228" width="20" height="20" fill="#fff"/>
+      <rect x="211" y="223" width="30" height="30"/><rect x="216" y="228" width="20" height="20" fill="#fff"/>
+      <rect x="117" y="317" width="30" height="30"/><rect x="122" y="322" width="20" height="20" fill="#fff"/>
+      <rect x="157" y="223" width="10" height="10"/><rect x="174" y="237" width="10" height="10"/>
+      <rect x="157" y="256" width="10" height="10"/><rect x="185" y="267" width="10" height="10"/>
+      <rect x="160" y="286" width="10" height="10"/><rect x="176" y="302" width="10" height="10"/>
+      <rect x="194" y="286" width="10" height="10"/><rect x="206" y="313" width="10" height="10"/>
+      <rect x="159" y="330" width="10" height="10"/><rect x="184" y="338" width="10" height="10"/>
+    </g>
+    <rect x="117" y="269" width="126" height="28" rx="5" fill="#fff7ed"/>
+    <text x="180" y="288" fill="#9a5b0a" font-size="12" font-weight="700" text-anchor="middle">NO ESCANEABLE</text>
+    <text x="280" y="230" fill="#241b57" font-size="13" font-weight="700">Escanea para conectar</text>
+    <text x="280" y="258" fill="#625d70" font-size="11">Abre WhatsApp en tu teléfono</text>
+    <text x="280" y="278" fill="#625d70" font-size="11">y utiliza la opción Dispositivos</text>
+    <text x="280" y="298" fill="#625d70" font-size="11">vinculados para leer un QR real.</text>
+    <rect x="280" y="329" width="210" height="38" rx="9" fill="#25a45a"/>
+    <text x="385" y="353" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">Generar código QR</text>
+    <rect x="566" y="181" width="562" height="246" rx="14" fill="#fff" stroke="#e0dce9"/>
+    <circle cx="614" cy="231" r="22" fill="#eef7f1"/>
+    <path d="M604 231h20M614 221v20" stroke="#276749" stroke-width="3" stroke-linecap="round"/>
+    <text x="652" y="226" fill="#241b57" font-size="14" font-weight="700">Cuando la conexión esté activa</text>
+    <text x="594" y="273" fill="#49445a" font-size="12">1. Confirma el número mostrado por el servicio.</text>
+    <text x="594" y="302" fill="#49445a" font-size="12">2. Usa la verificación de conexión.</text>
+    <text x="594" y="331" fill="#49445a" font-size="12">3. Envía un mensaje de prueba solo si corresponde.</text>
+    <text x="594" y="380" fill="#9b2c2c" font-size="11" font-weight="700">No compartas códigos QR de conexión.</text>
+    <text x="72" y="468" fill="#6c6680" font-size="11">Ilustración ficticia. El QR está marcado y no permite vincular una cuenta.</text>
+  </g>
+</svg>

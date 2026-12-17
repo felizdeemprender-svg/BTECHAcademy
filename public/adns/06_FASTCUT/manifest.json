@@ -15,5 +15,6 @@
     ],
     "adn_version": "2.0"
   },
-  "visual_directive": "High-energy streetwear dynamic photography, vivid punchy colors, wide-angle perspective, bold youth culture aesthetic"
+  "visual_directive": "High-energy streetwear dynamic photography, vivid punchy colors, wide-angle perspective, bold youth culture aesthetic",
+  "default_image_style": "cartoon"
 }

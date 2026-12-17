@@ -15,6 +15,8 @@ import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { ImageStyleSelector } from '@/components/images/ImageStyleSelector';
+import { ImageVisualStyleSchema, type ImageVisualStyle } from '@/domain/images/image-style';
 
 const sectionSchema = z.object({
   id: z.string().min(1, 'Requerido'),
@@ -117,6 +119,7 @@ const styleSchema = z.object({
   name: z.string().min(1, 'El nombre es requerido'),
   description: z.string(),
   thumbnail: z.string(),
+  defaultImageStyle: ImageVisualStyleSchema.default('realistic'),
   group: z.enum(['storytelling', 'corporate', 'high-ticket', 'promo']),
   allowedSubscriptions: z.array(z.string()).default(['free']),
   aiWriterPersona: z.string().default(''),
@@ -158,6 +161,7 @@ export default function StyleForm({ initialData, isCloning, onClose }: StyleForm
   const defaultValues: Partial<StyleFormValues> = initialData ? {
     ...initialData,
     id: isCloning ? '' : initialData.id,
+    defaultImageStyle: initialData.defaultImageStyle || 'realistic',
     tokens: { ...defaultTokens, ...(initialData.tokens || {}) },
     typography: initialData.typography?.length ? initialData.typography : [defaultTypography],
     brands: normalizeBrands(initialData.brands, initialData.tokens, initialData.typography),
@@ -169,6 +173,7 @@ export default function StyleForm({ initialData, isCloning, onClose }: StyleForm
     name: '',
     description: '',
     thumbnail: '/styles/placeholder.png',
+    defaultImageStyle: 'realistic',
     group: 'storytelling',
     layout: 'centered',
     tokens: {
@@ -324,6 +329,17 @@ export default function StyleForm({ initialData, isCloning, onClose }: StyleForm
                 <div className="space-y-2">
                   <Label>Descripción</Label>
                   <Textarea {...form.register('description')} rows={3} />
+                </div>
+                <div className="space-y-2">
+                  <Label>Estilo predeterminado para imágenes IA</Label>
+                  <ImageStyleSelector
+                    value={form.watch('defaultImageStyle')}
+                    onValueChange={(value: ImageVisualStyle) => form.setValue('defaultImageStyle', value)}
+                    className="w-full"
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    Se usará como punto de partida al crear infografías con este estilo. Se puede cambiar en cada campaña.
+                  </p>
                 </div>
               </TabsContent>
 

@@ -44,6 +44,28 @@ export async function updateCampaignStrategy(
   }
 }
 
+export interface UpdateCampaignTitleInput {
+  readonly id: string;
+  readonly title: string;
+}
+
+export async function updateCampaignTitle(
+  repo: CampaignRepository,
+  input: UpdateCampaignTitleInput,
+): Promise<Result<void, DomainError>> {
+  if (input.id.trim() === '') return err(validationError('id vacío'));
+  if (input.title.trim() === '') return err(validationError('título vacío'));
+
+  try {
+    const existing = await repo.findById(input.id);
+    if (!existing) return err(notFound(`Campaña ${input.id} no encontrada`));
+    await repo.update(input.id, { title: input.title.trim() });
+    return ok(undefined);
+  } catch (e) {
+    return err(toUnavailable(e, 'actualizar el título de la campaña'));
+  }
+}
+
 export interface SetCampaignAutoPilotInput {
   readonly id: string;
   readonly autoPilot: boolean;

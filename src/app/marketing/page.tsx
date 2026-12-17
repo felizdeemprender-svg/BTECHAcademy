@@ -170,6 +170,8 @@ export default function CampaignsDashboardPage() {
   // AutoPilot has been deprecated; execution relies on manual triggers and ready status
 
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [editingTitleId, setEditingTitleId] = useState<string | null>(null);
+  const [editingTitleValue, setEditingTitleValue] = useState<string>('');
 
   const handleDeleteCampaign = async (campaignId: string) => {
     if (!window.confirm("ATENCIÓN: Esto eliminará la campaña y en cascada TODOS sus archivos generados (imágenes, metadatos). ¿Estás completamente seguro?")) {
@@ -347,11 +349,48 @@ export default function CampaignsDashboardPage() {
                       step.channels?.forEach((c: string) => channels.add(c));
                     });
 
+                    // Determinar si estamos editando este título
+                    const isEditing = editingTitleId === camp.id;
+
                     return (
                       <TableRow key={camp.id} className="group hover:bg-muted/30 transition-colors">
                         <TableCell className="py-6 pl-6">
                           <div className="flex flex-col">
-                            <span className="font-bold text-lg text-primary">{camp.title}</span>
+                            {isEditing ? (
+                              <div className="flex flex-col">
+                                <Input
+                                  value={editingTitleValue}
+                                  onChange={e => setEditingTitleValue(e.target.value)}
+                                  className="bg-secondary/10 border-border/50 px-4 font-bold h-12 text-lg"
+                                />
+                                <div className="mt-2 flex gap-2">
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => setEditingTitleId(null)}
+                                    className="rounded-sm text-sm hover:bg-muted"
+                                  >
+                                    Cancelar
+                                  </Button>
+                                  <Button
+                                    onClick={async () => {
+                                      if (editingTitleValue.trim()) {
+                                        await patchCampaign(camp.id, await getToken(), { title: editingTitleValue.trim() });
+                                        setEditingTitleId(null);
+                                        setEditingTitleValue('');
+                                        await newApi.refetch();
+                                        toast({ title: 'Título Actualizado', description: 'El nombre de la campaña ha sido modificado.' });
+                                      }
+                                    }}
+                                    className="rounded-sm text-sm bg-primary text-primary-foreground"
+                                  >
+                                    Guardar
+                                  </Button>
+                                </div>
+                              </div>
+                            ) : (
+                              <span className="font-bold text-lg text-primary">{camp.title}</span>
+                            )}
                             <span className="text-xs font-semibold text-muted-foreground mt-1 line-clamp-1 max-w-sm">{camp.logic}</span>
                           </div>
                         </TableCell>
@@ -468,6 +507,19 @@ export default function CampaignsDashboardPage() {
                               title="Eliminar Campaña"
                             >
                               {deletingId === camp.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
+                            </Button>
+
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={() => {
+                                setEditingTitleId(camp.id);
+                                setEditingTitleValue(camp.title || '');
+                              }}
+                              className="h-9 w-9 rounded-xl hover:bg-primary/10 hover:text-primary"
+                              title="Editar Nombre"
+                            >
+                              <Pencil className="h-4 w-4" />
                             </Button>
                           </div>
                         </TableCell>

@@ -130,6 +130,7 @@ const executiveDarkBrands: StyleBrand[] = [
 ];
 
 export const executiveDarkStyle: LandingStyle = {
+  defaultImageStyle: '3d',
   id: 'executive-dark',
   name: 'Executive Dark',
   description: 'Ejecutivo tech B2B en modo oscuro: cifras, precisión y acentos neón sobre negro.',

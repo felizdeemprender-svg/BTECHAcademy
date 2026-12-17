@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="420" viewBox="0 0 1000 420" role="img" aria-labelledby="title desc">
+  <title id="title">Ejemplo visual del flujo de activación de campaña</title>
+  <desc id="desc">Una campaña puede generar piezas y esperar aprobación antes de publicar en redes.</desc>
+  <rect width="1000" height="420" rx="22" fill="#f7f5fc"/>
+  <text x="36" y="48" fill="#241b57" font-family="Arial,sans-serif" font-size="22" font-weight="700">¿Activar publica en redes sociales?</text>
+  <g font-family="Arial,sans-serif">
+    <rect x="36" y="103" width="198" height="132" rx="14" fill="#fff" stroke="#d9d3ef" stroke-width="2"/>
+    <text x="135" y="141" fill="#3b2d86" font-size="12" font-weight="700" text-anchor="middle">1 · ACTIVAR</text>
+    <text x="135" y="174" fill="#241b57" font-size="13" font-weight="700" text-anchor="middle">Inicia el flujo</text>
+    <text x="135" y="197" fill="#625d70" font-size="10" text-anchor="middle">de producción</text>
+    <path d="M243 169h28" stroke="#8a8495" stroke-width="2"/><path d="m264 161 9 8-9 8" fill="none" stroke="#8a8495" stroke-width="2"/>
+    <rect x="284" y="103" width="198" height="132" rx="14" fill="#f0edf8" stroke="#d9d3ef" stroke-width="2"/>
+    <text x="383" y="141" fill="#3b2d86" font-size="12" font-weight="700" text-anchor="middle">2 · PRODUCIR</text>
+    <text x="383" y="174" fill="#241b57" font-size="13" font-weight="700" text-anchor="middle">Borradores</text>
+    <text x="383" y="197" fill="#625d70" font-size="10" text-anchor="middle">video o infografía</text>
+    <path d="M491 169h28" stroke="#8a8495" stroke-width="2"/><path d="m512 161 9 8-9 8" fill="none" stroke="#8a8495" stroke-width="2"/>
+    <rect x="532" y="103" width="198" height="132" rx="14" fill="#fff7ed" stroke="#efcfaa" stroke-width="2"/>
+    <text x="631" y="141" fill="#9a5b0a" font-size="12" font-weight="700" text-anchor="middle">3 · REVISAR</text>
+    <text x="631" y="174" fill="#241b57" font-size="13" font-weight="700" text-anchor="middle">Aprobar</text>
+    <text x="631" y="197" fill="#625d70" font-size="10" text-anchor="middle">si tu flujo lo requiere</text>
+    <path d="M739 169h28" stroke="#8a8495" stroke-width="2"/><path d="m760 161 9 8-9 8" fill="none" stroke="#8a8495" stroke-width="2"/>
+    <rect x="780" y="103" width="184" height="132" rx="14" fill="#eef7f1" stroke="#c8e3d1" stroke-width="2"/>
+    <text x="872" y="141" fill="#276749" font-size="12" font-weight="700" text-anchor="middle">4 · PUBLICAR</text>
+    <text x="872" y="174" fill="#241b57" font-size="13" font-weight="700" text-anchor="middle">Canal externo</text>
+    <text x="872" y="197" fill="#625d70" font-size="10" text-anchor="middle">según conexión</text>
+    <rect x="36" y="274" width="928" height="52" rx="12" fill="#fff"/>
+    <text x="60" y="306" fill="#49445a" font-size="12">Activar una campaña no significa que cada pieza ya se haya publicado.</text>
+  </g>
+  <text x="36" y="372" fill="#6c6680" font-family="Arial,sans-serif" font-size="11">El estado depende de los motores conectados y las aprobaciones disponibles.</text>
+</svg>

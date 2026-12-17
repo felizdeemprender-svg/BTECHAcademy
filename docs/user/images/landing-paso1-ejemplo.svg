@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="560" viewBox="0 0 1200 560" role="img" aria-labelledby="title desc">
+  <title id="title">Ejemplo simulado de landing, paso 1</title>
+  <desc id="desc">Selección ficticia de producto y estilo visual en el Asistente Atómico V2. No se guardó una landing.</desc>
+  <rect width="1200" height="560" rx="24" fill="#f7f5fc"/>
+  <text x="42" y="48" fill="#241b57" font-family="Arial,sans-serif" font-size="24" font-weight="700">Asistente Atómico V2 · Paso 1 de 2</text>
+  <rect x="42" y="76" width="1116" height="430" rx="20" fill="#fff" stroke="#d9d3ef" stroke-width="2"/>
+  <g font-family="Arial,sans-serif">
+    <text x="72" y="118" fill="#3b2d86" font-size="13" font-weight="700">1. PROGRAMA ACADÉMICO</text>
+    <rect x="72" y="140" width="475" height="76" rx="12" fill="#f7f5fc" stroke="#3b2d86" stroke-width="2"/>
+    <circle cx="101" cy="178" r="10" fill="#3b2d86"/>
+    <text x="124" y="173" fill="#241b57" font-size="15" font-weight="700">Curso Demo: Comunicación que vende</text>
+    <text x="124" y="195" fill="#625d70" font-size="12">Producto ficticio para este ejemplo</text>
+    <text x="72" y="252" fill="#3b2d86" font-size="13" font-weight="700">2. ESTILO VISUAL ATÓMICO</text>
+    <rect x="72" y="274" width="475" height="90" rx="12" fill="#fff" stroke="#d9d5e5"/>
+    <rect x="90" y="292" width="54" height="54" rx="8" fill="#eeeaf8"/>
+    <path d="M101 328h32M101 317h25M101 306h18" stroke="#3b2d86" stroke-width="3" stroke-linecap="round"/>
+    <text x="162" y="309" fill="#241b57" font-size="15" font-weight="700">Editorial</text>
+    <text x="162" y="333" fill="#625d70" font-size="12">Diseño limpio, tipografía clara y foco en la oferta.</text>
+    <rect x="72" y="397" width="475" height="48" rx="10" fill="#3b2d86"/>
+    <text x="309" y="427" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">Continuar al Enfoque · no pulsado</text>
+    <rect x="580" y="112" width="548" height="332" rx="18" fill="#f2f0f7" stroke="#e0dce9"/>
+    <rect x="748" y="136" width="214" height="276" rx="22" fill="#fff" stroke="#d3cde5" stroke-width="2"/>
+    <rect x="764" y="154" width="182" height="96" rx="12" fill="#3b2d86"/>
+    <text x="855" y="193" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">Tu mensaje,</text>
+    <text x="855" y="216" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">más claro</text>
+    <text x="780" y="278" fill="#241b57" font-size="13" font-weight="700">Una propuesta que</text>
+    <text x="780" y="298" fill="#241b57" font-size="13" font-weight="700">conecta con tus clientes.</text>
+    <rect x="780" y="324" width="150" height="36" rx="18" fill="#d97706"/>
+    <text x="855" y="347" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">VER PROGRAMA</text>
+    <text x="606" y="468" fill="#6c6680" font-size="12">Vista previa ilustrativa del estilo elegido.</text>
+  </g>
+  <text x="42" y="535" fill="#6c6680" font-family="Arial,sans-serif" font-size="12">Ejemplo ficticio. No se seleccionó un producto real ni se guardó una landing.</text>
+</svg>

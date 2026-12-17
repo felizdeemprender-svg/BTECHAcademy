@@ -22,6 +22,7 @@ import {
 } from '@/domain/infographics/types';
 import { getLandingStyle, LANDING_STYLES, type StyleBrand } from '@/lib/landing-styles';
 import { ImageEditor } from '@/components/courses/ImageEditor';
+import { ImageStyleSelector } from '@/components/images/ImageStyleSelector';
 
 interface InfographicPieceStylePanelProps {
   brand: InfographicBrandTokens;
@@ -286,23 +287,11 @@ export function InfographicPieceStylePanel({
                 Quitar fondo
               </button>
             )}
-            <Select
+            <ImageStyleSelector
               value={sharedImageStyle}
-              onValueChange={(v) => onSharedVisualChange({ imageStyle: v as InfographicImageStyle })}
-            >
-              <SelectTrigger className="h-8 w-[190px] text-[11px] bg-background">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {(Object.entries(INFOGRAPHIC_IMAGE_STYLE_META) as [InfographicImageStyle, { label: string }][]).map(
-                  ([key, meta]) => (
-                    <SelectItem key={key} value={key} className="text-xs">
-                      Estilo IA: {meta.label}
-                    </SelectItem>
-                  ),
-                )}
-              </SelectContent>
-            </Select>
+              onValueChange={(imageStyle) => onSharedVisualChange({ imageStyle })}
+              className="h-8 w-[190px] text-[11px] bg-background"
+            />
           </div>
         </div>
 
@@ -313,6 +302,8 @@ export function InfographicPieceStylePanel({
           channel="social"
           courseId={courseId}
           courseTitle={courseTitle}
+          imageStyle={sharedImageStyle}
+          showImageStyleSelector={false}
           keywords={pieceHook || courseTitle || 'infografia'}
           description={pieceHook || courseTitle}
           aiPromptHint={`Fondo atmosférico unificado para infografía sobre "${courseTitle || pieceHook || 'formación digital'}". ${imageStyleMeta.promptHint}. ${brandVisualCue} Evitar texto incrustado y mantener composición limpia para lectura de tipografía encima.`}

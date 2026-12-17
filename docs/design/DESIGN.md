@@ -1,6 +1,6 @@
 # Fastoria / Felizdeemprender — Design System Spec
 
-Última actualización: 2026-12-01  
+Última actualización: 2026-12-17  
 Dirección visual vigente: **Editorial-plano** (decidida y unificada en dashboard, primitivas UI, storefronts y landings v2).
 
 ---
@@ -9,6 +9,8 @@ Dirección visual vigente: **Editorial-plano** (decidida y unificada en dashboar
 
 - **Formato estándar:** DTCG/W3C (`src/lib/landing-styles/dtcg.ts`), compatible con import/export en `/admin/brand` y `/settings/profile` (pestaña Marca) mediante `parseBrandFile` y `brandsToDTCG`.
 - **Shape canónico de `branding` en perfiles y empresas:** `{ primaryColor, logoUrl }` (opcional `layoutMode`).
+- **Dirección de imagen IA:** `LandingStyle.defaultImageStyle` define el acabado predeterminado de un estilo, y `public/adns/{id}/manifest.json` lo define para un ADN mediante `default_image_style`. La campaña hereda ese acabado y permite cambiarlo sin modificar el shape canónico de `branding`.
+- **Opciones compartidas de acabado:** fotografía realista, caricatura/ilustración, render 3D, arte editorial, anime/manga, acuarela, pixel art, collage, vectorial minimalista, retro/vintage y fotografía cinematográfica. `src/domain/images/image-style.ts` es la fuente común para el selector, las infografías y los prompts de generación.
 - **Resolvers:**
   - `resolveStyleBrand`: resuelve el `StyleBrand` activo de un estilo de landing (`src/lib/landing-styles/`).
   - `normalizeStyleBrands` + `styleBrandSchema` (`src/app/admin/styles/components/style-form.tsx`): garantizan que ningún brand se guarde sin `tokens`, `typography` (con `name`, `headingFont`, `bodyFont`) ni `palette` completos.
@@ -80,7 +82,7 @@ Conectada a `next/font/google`:
 - **Primitivas UI (`src/components/ui/`):** `button`, `card`, `input`, `textarea`, `select`, `dialog`, `alert-dialog`, `dropdown-menu`, `tabs`, `badge`, `table`, `popover`, `tooltip`, `toast`, `switch`, `progress`, `accordion`, `checkbox`, `sheet`, `smart-filter-bar`, `file-upload-area`, `sidebar` — todas alineadas a editorial-plano.
 - **Selector/editor común de imágenes (`src/components/courses/ImageEditor.tsx`):**
   - Debe usarse en toda superficie que gestione imágenes editables (cursos, landings v2, pilares en `/settings/profile`, piezas de marketing).
-  - Soporta `storageFolder` opcional (ej. `users/{uid}/pillars` en `/settings/profile`), vista previa `aspect-video` (`rounded-xl border border-border`), fallback de error `imgError`, descarga, subida local, borrado, sugerencia/edición de prompt y generación IA (`channel: 'pillar'` usa `Aspect Ratio: 16:9` en `/api/ai/generate-image`).
+  - Soporta `storageFolder` opcional (ej. `users/{uid}/pillars` en `/settings/profile`), vista previa `aspect-video` (`rounded-xl border border-border`), fallback de error `imgError`, descarga, subida local, borrado, sugerencia/edición de prompt y generación IA. El acabado se selecciona con `ImageStyleSelector` y se envía tanto al generador de prompts como al motor de imagen. `channel: 'pillar'` usa `Aspect Ratio: 16:9` en `/api/ai/generate-image`.
   - No agregar inputs artesanales de `URL de Imagen` en formularios de usuario.
 - **Enlaces públicos de tutores y empresas (`src/lib/tutor-url.ts`):**
   - Usar `buildTutorPublicHref(username)` para saltar entre portales empresariales y páginas de tutores (subdominio canónico en `localhost` y dominios custom; `/tutor/{username}` en dominios default de Firebase/Cloud Run).

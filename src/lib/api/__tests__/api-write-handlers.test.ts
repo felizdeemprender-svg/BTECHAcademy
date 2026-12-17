@@ -135,6 +135,17 @@ describe('handlePatchCampaign', () => {
     expect(res.status).toBe(400);
     expect(gateway.writes).toHaveLength(0);
   });
+
+  it('actualiza title del propio mentor y rechaza title vacío con 400', async () => {
+    const gateway = setup();
+    const okRes = await handlePatchCampaign(gateway, mentor, 'c1', { title: 'Campaña Renombrada' });
+    expect(okRes.status).toBe(200);
+    expect(gateway.writes[0]).toMatchObject({ id: 'c1', patch: { title: 'Campaña Renombrada' } });
+
+    const badRes = await handlePatchCampaign(gateway, mentor, 'c1', { title: '' });
+    expect(badRes.status).toBe(400);
+    expect(gateway.writes).toHaveLength(1);
+  });
 });
 
 describe('handleDeleteCampaign', () => {

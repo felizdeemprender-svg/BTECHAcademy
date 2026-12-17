@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="560" viewBox="0 0 1200 560" role="img" aria-labelledby="title desc">
+  <title id="title">Mapa visual del glosario</title>
+  <desc id="desc">Relaciones entre identidad ADN, landing, público objetivo, campañas, centro de mando y piezas sociales.</desc>
+  <rect width="1200" height="560" rx="24" fill="#f7f5fc"/>
+  <text x="42" y="50" fill="#241b57" font-family="Arial,sans-serif" font-size="24" font-weight="700">Glosario · conceptos relacionados</text>
+  <g font-family="Arial,sans-serif">
+    <rect x="42" y="94" width="250" height="118" rx="15" fill="#eeeaf8" stroke="#d9d3ef" stroke-width="2"/>
+    <text x="167" y="137" fill="#3b2d86" font-size="15" font-weight="700" text-anchor="middle">ADN</text>
+    <text x="167" y="169" fill="#625d70" font-size="11" text-anchor="middle">Identidad visual y narrativa</text>
+    <rect x="326" y="94" width="250" height="118" rx="15" fill="#fff" stroke="#d9d3ef" stroke-width="2"/>
+    <text x="451" y="137" fill="#3b2d86" font-size="15" font-weight="700" text-anchor="middle">Landing</text>
+    <text x="451" y="169" fill="#625d70" font-size="11" text-anchor="middle">Página de venta de un producto</text>
+    <rect x="610" y="94" width="250" height="118" rx="15" fill="#fff7ed" stroke="#efcfaa" stroke-width="2"/>
+    <text x="735" y="137" fill="#9a5b0a" font-size="15" font-weight="700" text-anchor="middle">Público Objetivo</text>
+    <text x="735" y="169" fill="#625d70" font-size="11" text-anchor="middle">Descripción y perfiles elegidos</text>
+    <rect x="894" y="94" width="264" height="118" rx="15" fill="#eef7f1" stroke="#c8e3d1" stroke-width="2"/>
+    <text x="1026" y="137" fill="#276749" font-size="15" font-weight="700" text-anchor="middle">Campaña</text>
+    <text x="1026" y="169" fill="#625d70" font-size="11" text-anchor="middle">Planifica piezas y fechas</text>
+    <path d="M292 153h34M576 153h34M860 153h34" stroke="#8a8495" stroke-width="2"/>
+    <rect x="42" y="259" width="340" height="118" rx="15" fill="#fff" stroke="#d9d3ef" stroke-width="2"/>
+    <text x="212" y="302" fill="#3b2d86" font-size="15" font-weight="700" text-anchor="middle">Centro de Mando</text>
+    <text x="212" y="334" fill="#625d70" font-size="11" text-anchor="middle">Revisa el estado del despliegue</text>
+    <rect x="430" y="259" width="340" height="118" rx="15" fill="#fff" stroke="#d9d3ef" stroke-width="2"/>
+    <text x="600" y="302" fill="#3b2d86" font-size="15" font-weight="700" text-anchor="middle">Documento maestro</text>
+    <text x="600" y="334" fill="#625d70" font-size="11" text-anchor="middle">DOCX o TXT para sugerencias de IA</text>
+    <rect x="818" y="259" width="340" height="118" rx="15" fill="#fff" stroke="#d9d3ef" stroke-width="2"/>
+    <text x="988" y="302" fill="#3b2d86" font-size="15" font-weight="700" text-anchor="middle">Reel / Story</text>
+    <text x="988" y="334" fill="#625d70" font-size="11" text-anchor="middle">Piezas de una o varias escenas</text>
+    <rect x="42" y="422" width="1116" height="62" rx="13" fill="#f0edf8"/>
+    <text x="68" y="460" fill="#514b66" font-size="12">Los términos describen partes distintas del flujo. Consulta cada apartado para ver los pasos de uso.</text>
+  </g>
+</svg>

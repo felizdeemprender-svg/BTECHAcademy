@@ -54,9 +54,15 @@ import {
   getInfographicResolution,
   resolveInfographicAspectRatioForSocial,
   resolveInfographicBrandFromSystem,
+  resolveDefaultReelSequence,
   resolveNarrativeRolesForSequence,
 } from '@/domain/infographics/types';
 import { resolveEffectiveVoiceForPiece } from '@/lib/languages';
+import {
+  requireCompleteInfographicReel,
+  resolveInfographicReelArchetypes,
+  type InfographicSceneArchetypeOverride,
+} from '@/lib/marketing/infographic-reel';
 import { SceneNarrativeEditor } from './SceneNarrativeEditor';
 import { getSocialResolution, cleanSocialHandle, getPlatformLabels } from '../utils/marketingUtils';
 import { generateVariantContent } from '@/ai/flows/generate-variant-content';
@@ -126,6 +132,8 @@ interface TemplateEditorProps {
 }
 
 export function TemplateEditor({
+  campaignTitle,
+  targetAudience,
   generatedAssets,
   blueprintData,
   activeEmailIdx, setActiveEmailIdx,
@@ -215,7 +223,13 @@ export function TemplateEditor({
   const [jobProgress, setJobProgress] = useState<Record<number, { progress: number; stage: string }>>({});
   const { googleToken, setGoogleToken, ensureGoogleToken } = useGoogleDriveAuth();
   const [showFullReport, setShowFullReport] = useState(false);
-  const [landingSelectorState, setLandingSelectorState] = useState<{ open: boolean, variant: any, index: number, channel: any } | null>(null);
+  const [landingSelectorState, setLandingSelectorState] = useState<{
+    open: boolean;
+    variant: any;
+    index: number;
+    channel: any;
+    sceneArchetypeOverride?: InfographicSceneArchetypeOverride;
+  } | null>(null);
   const { toast } = useToast();
 
   const handleDownloadVideo = async (videoUrl: string | undefined | null, fileName: string, explicitDriveIds?: string | null) => {
@@ -564,7 +578,8 @@ export function TemplateEditor({
             isCarousel: s.type === 'carousel',
             platform: s.platform,
             marketingName: s.marketingName || 'Pieza_Fastoria',
-            campaignTitle: selectedCourse?.title || 'Campañas Fastoria',
+            campaignTitle: campaignTitle || selectedCourse?.title || 'Campañas Fastoria',
+            funnelDay: currentSocial.funnelDay ?? currentSocial.day,
             googleToken: accessToken,
             scenes: resolvedScenes,
           });
@@ -625,7 +640,10 @@ export function TemplateEditor({
           brandPaletteId: pNotes.brandPaletteId || 'adn',
           brandColors: resolvedBrandColors,
           isCarousel: s.type === 'carousel',
-          marketingName: s.marketingName
+          marketingName: s.marketingName,
+          campaignTitle: campaignTitle || selectedCourse?.title || 'Campañas Fastoria',
+          funnelDay: currentSocial.funnelDay ?? currentSocial.day,
+          salesPageId: generatedAssets?.id || generatedAssets?.campaignId || selectedCourseId,
         })
       });
 
@@ -794,7 +812,10 @@ export function TemplateEditor({
           engine: 'gemini-omni',
           adnId: pNotes.adnId || '01_CINEMA',
           marketingName: s.marketingName,
+          campaignTitle: campaignTitle || selectedCourse?.title || 'Campañas Fastoria',
+          funnelDay: currentSocial.funnelDay ?? currentSocial.day,
           googleToken: accessToken,
+          salesPageId: generatedAssets?.id || generatedAssets?.campaignId || selectedCourseId,
           isSmokeTest: false,
           audioUrl: pNotes.audio_url,
           scenes: (s.slides && s.slides.length > 0) ? s.slides : ((s.scenes && s.scenes.length > 0) ? s.scenes : []),
@@ -1251,10 +1272,16 @@ export function TemplateEditor({
     return '';
   };
 
-  const handleGenerateBreakdown = async (variant: any, index: number, channel: 'emails' | 'socials' | 'ads', selectedLandingIndex: number = -1) => {
+  const handleGenerateBreakdown = async (
+    variant: any,
+    index: number,
+    channel: 'emails' | 'socials' | 'ads',
+    selectedLandingIndex: number = -1,
+    sceneArchetypeOverride?: InfographicSceneArchetypeOverride,
+  ) => {
     // Si hay más de una landing y no hemos elegido, abrimos el selector.
     if ((channel === 'socials' || channel === 'ads' || channel === 'emails') && generatedAssets?.landings && generatedAssets.landings.length > 1 && selectedLandingIndex === -1) {
-      setLandingSelectorState({ open: true, variant, index, channel });
+      setLandingSelectorState({ open: true, variant, index, channel, sceneArchetypeOverride });
       return;
     }
 
@@ -1265,9 +1292,14 @@ export function TemplateEditor({
       
       const realIndex = selectedLandingIndex === -1 ? 0 : selectedLandingIndex;
       const primaryLanding = generatedAssets?.landings?.[realIndex];
-      const landingContext = primaryLanding 
-        ? `\n\n== CONTEXTO DE LA LANDING PAGE DE VENTA ==\nTítulo de la Landing: "${primaryLanding.headline}"\nSubtítulo: "${primaryLanding.subheadline}"\nLlamado a la acción (CTA) de la Landing: "${primaryLanding.ctaText}"\nBeneficios / FAQs: ${primaryLanding.faqs?.map((f:any) => f.question).join(', ') || 'N/A'}`
-        : '\n\n== NOTA PARA LA IA ==\nATENCIÓN: No hay una Landing Page asociada. Se tomará como referencia la descripción del curso. Ten en cuenta que las landings tienen mejor definición para la generación de este contenido, por lo que debes inferir agresivamente un ángulo de ventas directo basándote en la información general del curso.';
+      const campaignLandingContext = primaryLanding
+        ? `== CONTEXTO DE LA LANDING PAGE DE VENTA ==\nTítulo: "${primaryLanding.headline}"\nSubtítulo: "${primaryLanding.subheadline}"\nLlamado a la acción: "${primaryLanding.ctaText}"\nBeneficios / FAQs: ${primaryLanding.faqs?.map((f: any) => f.question).join(', ') || 'N/A'}`
+        : '';
+      const courseContext = selectedCourse
+        ? `== PRODUCTO Y LANDING VINCULADA ==\nCurso o programa: "${selectedCourse.title || ''}"\nDescripción: ${selectedCourse.description || 'N/A'}\nPúblico objetivo: ${targetAudience || selectedCourse.targetAudience || 'N/A'}`
+        : '';
+      const landingContext = [campaignLandingContext, courseContext].filter(Boolean).join('\n\n') ||
+        'No hay contexto de landing disponible. Generar el contenido usando la información de la campaña.';
         
       const effectiveAdnId = variant.production_notes?.adnId || variant.adnId || '01_CINEMA';
       const variantWithAdn = {
@@ -1291,10 +1323,13 @@ export function TemplateEditor({
         }
         const existingSlides = (variant.slides?.length ? variant.slides : variant.scenes) || [];
         const sceneCount = Math.max(1, Math.min(5, existingSlides.length || 1));
-        const existingArchetypes = existingSlides
-          .slice(0, sceneCount)
-          .map((sl: any) => sl?.infographicSpec?.archetype)
-          .filter(Boolean);
+        const existingArchetypes = resolveInfographicReelArchetypes(
+          existingSlides
+            .slice(0, sceneCount)
+            .map((sl: any) => sl?.infographicSpec?.archetype),
+          resolveDefaultReelSequence(sceneCount),
+          sceneArchetypeOverride,
+        );
         const targetArchetype =
           existingArchetypes[0] ||
           variant.production_notes?.infographic_archetype ||
@@ -1335,11 +1370,17 @@ export function TemplateEditor({
           body: JSON.stringify({
             courseTitle: selectedCourse?.title || variant.marketingName || 'Programa de formación',
             landingContext,
-            targetAudience: selectedCourse?.targetAudience || '',
+            targetAudience: targetAudience || selectedCourse?.targetAudience || '',
             funnelPhase: variant.funnelPhase || variant.marketingName || 'Captación y diagnóstico',
             archetype: targetArchetype,
-            ...(existingArchetypes.length === sceneCount ? { sceneArchetypes: existingArchetypes } : {}),
+            sceneArchetypes: existingArchetypes,
             sceneCount,
+            pieceContext: [
+              `Regenerar el Reel completo como una sola narrativa coherente de ${sceneCount} escenas.`,
+              variant.marketingName ? `Pieza: ${variant.marketingName}.` : '',
+              variant.funnelPhase ? `Fase del embudo: ${variant.funnelPhase}.` : '',
+              variant.funnelAction ? `Objetivo: ${variant.funnelAction}.` : '',
+            ].filter(Boolean).join(' '),
             language: pieceLanguage,
             landingUrl: resolvedLandingUrl,
             mentorUrl: resolvedMentorUrl,
@@ -1350,7 +1391,10 @@ export function TemplateEditor({
           throw new Error(infoJson.error || 'No se pudo redactar la infografía con IA.');
         }
 
-        const generatedScenes = Array.isArray(infoJson.data.scenes) ? infoJson.data.scenes : [];
+        const generatedScenes = requireCompleteInfographicReel(
+          Array.isArray(infoJson.data.scenes) ? infoJson.data.scenes : [],
+          sceneCount,
+        );
         const fallbackHeroImg = selectedCourse?.imageUrl || selectedCourse?.heroImage || '';
         const sharedBg =
           variant.production_notes?.shared_background_image_url ||
@@ -1406,6 +1450,8 @@ export function TemplateEditor({
         const newSocials = [...(baseAssets?.socials || [])];
         newSocials[index] = {
           ...(newSocials[index] || variant),
+          ...(matchedLanding?.id && !newSocials[index]?.landingId ? { landingId: matchedLanding.id } : {}),
+          ...(rawLandingPath ? { landingUrl: rawLandingPath } : {}),
           language: pieceLanguage,
           hook: infoJson.data.hook || mappedInfoSlides[0]?.text || '',
           caption: infoJson.data.caption || '',
@@ -1650,7 +1696,7 @@ export function TemplateEditor({
         onClose={() => setLandingSelectorState(null)}
         onSelect={(variant, index, channel, landingIdx) => {
           setLandingSelectorState(null);
-          handleGenerateBreakdown(variant, index, channel, landingIdx);
+          handleGenerateBreakdown(variant, index, channel, landingIdx, landingSelectorState?.sceneArchetypeOverride);
         }}
       />
     </div>

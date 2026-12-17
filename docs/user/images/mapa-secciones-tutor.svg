@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="520" viewBox="0 0 1200 520" role="img" aria-labelledby="title desc">
+  <title id="title">Mapa de secciones habituales para tutores</title>
+  <desc id="desc">Relación ilustrativa entre áreas del menú y las funciones de tutoría.</desc>
+  <rect width="1200" height="520" rx="24" fill="#f7f5fc"/>
+  <text x="42" y="50" fill="#241b57" font-family="Arial,sans-serif" font-size="24" font-weight="700">Secciones habituales para tutores</text>
+  <g font-family="Arial,sans-serif">
+    <rect x="42" y="92" width="326" height="106" rx="14" fill="#fff" stroke="#d9d3ef" stroke-width="2"/>
+    <text x="66" y="127" fill="#3b2d86" font-size="14" font-weight="700">Admin de Cursos</text>
+    <text x="66" y="158" fill="#625d70" font-size="12">Gestión Académica · Alumnos</text>
+    <text x="66" y="179" fill="#625d70" font-size="12">Desafíos</text>
+    <rect x="402" y="92" width="326" height="106" rx="14" fill="#fff" stroke="#d9d3ef" stroke-width="2"/>
+    <text x="426" y="127" fill="#3b2d86" font-size="14" font-weight="700">Cursos</text>
+    <text x="426" y="158" fill="#625d70" font-size="12">Catálogo · Mentorías</text>
+    <text x="426" y="179" fill="#625d70" font-size="12">Programas y seguimiento</text>
+    <rect x="762" y="92" width="396" height="106" rx="14" fill="#fff" stroke="#d9d3ef" stroke-width="2"/>
+    <text x="786" y="127" fill="#3b2d86" font-size="14" font-weight="700">Landings y Campañas</text>
+    <text x="786" y="158" fill="#625d70" font-size="12">Páginas de venta · audiencias</text>
+    <text x="786" y="179" fill="#625d70" font-size="12">Producción y métricas</text>
+    <rect x="42" y="225" width="510" height="106" rx="14" fill="#fff" stroke="#d9d3ef" stroke-width="2"/>
+    <text x="66" y="260" fill="#3b2d86" font-size="14" font-weight="700">Automatizaciones &amp; Canales</text>
+    <text x="66" y="291" fill="#625d70" font-size="12">Reglas · Servicios · Monitor</text>
+    <text x="66" y="312" fill="#625d70" font-size="12">Disponibilidad según permisos</text>
+    <rect x="586" y="225" width="572" height="106" rx="14" fill="#fff" stroke="#d9d3ef" stroke-width="2"/>
+    <text x="610" y="260" fill="#3b2d86" font-size="14" font-weight="700">Gestión de Cuenta</text>
+    <text x="610" y="291" fill="#625d70" font-size="12">Perfil · Evo · Plan · Cobros</text>
+    <text x="610" y="312" fill="#625d70" font-size="12">Motores de publicación</text>
+    <rect x="42" y="366" width="1116" height="74" rx="14" fill="#f0edf8"/>
+    <text x="68" y="397" fill="#241b57" font-size="13" font-weight="700">Recuerda</text>
+    <text x="68" y="421" fill="#625d70" font-size="12">El menú cambia según tu perfil. Algunas opciones pueden estar ocultas o delegadas a la empresa titular.</text>
+  </g>
+</svg>

@@ -22,6 +22,12 @@ import {
 } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 import type { Channel, TimelineEvent } from '@/domain/marketing';
+import {
+  getCampaignSocialSlotKey,
+  resolveCampaignSocialAssetType,
+  resolveCampaignSocialProductionModes,
+  supportsCampaignInfographic,
+} from '@/lib/marketing/campaign-piece-format';
 
 import {
   addEvent,
@@ -56,26 +62,7 @@ export interface TimelineEditorProps {
 }
 
 function supportsInfographicSlot(platform: string, format?: string): boolean {
-  const p = (platform || '').toLowerCase();
-  const f = (format || '').toLowerCase();
-  if (p === 'youtube' || p === 'linkedin') return false;
-  if (f === 'carousel' || f === 'document') return false;
-  return true;
-}
-
-function resolveSlotProductionMode(
-  post: any,
-  platform: string,
-  globalIndex: number,
-  defaultMode: 'off' | 'auto' | 'priority',
-): 'video' | 'infographic' {
-  if (!supportsInfographicSlot(platform, post?.format)) return 'video';
-  if (post?.productionMode === 'video' || post?.productionMode === 'infographic') {
-    return post.productionMode;
-  }
-  if (defaultMode === 'priority') return 'infographic';
-  if (defaultMode === 'auto') return globalIndex % 2 === 1 ? 'infographic' : 'video';
-  return 'video';
+  return supportsCampaignInfographic(resolveCampaignSocialAssetType(platform, format));
 }
 
 export function TimelineEditor({
@@ -91,21 +78,20 @@ export function TimelineEditor({
   defaultInfographicsMode = 'off',
   infographicReelScenes = 3,
 }: TimelineEditorProps) {
-  // Pre-calcular índice global y resumen de piezas Video ADN vs Infografía
-  let runningIdx = 0;
+  const productionModesBySlot = resolveCampaignSocialProductionModes(events, defaultInfographicsMode);
   let totalVideos = 0;
   let totalInfographics = 0;
-  const slotMetaMap = new Map<string, { globalIdx: number; mode: 'video' | 'infographic'; canInfographic: boolean }>();
+  const slotMetaMap = new Map<string, { mode: 'video' | 'infographic'; canInfographic: boolean }>();
 
   events.forEach((ev, evIdx) => {
     if (!ev.channels.includes('Social') || !ev.socialSchedule) return;
     Object.entries(ev.socialSchedule).forEach(([platform, posts]) => {
       const postArr = Array.isArray(posts) ? posts : [posts];
       postArr.forEach((post, postIdx) => {
-        const idx = runningIdx++;
         const canInfographic = supportsInfographicSlot(platform, post?.format);
-        const mode = resolveSlotProductionMode(post, platform, idx, defaultInfographicsMode);
-        slotMetaMap.set(`${evIdx}:${platform}:${postIdx}`, { globalIdx: idx, mode, canInfographic });
+        const mode =
+          productionModesBySlot[getCampaignSocialSlotKey(evIdx, platform, postIdx)] || 'video';
+        slotMetaMap.set(`${evIdx}:${platform}:${postIdx}`, { mode, canInfographic });
         if (mode === 'infographic') totalInfographics++;
         else totalVideos++;
       });
@@ -113,23 +99,37 @@ export function TimelineEditor({
   });
 
   const applyBulkProductionMode = (preset: 'video' | 'auto' | 'infographic') => {
-    let idx = 0;
-    const nextEvents = events.map((ev) => {
+    const automaticModes = preset === 'auto'
+      ? resolveCampaignSocialProductionModes(
+          events.map((event) => ({
+            ...event,
+            socialSchedule: event.socialSchedule
+              ? Object.fromEntries(
+                  Object.entries(event.socialSchedule).map(([platform, schedule]) => {
+                    const posts = Array.isArray(schedule) ? schedule : [schedule];
+                    return [
+                      platform,
+                      posts.map((post) => ({ ...post, productionMode: undefined })),
+                    ];
+                  }),
+                )
+              : undefined,
+          })),
+          'auto',
+        )
+      : {};
+    const nextEvents = events.map((ev, eventIndex) => {
       if (!ev.channels.includes('Social') || !ev.socialSchedule) return ev;
       const nextSchedule: Record<string, any> = {};
       Object.entries(ev.socialSchedule).forEach(([platform, posts]) => {
         const postArr = Array.isArray(posts) ? posts : [posts];
-        nextSchedule[platform] = postArr.map((post) => {
-          const curIdx = idx++;
+        nextSchedule[platform] = postArr.map((post, postIndex) => {
           const canInfo = supportsInfographicSlot(platform, post?.format);
-          const nextMode: 'video' | 'infographic' = !canInfo
-            ? 'video'
-            : preset === 'infographic'
-              ? 'infographic'
+          const nextMode: 'video' | 'infographic' =
+            preset === 'infographic'
+              ? (canInfo ? 'infographic' : 'video')
               : preset === 'auto'
-                ? curIdx % 2 === 1
-                  ? 'infographic'
-                  : 'video'
+                ? (automaticModes[getCampaignSocialSlotKey(eventIndex, platform, postIndex)] || 'video')
                 : 'video';
           return { ...post, productionMode: nextMode };
         });

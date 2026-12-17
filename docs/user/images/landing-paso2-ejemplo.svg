@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="600" viewBox="0 0 1200 600" role="img" aria-labelledby="title desc">
+  <title id="title">Ejemplo simulado de landing, paso 2</title>
+  <desc id="desc">Campos ficticios de público, título, idioma, precio y medios de pago. La generación y el guardado no se ejecutaron.</desc>
+  <rect width="1200" height="600" rx="24" fill="#f7f5fc"/>
+  <text x="42" y="48" fill="#241b57" font-family="Arial,sans-serif" font-size="24" font-weight="700">Asistente Atómico V2 · Paso 2 de 2</text>
+  <rect x="42" y="76" width="1116" height="454" rx="20" fill="#fff" stroke="#d9d3ef" stroke-width="2"/>
+  <g font-family="Arial,sans-serif">
+    <text x="72" y="118" fill="#3b2d86" font-size="13" font-weight="700">ENFOQUE Y CONTENIDO</text>
+    <text x="72" y="158" fill="#514b66" font-size="13" font-weight="700">Título de la Página</text>
+    <rect x="72" y="170" width="500" height="42" rx="8" fill="#fff" stroke="#d9d5e5"/>
+    <text x="88" y="197" fill="#29243b" font-size="14">Clase abierta: Comunicación que vende</text>
+    <text x="72" y="246" fill="#514b66" font-size="13" font-weight="700">Segmentación Estratégica (Buyer Persona)</text>
+    <rect x="72" y="258" width="500" height="70" rx="8" fill="#fff" stroke="#d9d5e5"/>
+    <text x="88" y="284" fill="#29243b" font-size="13">Emprendedores que venden servicios digitales</text>
+    <text x="88" y="306" fill="#29243b" font-size="13">y quieren presentar mejor su propuesta.</text>
+    <text x="72" y="360" fill="#514b66" font-size="13" font-weight="700">Idioma y Modismo del Contenido</text>
+    <rect x="72" y="372" width="242" height="42" rx="8" fill="#f7f5fc" stroke="#d9d3ef"/>
+    <text x="88" y="398" fill="#29243b" font-size="13">Español de Argentina</text>
+    <text x="330" y="360" fill="#514b66" font-size="13" font-weight="700">Precio Base de Referencia</text>
+    <rect x="330" y="372" width="242" height="42" rx="8" fill="#fff" stroke="#d9d5e5"/>
+    <text x="346" y="398" fill="#29243b" font-size="13">$29.000 ARS · ejemplo</text>
+    <text x="72" y="450" fill="#514b66" font-size="13" font-weight="700">Medios de Pago</text>
+    <rect x="72" y="462" width="500" height="42" rx="8" fill="#f7f5fc" stroke="#d9d3ef"/>
+    <text x="88" y="488" fill="#29243b" font-size="13">Mercado Pago ✓     Transferencia ✓</text>
+    <rect x="610" y="132" width="518" height="260" rx="16" fill="#f8f6ff" stroke="#e0dce9"/>
+    <text x="638" y="168" fill="#241b57" font-size="16" font-weight="700">Revisión antes de generar</text>
+    <text x="638" y="204" fill="#625d70" font-size="13">• Confirma que el público describa al comprador ideal.</text>
+    <text x="638" y="232" fill="#625d70" font-size="13">• Verifica los precios y los medios de pago.</text>
+    <text x="638" y="260" fill="#625d70" font-size="13">• Revisa las secciones y la vigencia de la oferta.</text>
+    <text x="638" y="288" fill="#625d70" font-size="13">• La generación usa IA y guarda una landing pendiente.</text>
+    <rect x="610" y="420" width="518" height="62" rx="10" fill="#3b2d86"/>
+    <text x="869" y="447" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">Autogenerar Landing y Guardar</text>
+    <text x="869" y="468" text-anchor="middle" fill="#eeeaf8" font-size="11">No pulsado en este ejemplo</text>
+  </g>
+  <text x="42" y="558" fill="#6c6680" font-family="Arial,sans-serif" font-size="12">Valores de demostración. No se llamó a la IA y no se creó una landing.</text>
+</svg>

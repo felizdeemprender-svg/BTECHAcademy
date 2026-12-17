@@ -2,6 +2,12 @@ import { NextRequest, NextResponse } from 'next/server';
 import { generateImagePromptFlow } from '@/ai/flows/generate-image-prompt';
 import fs from 'fs';
 import path from 'path';
+import {
+  IMAGE_VISUAL_STYLE_META,
+  ImageVisualStyleSchema,
+  resolveImageMoodDirective,
+  resolveImageVisualStyle,
+} from '@/domain/images/image-style';
 
 function getAdnVisualDirective(adnId?: string): string {
   if (!adnId) return '';
@@ -29,8 +35,23 @@ async function getLandingStyleDirective(styleId?: string): Promise<string> {
 
 export async function POST(req: NextRequest) {
   try {
-    const { prompt, keywords, courseTitle, contextHint, engine, channel, uid, role, mode, adnId, styleId } = await req.json();
+    const {
+      prompt,
+      keywords,
+      courseTitle,
+      contextHint,
+      engine,
+      channel,
+      uid,
+      role,
+      mode,
+      adnId,
+      styleId,
+      imageStyle: requestedImageStyle,
+    } = await req.json();
 
+    const imageStyle = resolveImageVisualStyle(requestedImageStyle);
+    const imageStyleMeta = IMAGE_VISUAL_STYLE_META[imageStyle];
     const finalKeywords = keywords || courseTitle || 'education, learning';
     const hasCustomPrompt = typeof prompt === 'string' && prompt.trim().length > 0;
     let finalPrompt = hasCustomPrompt ? prompt.trim() : '';
@@ -44,6 +65,7 @@ export async function POST(req: NextRequest) {
           contextHint: contextHint || '',
           courseTitle: courseTitle || keywords || '',
           channel: channel || 'video',
+          imageStyle,
           uid,
           role,
         });
@@ -51,7 +73,7 @@ export async function POST(req: NextRequest) {
       } catch (e) {
         console.warn('[generate-image] Falló Gemini al generar el prompt. Se usará fallback', e);
         if (!finalPrompt) {
-          finalPrompt = `Editorial photography representing "${courseTitle || finalKeywords}", natural cinematic lighting, shallow depth of field`;
+          finalPrompt = `${imageStyleMeta.promptHint} representing "${courseTitle || finalKeywords}"`;
         }
       }
     }
@@ -75,9 +97,11 @@ export async function POST(req: NextRequest) {
     const aspectRatio = channel === 'landing' || channel === 'thumbnails' || channel === 'pillar' ? '16:9' : '9:16';
     const adnDirective = getAdnVisualDirective(adnId);
     const landingDirective = await getLandingStyleDirective(styleId);
-    const resolvedDirective = adnDirective || landingDirective;
-    const directiveSuffix = resolvedDirective ? `. Visual Style: ${resolvedDirective}` : '';
-    const promptPremium = `${finalPrompt.trim()}${directiveSuffix}. High-end photography, cinematic lighting, no text, no words, no letters. Aspect Ratio: ${aspectRatio}.`;
+    const resolvedDirective = resolveImageMoodDirective(adnDirective || landingDirective, imageStyle);
+    const directiveSuffix = resolvedDirective
+      ? ` ADN mood, palette and lighting: ${resolvedDirective}. Keep the selected image medium as the priority.`
+      : '';
+    const promptPremium = `${finalPrompt.trim()}. Image medium: ${imageStyleMeta.promptHint}.${directiveSuffix} No text, words, letters or watermarks. Aspect Ratio: ${aspectRatio}.`;
 
     // Endpoint para Imagen en Google AI Studio (Beta)
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image:generateContent?key=${apiKey}`;

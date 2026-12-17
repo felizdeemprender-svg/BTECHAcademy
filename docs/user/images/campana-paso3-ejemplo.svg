@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="540" viewBox="0 0 1200 540" role="img" aria-labelledby="title desc">
+  <title id="title">Ejemplo simulado de campaña, paso 3</title>
+  <desc id="desc">Configuración ficticia de ADN visual, marca, paleta y dialecto para las piezas de campaña.</desc>
+  <rect width="1200" height="540" rx="24" fill="#f7f5fc"/>
+  <text x="42" y="48" fill="#241b57" font-family="Arial,sans-serif" font-size="24" font-weight="700">Estrategia Primero · 3. Identidad Visual, ADN y Modismo</text>
+  <rect x="42" y="76" width="1116" height="414" rx="20" fill="#fff" stroke="#d9d3ef" stroke-width="2"/>
+  <g font-family="Arial,sans-serif">
+    <text x="72" y="118" fill="#3b2d86" font-size="13" font-weight="700">ESTILO VISUAL Y ADN RECTOR</text>
+    <rect x="72" y="140" width="480" height="66" rx="12" fill="#f7f5fc" stroke="#3b2d86" stroke-width="2"/>
+    <circle cx="101" cy="173" r="14" fill="#3b2d86"/>
+    <text x="128" y="169" fill="#241b57" font-size="15" font-weight="700">Minimal Design · seleccionado</text>
+    <text x="128" y="190" fill="#625d70" font-size="12">Tipografía nítida y foco en el mensaje.</text>
+    <text x="72" y="248" fill="#514b66" font-size="13" font-weight="700">MARCA Y PALETA</text>
+    <rect x="72" y="260" width="480" height="68" rx="12" fill="#fff" stroke="#d9d5e5"/>
+    <circle cx="104" cy="294" r="12" fill="#3b2d86"/><circle cx="134" cy="294" r="12" fill="#d97706"/>
+    <text x="164" y="290" fill="#241b57" font-size="14" font-weight="700">Marca Demo</text>
+    <text x="164" y="311" fill="#625d70" font-size="12">Primario #3B2D86 · acento #D97706</text>
+    <text x="72" y="370" fill="#514b66" font-size="13" font-weight="700">MODISMO DEL IDIOMA</text>
+    <rect x="72" y="382" width="480" height="50" rx="10" fill="#f8f6ff" stroke="#d9d3ef"/>
+    <text x="94" y="413" fill="#241b57" font-size="14" font-weight="700">Español de Argentina</text>
+    <rect x="602" y="130" width="516" height="286" rx="18" fill="#f1eef8" stroke="#ded8ed"/>
+    <rect x="748" y="155" width="224" height="230" rx="22" fill="#fff" stroke="#d3cde5" stroke-width="2"/>
+    <rect x="764" y="172" width="192" height="110" rx="12" fill="#3b2d86"/>
+    <text x="860" y="216" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">Comunica el valor</text>
+    <text x="860" y="239" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">de tu experiencia</text>
+    <text x="782" y="314" fill="#241b57" font-size="12" font-weight="700">Vista previa de ejemplo</text>
+    <text x="782" y="336" fill="#625d70" font-size="11">Revisa estilo, color y tono.</text>
+    <text x="602" y="454" fill="#6c6680" font-size="12">La vista previa acompaña la configuración elegida.</text>
+  </g>
+  <text x="42" y="516" fill="#6c6680" font-family="Arial,sans-serif" font-size="12">Esta pantalla aparece después de generar una estrategia. Los valores son ficticios.</text>
+</svg>

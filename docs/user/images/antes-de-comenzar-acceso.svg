@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="500" viewBox="0 0 1200 500" role="img" aria-labelledby="title desc">
+  <title id="title">Comprobaciones antes de empezar</title>
+  <desc id="desc">Cuatro comprobaciones de acceso, permisos, plan y seguridad antes de usar la plataforma.</desc>
+  <rect width="1200" height="500" rx="24" fill="#f7f5fc"/>
+  <text x="42" y="52" fill="#241b57" font-family="Arial,sans-serif" font-size="24" font-weight="700">Antes de comenzar</text>
+  <g font-family="Arial,sans-serif">
+    <rect x="42" y="105" width="250" height="252" rx="16" fill="#fff" stroke="#d9d3ef" stroke-width="2"/>
+    <circle cx="82" cy="150" r="22" fill="#eeeaf8"/><text x="82" y="156" fill="#3b2d86" font-size="14" font-weight="700" text-anchor="middle">1</text>
+    <text x="70" y="206" fill="#241b57" font-size="16" font-weight="700">Cuenta activa</text>
+    <text x="70" y="241" fill="#625d70" font-size="12">Usa las credenciales</text>
+    <text x="70" y="262" fill="#625d70" font-size="12">que te proporcionó</text>
+    <text x="70" y="283" fill="#625d70" font-size="12">la institución.</text>
+    <rect x="326" y="105" width="250" height="252" rx="16" fill="#fff" stroke="#d9d3ef" stroke-width="2"/>
+    <circle cx="366" cy="150" r="22" fill="#eef7f1"/><text x="366" y="156" fill="#276749" font-size="14" font-weight="700" text-anchor="middle">2</text>
+    <text x="354" y="206" fill="#241b57" font-size="16" font-weight="700">Rol y permisos</text>
+    <text x="354" y="241" fill="#625d70" font-size="12">Pide acceso al titular</text>
+    <text x="354" y="262" fill="#625d70" font-size="12">de la empresa si no ves</text>
+    <text x="354" y="283" fill="#625d70" font-size="12">una sección.</text>
+    <rect x="610" y="105" width="250" height="252" rx="16" fill="#fff" stroke="#d9d3ef" stroke-width="2"/>
+    <circle cx="650" cy="150" r="22" fill="#fff7ed"/><text x="650" y="156" fill="#9a5b0a" font-size="14" font-weight="700" text-anchor="middle">3</text>
+    <text x="638" y="206" fill="#241b57" font-size="16" font-weight="700">Plan vigente</text>
+    <text x="638" y="241" fill="#625d70" font-size="12">Verifica los límites</text>
+    <text x="638" y="262" fill="#625d70" font-size="12">para cursos, landings</text>
+    <text x="638" y="283" fill="#625d70" font-size="12">e inscripciones.</text>
+    <rect x="894" y="105" width="264" height="252" rx="16" fill="#fff" stroke="#d9d3ef" stroke-width="2"/>
+    <circle cx="934" cy="150" r="22" fill="#f1eef8"/><text x="934" y="156" fill="#514b66" font-size="14" font-weight="700" text-anchor="middle">4</text>
+    <text x="922" y="206" fill="#241b57" font-size="16" font-weight="700">Privacidad</text>
+    <text x="922" y="241" fill="#625d70" font-size="12">Usa un navegador</text>
+    <text x="922" y="262" fill="#625d70" font-size="12">actualizado. No compartas</text>
+    <text x="922" y="283" fill="#625d70" font-size="12">contraseñas ni tokens.</text>
+  </g>
+  <text x="42" y="420" fill="#6c6680" font-family="Arial,sans-serif" font-size="12">Ejemplo informativo. No representa una cuenta o plan real.</text>
+</svg>

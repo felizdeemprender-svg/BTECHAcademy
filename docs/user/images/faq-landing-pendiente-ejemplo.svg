@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="420" viewBox="0 0 1000 420" role="img" aria-labelledby="title desc">
+  <title id="title">Ejemplo visual de una landing pendiente</title>
+  <desc id="desc">Landing de demostración en estado pendiente, que debe revisarse antes de activarse.</desc>
+  <rect width="1000" height="420" rx="22" fill="#f7f5fc"/>
+  <text x="36" y="48" fill="#241b57" font-family="Arial,sans-serif" font-size="22" font-weight="700">¿La landing se publica cuando la creo?</text>
+  <rect x="36" y="82" width="928" height="248" rx="16" fill="#fff" stroke="#d9d3ef" stroke-width="2"/>
+  <g font-family="Arial,sans-serif">
+    <rect x="68" y="112" width="530" height="76" rx="12" fill="#f8f6ff"/>
+    <text x="92" y="145" fill="#241b57" font-size="15" font-weight="700">Landing Demo · Curso de ejemplo</text>
+    <text x="92" y="169" fill="#625d70" font-size="11">Producto ficticio · revisión necesaria</text>
+    <rect x="690" y="129" width="192" height="34" rx="17" fill="#fff7ed"/>
+    <text x="786" y="151" fill="#9a5b0a" font-size="11" font-weight="700" text-anchor="middle">PENDIENTE</text>
+    <text x="68" y="228" fill="#514b66" font-size="12" font-weight="700">PASOS</text>
+    <text x="68" y="260" fill="#49445a" font-size="12">1. Revisa el contenido</text>
+    <text x="300" y="260" fill="#49445a" font-size="12">2. Previsualiza</text>
+    <text x="488" y="260" fill="#49445a" font-size="12">3. Activa cuando esté lista</text>
+    <rect x="68" y="282" width="196" height="32" rx="8" fill="#3b2d86"/>
+    <text x="166" y="303" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">Activar · no pulsado</text>
+  </g>
+  <text x="36" y="372" fill="#6c6680" font-family="Arial,sans-serif" font-size="11">La creación guarda la landing como pendiente; no se activa automáticamente.</text>
+</svg>

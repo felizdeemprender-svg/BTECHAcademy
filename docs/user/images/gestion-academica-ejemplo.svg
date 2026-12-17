@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="540" viewBox="0 0 1200 540" role="img" aria-labelledby="title desc">
+  <title id="title">Ejemplo simulado de gestión académica</title>
+  <desc id="desc">Lista ficticia de cursos con búsqueda, estado y acciones disponibles.</desc>
+  <rect width="1200" height="540" rx="24" fill="#f7f5fc"/>
+  <text x="42" y="50" fill="#241b57" font-family="Arial,sans-serif" font-size="24" font-weight="700">Gestión Académica · cursos de ejemplo</text>
+  <rect x="42" y="78" width="1116" height="420" rx="18" fill="#fff" stroke="#d9d3ef" stroke-width="2"/>
+  <g font-family="Arial,sans-serif">
+    <text x="72" y="122" fill="#514b66" font-size="13" font-weight="700">Buscar por título o etiqueta</text>
+    <rect x="72" y="136" width="530" height="42" rx="8" fill="#fff" stroke="#d9d5e5"/>
+    <text x="90" y="163" fill="#8a8495" font-size="13">Comunicación</text>
+    <rect x="622" y="136" width="220" height="42" rx="8" fill="#f7f5fc" stroke="#d9d5e5"/>
+    <text x="642" y="163" fill="#514b66" font-size="13">Estado: Todos</text>
+    <rect x="72" y="201" width="1056" height="44" rx="8" fill="#f0edf8"/>
+    <text x="92" y="229" fill="#3b2d86" font-size="12" font-weight="700">CURSO</text>
+    <text x="616" y="229" fill="#3b2d86" font-size="12" font-weight="700">ESTADO</text>
+    <text x="844" y="229" fill="#3b2d86" font-size="12" font-weight="700">ACCIONES</text>
+    <text x="92" y="282" fill="#241b57" font-size="14" font-weight="700">Comunicación que vende · Demo</text>
+    <rect x="616" y="259" width="130" height="29" rx="14" fill="#fff7ed"/>
+    <text x="637" y="279" fill="#9a5b0a" font-size="11" font-weight="700">Borrador</text>
+    <text x="844" y="280" fill="#3b2d86" font-size="12">Editar · Revisar · ⋯</text>
+    <line x1="72" y1="310" x2="1128" y2="310" stroke="#e7e3ef"/>
+    <text x="92" y="351" fill="#241b57" font-size="14" font-weight="700">Ventas para profesionales · Demo</text>
+    <rect x="616" y="328" width="130" height="29" rx="14" fill="#eef7f1"/>
+    <text x="637" y="348" fill="#276749" font-size="11" font-weight="700">Publicado</text>
+    <text x="844" y="349" fill="#3b2d86" font-size="12">Ver · Gestionar alumnos · ⋯</text>
+    <line x1="72" y1="379" x2="1128" y2="379" stroke="#e7e3ef"/>
+    <text x="92" y="420" fill="#241b57" font-size="14" font-weight="700">Estrategia digital · Demo</text>
+    <rect x="616" y="397" width="130" height="29" rx="14" fill="#f1eef8"/>
+    <text x="628" y="417" fill="#514b66" font-size="11" font-weight="700">Pendiente de auditoría</text>
+    <text x="844" y="418" fill="#3b2d86" font-size="12">Abrir revisión · ⋯</text>
+    <text x="72" y="466" fill="#6c6680" font-size="11">Los estados y las acciones dependen de permisos y configuración.</text>
+  </g>
+</svg>

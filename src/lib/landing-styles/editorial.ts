@@ -130,6 +130,7 @@ const editorialBrands: StyleBrand[] = [
 ];
 
 export const editorialStyle: LandingStyle = {
+  defaultImageStyle: 'editorial',
   id: 'editorial',
   name: 'Editorial',
   description: 'Narrativa de revista: tipografía serif, jerarquía editorial y storytelling profundo.',
