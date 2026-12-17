@@ -85,6 +85,8 @@ export interface DesktopRenderPayload {
   marketingName: string;
   campaignTitle?: string;
   funnelDay?: number | string;
+  /** Jerarquía de carpetas calculada por la web para crear en Google Drive. */
+  storageFolderPath?: string[];
   googleToken: string;
   scenes: DesktopSceneInput[];
 }

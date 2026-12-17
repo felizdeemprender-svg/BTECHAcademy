@@ -59,6 +59,10 @@ import {
 } from '@/domain/infographics/types';
 import { resolveEffectiveVoiceForPiece } from '@/lib/languages';
 import {
+  resolveCampaignDriveFolderChain,
+  resolveCampaignStorageFolderNames,
+} from '@/lib/video/campaign-storage-path';
+import {
   requireCompleteInfographicReel,
   resolveInfographicReelArchetypes,
   type InfographicSceneArchetypeOverride,
@@ -563,6 +567,18 @@ export function TemplateEditor({
         });
 
         try {
+          const resolvedCampaignTitle = campaignTitle || selectedCourse?.title || 'Campañas Fastoria';
+          const resolvedFunnelDay = currentSocial.funnelDay ?? currentSocial.day;
+          const resolvedMarketingName = s.marketingName || 'Pieza_Fastoria';
+          const storageFolderPath = resolveCampaignDriveFolderChain(
+            resolveCampaignStorageFolderNames(
+              resolvedCampaignTitle,
+              resolvedFunnelDay,
+              resolvedMarketingName,
+              s.platform,
+              window.location.origin,
+            ),
+          );
           const localResult = await desktopApi.renderCampaignPiece({
             jobId,
             renderOrigin: window.location.origin,
@@ -577,9 +593,10 @@ export function TemplateEditor({
             audioEffect: pNotes.audio_effect || 'auto',
             isCarousel: s.type === 'carousel',
             platform: s.platform,
-            marketingName: s.marketingName || 'Pieza_Fastoria',
-            campaignTitle: campaignTitle || selectedCourse?.title || 'Campañas Fastoria',
-            funnelDay: currentSocial.funnelDay ?? currentSocial.day,
+            marketingName: resolvedMarketingName,
+            campaignTitle: resolvedCampaignTitle,
+            funnelDay: resolvedFunnelDay,
+            storageFolderPath,
             googleToken: accessToken,
             scenes: resolvedScenes,
           });

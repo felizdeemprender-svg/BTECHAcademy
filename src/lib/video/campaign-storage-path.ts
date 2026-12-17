@@ -168,10 +168,9 @@ export function resolveCampaignStorageFolderNames(
   };
 }
 
-export function buildCampaignStorageObjectPath(
+export function resolveCampaignDriveFolderChain(
   folders: CampaignStorageFolderNames,
-  fileName: string,
-): string {
+): string[] {
   return [
     folders.site,
     folders.campaigns,
@@ -179,6 +178,15 @@ export function buildCampaignStorageObjectPath(
     folders.platform,
     folders.day,
     folders.scene,
+  ];
+}
+
+export function buildCampaignStorageObjectPath(
+  folders: CampaignStorageFolderNames,
+  fileName: string,
+): string {
+  return [
+    ...resolveCampaignDriveFolderChain(folders),
     sanitizeCampaignFolderName(fileName, 'video.mp4'),
   ].join('/');
 }

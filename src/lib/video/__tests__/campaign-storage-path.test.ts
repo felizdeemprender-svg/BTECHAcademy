@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   buildCampaignStorageObjectPath,
   resolveCampaignDayFolderName,
+  resolveCampaignDriveFolderChain,
   resolveCampaignPlatformFolderName,
   resolveCampaignSiteFolderName,
   resolveCampaignStorageFolderNames,
@@ -62,6 +63,14 @@ describe('campaign video storage path helpers', () => {
       day: 'Día 2',
       scene: 'Escena - Día 2_ Cierre (instagram - reel)',
     });
+    expect(resolveCampaignDriveFolderChain(folders)).toEqual([
+      'fastoria_test',
+      'Campañas',
+      'Lanzamiento _ Primavera',
+      'Instagram',
+      'Día 2',
+      'Escena - Día 2_ Cierre (instagram - reel)',
+    ]);
     expect(buildCampaignStorageObjectPath(folders, 'reel-final.mp4')).toBe(
       'fastoria_test/Campañas/Lanzamiento _ Primavera/Instagram/Día 2/Escena - Día 2_ Cierre (instagram - reel)/reel-final.mp4',
     );
