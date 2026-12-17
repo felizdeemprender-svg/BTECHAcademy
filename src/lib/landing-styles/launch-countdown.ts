@@ -146,6 +146,7 @@ const launchCountdownBrands: StyleBrand[] = [
 ];
 
 export const launchCountdownStyle: LandingStyle = {
+  defaultImageStyle: '3d',
   id: 'launch-countdown',
   name: 'Launch Countdown',
   description: 'Lanzamiento y teaser en modo oscuro: el countdown es el protagonista, expectativa y exclusividad.',

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="540" viewBox="0 0 1200 540" role="img" aria-labelledby="title desc">
+  <title id="title">Ejemplo simulado de campaña, paso 2</title>
+  <desc id="desc">Modelo, duración y fecha ficticios antes de generar el plan estratégico.</desc>
+  <rect width="1200" height="540" rx="24" fill="#f7f5fc"/>
+  <text x="42" y="48" fill="#241b57" font-family="Arial,sans-serif" font-size="24" font-weight="700">Estrategia Primero · 2. Diseño del Embudo con IA</text>
+  <rect x="42" y="76" width="1116" height="414" rx="20" fill="#fff" stroke="#d9d3ef" stroke-width="2"/>
+  <g font-family="Arial,sans-serif">
+    <text x="72" y="118" fill="#3b2d86" font-size="13" font-weight="700">MODELO DE LANZAMIENTO</text>
+    <rect x="72" y="140" width="310" height="86" rx="12" fill="#f7f5fc" stroke="#3b2d86" stroke-width="2"/>
+    <text x="94" y="174" fill="#241b57" font-size="15" font-weight="700">Lanzamiento Clásico ✓</text>
+    <text x="94" y="198" fill="#625d70" font-size="12">7-14 días · embudo completo</text>
+    <rect x="402" y="140" width="310" height="86" rx="12" fill="#fff" stroke="#d9d5e5"/>
+    <text x="424" y="174" fill="#4d4761" font-size="15" font-weight="700">Venta Relámpago</text>
+    <text x="424" y="198" fill="#8a8495" font-size="12">3-5 días · alta urgencia</text>
+    <rect x="732" y="140" width="382" height="86" rx="12" fill="#fff" stroke="#d9d5e5"/>
+    <text x="754" y="174" fill="#4d4761" font-size="15" font-weight="700">Calentamiento Evergreen</text>
+    <text x="754" y="198" fill="#8a8495" font-size="12">Contenido perenne · ritmo suave</text>
+    <text x="72" y="270" fill="#514b66" font-size="13" font-weight="700">Duración (Días)</text>
+    <rect x="72" y="282" width="220" height="50" rx="8" fill="#fff" stroke="#d9d5e5"/>
+    <text x="92" y="314" fill="#29243b" font-size="17" font-weight="700">7</text>
+    <text x="322" y="270" fill="#514b66" font-size="13" font-weight="700">Fecha de Lanzamiento (Día 1)</text>
+    <rect x="322" y="282" width="350" height="50" rx="8" fill="#fff" stroke="#d9d5e5"/>
+    <text x="342" y="314" fill="#29243b" font-size="14">15/03/2027 · fecha de ejemplo</text>
+    <rect x="72" y="360" width="1042" height="66" rx="12" fill="#f8f6ff" stroke="#e0dce9"/>
+    <text x="94" y="387" fill="#241b57" font-size="13" font-weight="700">Resumen del Briefing</text>
+    <text x="94" y="409" fill="#625d70" font-size="12">Producto: Landing Demo · Misión: Lanzamiento · Estrategia: Lanzamiento Clásico · Duración: 7 días</text>
+    <rect x="72" y="444" width="1042" height="36" rx="9" fill="#3b2d86"/>
+    <text x="593" y="468" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">Generar Plan Estratégico con IA · no pulsado</text>
+  </g>
+  <text x="42" y="516" fill="#6c6680" font-family="Arial,sans-serif" font-size="12">Generar el plan realiza una solicitud de IA. Esta ilustración no inició esa solicitud.</text>
+</svg>

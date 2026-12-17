@@ -1386,6 +1386,7 @@ export default function V2LandingEditorPage() {
                               label={`Imagen de ${activeSectionStyle?.name || 'la sección'}`}
                               url={activeSection.imageUrl || ''}
                               onUpdate={(u) => updateActiveSection({ imageUrl: u })}
+                              imageStyle={styleData?.defaultImageStyle || 'realistic'}
                               courseId={landingData?.courseId || ''}
                               channel="landing"
                               courseTitle={landingData?.content?.marketingName || landingData?.marketingName || ''}

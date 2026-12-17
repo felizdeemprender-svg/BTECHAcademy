@@ -146,6 +146,7 @@ const corporateBrands: StyleBrand[] = [
 ];
 
 export const corporateStyle: LandingStyle = {
+  defaultImageStyle: 'realistic',
   id: 'corporate',
   name: 'Corporate',
   description: 'Sobrio e institucional: autoridad formal, sin decoración, máxima claridad.',

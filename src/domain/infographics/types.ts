@@ -1,5 +1,10 @@
 import { z } from 'zod';
 import {
+  IMAGE_VISUAL_STYLE_META,
+  ImageVisualStyleSchema,
+  type ImageVisualStyle,
+} from '@/domain/images/image-style';
+import {
   getLandingStyle,
   LANDING_STYLES,
   resolveProfileBrand,
@@ -121,13 +126,8 @@ export function resolveInfographicAspectRatioForSocial(social?: {
   return '9:16';
 }
 
-export const InfographicImageStyleSchema = z.enum([
-  'realistic',
-  'cartoon',
-  '3d',
-  'editorial',
-]);
-export type InfographicImageStyle = z.infer<typeof InfographicImageStyleSchema>;
+export const InfographicImageStyleSchema = ImageVisualStyleSchema;
+export type InfographicImageStyle = ImageVisualStyle;
 
 export const InfographicSceneRoleSchema = z.enum([
   'standalone',
@@ -226,24 +226,7 @@ export function extractTutorLogoUrl(profile: any, course?: any): string {
 export const INFOGRAPHIC_IMAGE_STYLE_META: Record<
   InfographicImageStyle,
   { label: string; promptHint: string }
-> = {
-  realistic: {
-    label: 'Fotografía Realista',
-    promptHint: 'Fotografía profesional realista, iluminación cinematográfica natural, composición limpia para redes sociales',
-  },
-  cartoon: {
-    label: 'Caricatura / Ilustración',
-    promptHint: 'Ilustración estilo caricatura moderna vectorial, líneas expresivas, colores vibrantes y estéticos, sin texto incrustado',
-  },
-  '3d': {
-    label: 'Render 3D Moderno',
-    promptHint: 'Ilustración 3D isométrica moderna tipo estudio Blender/Octane, materiales suaves, iluminación de estudio, sin texto',
-  },
-  editorial: {
-    label: 'Editorial / Revista',
-    promptHint: 'Arte editorial minimalista estilo revista premium, textura sutil, encuadre equilibrado y elegante, sin texto',
-  },
-};
+> = IMAGE_VISUAL_STYLE_META;
 
 export const InfographicBrandTokensSchema = z.object({
   visualStyleId: z.string().default('editorial'),
@@ -290,6 +273,7 @@ export const InfographicSceneSpecSchema = z.object({
   kicker: z.string().max(70).optional(),
   hook: z.string().min(3).max(130),
   highlightWord: z.string().max(45).optional(),
+  landingUrl: z.string().optional(),
   cardTitle: z.string().max(90).optional(),
   cardSubtitle: z.string().max(140).optional(),
   // Imágenes editables dentro de la infografía (acopladas al logo y estilo)

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="500" viewBox="0 0 1200 500" role="img" aria-labelledby="title desc">
+  <title id="title">Ejemplo simulado de navegación por menú</title>
+  <desc id="desc">Menú lateral ficticio con secciones que se pueden abrir según los permisos.</desc>
+  <rect width="1200" height="500" rx="24" fill="#f7f5fc"/>
+  <rect x="56" y="40" width="1088" height="420" rx="18" fill="#fff" stroke="#d9d3ef" stroke-width="2"/>
+  <rect x="56" y="40" width="300" height="420" rx="18" fill="#30256f"/>
+  <text x="88" y="86" fill="#fff" font-family="Arial,sans-serif" font-size="19" font-weight="700">Menú lateral</text>
+  <g font-family="Arial,sans-serif" font-size="13">
+    <rect x="75" y="111" width="260" height="38" rx="8" fill="#4a3c8d"/>
+    <text x="98" y="135" fill="#fff" font-weight="700">Inicio</text>
+    <text x="98" y="179" fill="#eeeaf8">Cursos</text><text x="312" y="179" fill="#d9d3ef">›</text>
+    <rect x="75" y="193" width="260" height="38" rx="8" fill="#4a3c8d"/>
+    <text x="98" y="217" fill="#fff" font-weight="700">Admin de Cursos</text><text x="312" y="217" fill="#fff">⌄</text>
+    <text x="116" y="258" fill="#eeeaf8">Gestión Académica</text>
+    <text x="116" y="292" fill="#eeeaf8">Alumnos</text>
+    <text x="116" y="326" fill="#eeeaf8">Desafíos (Mentor)</text>
+    <text x="98" y="370" fill="#eeeaf8">Landings</text><text x="312" y="370" fill="#d9d3ef">›</text>
+    <text x="98" y="408" fill="#eeeaf8">Gestión de Cuenta</text><text x="312" y="408" fill="#d9d3ef">›</text>
+  </g>
+  <g font-family="Arial,sans-serif">
+    <text x="408" y="94" fill="#241b57" font-size="22" font-weight="700">Abre una sección</text>
+    <text x="408" y="127" fill="#625d70" font-size="13">Las opciones se despliegan al seleccionar el grupo.</text>
+    <rect x="408" y="162" width="660" height="86" rx="12" fill="#f8f6ff" stroke="#ded8ed"/>
+    <text x="432" y="195" fill="#3b2d86" font-size="14" font-weight="700">1. Selecciona una categoría</text>
+    <text x="432" y="221" fill="#625d70" font-size="12">Por ejemplo, Admin de Cursos.</text>
+    <rect x="408" y="268" width="660" height="86" rx="12" fill="#fff7ed" stroke="#efcfaa"/>
+    <text x="432" y="301" fill="#9a5b0a" font-size="14" font-weight="700">2. Elige la opción requerida</text>
+    <text x="432" y="327" fill="#625d70" font-size="12">La página actual aparece marcada.</text>
+    <rect x="408" y="374" width="660" height="46" rx="10" fill="#eef7f1"/>
+    <text x="432" y="403" fill="#276749" font-size="12">Si no aparece una opción, revisa tu rol y permisos.</text>
+  </g>
+</svg>

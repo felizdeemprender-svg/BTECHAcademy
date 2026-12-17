@@ -4,6 +4,10 @@ import { buildVideoPrompt, buildSceneExportPrompt } from '@/lib/ai/video-prompt'
 import { generateLongVideo, downloadLongVideo } from '@/lib/ai/long-video';
 import { generateAvatarVideo } from '@/lib/ai/avatar';
 import { uploadToDrive, getOrCreateFolder } from '@/lib/drive-utils';
+import {
+  resolveCampaignStorageFolderNames,
+  sanitizeCampaignFolderName,
+} from '@/lib/video/campaign-storage-path';
 import { adminDb } from '@/firebase/admin';
 
 export type Engine = 'auto' | 'ffmpeg' | 'gemini-omni' | 'seedance' | 'avatar' | 'export' | 'long';
@@ -16,6 +20,9 @@ export interface GenerateVideoRequest {
   engine?: Engine;
   adnId?: string;
   marketingName?: string;
+  platform?: string;
+  campaignTitle?: string;
+  funnelDay?: number | string;
   googleToken?: string;
   salesPageId?: string;
   avatarProvider?: 'heygen' | 'synthesia' | 'tavus';
@@ -174,7 +181,8 @@ export class GenerateVideoUseCase {
       voice_id: body.voiceId || adn.audio_engine?.voice_id || 'mateo',
       audioEffect: 'auto',
       marketingName: body.marketingName || 'EvoAssetV2',
-        campaignTitle: (body as any).campaignTitle,
+      campaignTitle: body.campaignTitle,
+      funnelDay: body.funnelDay,
       googleToken: body.googleToken,
       isSmokeTest: body.isSmokeTest,
       isCarousel: false,
@@ -210,7 +218,9 @@ export class GenerateVideoUseCase {
         audioUrl: body.audioUrl,
         enable_tts: body.enable_tts !== false,
         isSmokeTest: body.isSmokeTest,
-        googleToken: body.googleToken
+        googleToken: body.googleToken,
+        campaignTitle: body.campaignTitle,
+        funnelDay: body.funnelDay,
       });
     } catch (err: any) {
       console.error('[Branch B Genkit] Error crítico:', err);
@@ -329,12 +339,22 @@ export class GenerateVideoUseCase {
 
     await this.videoJobRepo.updateJob(jobId, { progress: 80, stage: 'Subiendo video a Google Drive...' });
 
-    const safeBaseName = (body.marketingName || 'EvoAssetV2').replace(/[^a-zA-Z0-9]/g, '_');
+    const safeBaseName = sanitizeCampaignFolderName(body.marketingName, 'EvoAssetV2');
+    const storageFolders = resolveCampaignStorageFolderNames(
+      body.campaignTitle,
+      body.funnelDay,
+      body.marketingName,
+      body.platform,
+    );
     let resultPayload: Record<string, any> = {};
     if (body.googleToken) {
-      const rootFolderId = await getOrCreateFolder(body.googleToken, 'Fastoria');
-      const campaignFolderId = await getOrCreateFolder(body.googleToken, `Pack_${safeBaseName}`, rootFolderId);
-      const mainFile = await uploadToDrive(videoPath, body.googleToken, `${safeBaseName}_long_${Date.now()}.mp4`, 'video/mp4', campaignFolderId);
+      const rootFolderId = await getOrCreateFolder(body.googleToken, storageFolders.site);
+      const campaignsFolderId = await getOrCreateFolder(body.googleToken, storageFolders.campaigns, rootFolderId);
+      const campaignFolderId = await getOrCreateFolder(body.googleToken, storageFolders.campaign, campaignsFolderId);
+      const platformFolderId = await getOrCreateFolder(body.googleToken, storageFolders.platform, campaignFolderId);
+      const dayFolderId = await getOrCreateFolder(body.googleToken, storageFolders.day, platformFolderId);
+      const pieceFolderId = await getOrCreateFolder(body.googleToken, storageFolders.scene, dayFolderId);
+      const mainFile = await uploadToDrive(videoPath, body.googleToken, `${safeBaseName}_long_${Date.now()}.mp4`, 'video/mp4', pieceFolderId);
       resultPayload = { webViewLink: mainFile.webViewLink, driveId: mainFile.id, downloadUrl: mainFile.webContentLink };
     } else {
       resultPayload = { videoPath };

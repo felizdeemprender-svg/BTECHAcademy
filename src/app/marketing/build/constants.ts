@@ -1,19 +1,22 @@
+import type { ImageVisualStyle } from '@/domain/images/image-style';
+
 export interface AdnCatalogItem {
   id: string;
   name: string;
   tag: string;
   desc: string;
+  defaultImageStyle: ImageVisualStyle;
 }
 
 export const ADN_CATALOG: AdnCatalogItem[] = [
-  { id: '01_CINEMA', name: 'Cinema Master', tag: 'Cinematográfico', desc: 'Look 35mm, iluminación dramática y contraste natural de alta gama.' },
-  { id: '02_LUXURYGO', name: 'Luxury Gold', tag: 'Lujo y Prestigio', desc: 'Elegancia sobria, detalles dorados y atmósfera de exclusividad.' },
-  { id: '03_CORPORAT', name: 'Corporate B2B', tag: 'Autoridad B2B', desc: 'Formal, métricas claras, foco en ROI y solidez institucional.' },
-  { id: '05_MINIMALD', name: 'Minimal Design', tag: 'Editorial Suizo', desc: 'Tipografía nítida, layout limpio y foco absoluto en el mensaje.' },
-  { id: '06_FASTCUT', name: 'Fast Cut', tag: 'Alta Retención', desc: 'Ritmo acelerado, transiciones ágiles y dinamismo para redes jóvenes.' },
-  { id: '08_BOLDREELS', name: 'Bold Reels', tag: 'Impacto Visual', desc: 'Titulares gigantescos, ganchos visuales potentes y estilo viral.' },
-  { id: '10_ZENHARMONY', name: 'Zen Harmony', tag: 'Salud y Calma', desc: 'Tonos serenos, ritmo suave, balance y estética orgánica.' },
-  { id: '04_GAMINGGL', name: 'Gaming Glow', tag: 'Tech y Futuro', desc: 'Estética neón, acentos vibrantes e intensidad visual.' }
+  { id: '01_CINEMA', name: 'Cinema Master', tag: 'Cinematográfico', desc: 'Look 35mm, iluminación dramática y contraste natural de alta gama.', defaultImageStyle: 'realistic' },
+  { id: '02_LUXURYGO', name: 'Luxury Gold', tag: 'Lujo y Prestigio', desc: 'Elegancia sobria, detalles dorados y atmósfera de exclusividad.', defaultImageStyle: 'editorial' },
+  { id: '03_CORPORAT', name: 'Corporate B2B', tag: 'Autoridad B2B', desc: 'Formal, métricas claras, foco en ROI y solidez institucional.', defaultImageStyle: 'realistic' },
+  { id: '05_MINIMALD', name: 'Minimal Design', tag: 'Editorial Suizo', desc: 'Tipografía nítida, layout limpio y foco absoluto en el mensaje.', defaultImageStyle: 'editorial' },
+  { id: '06_FASTCUT', name: 'Fast Cut', tag: 'Alta Retención', desc: 'Ritmo acelerado, transiciones ágiles y dinamismo para redes jóvenes.', defaultImageStyle: 'cartoon' },
+  { id: '08_BOLDREELS', name: 'Bold Reels', tag: 'Impacto Visual', desc: 'Titulares gigantescos, ganchos visuales potentes y estilo viral.', defaultImageStyle: 'cartoon' },
+  { id: '10_ZENHARMONY', name: 'Zen Harmony', tag: 'Salud y Calma', desc: 'Tonos serenos, ritmo suave, balance y estética orgánica.', defaultImageStyle: 'editorial' },
+  { id: '04_GAMINGGL', name: 'Gaming Glow', tag: 'Tech y Futuro', desc: 'Estética neón, acentos vibrantes e intensidad visual.', defaultImageStyle: '3d' }
 ];
 
 export const ADN_FALLBACK_IMAGES: Record<string, string> = {

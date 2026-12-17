@@ -9,6 +9,10 @@ import { z } from 'genkit';
 import { calculateVideoCost, deductCredits } from '@/lib/payments/credits';
 import { adminDb } from '@/firebase/admin';
 import { getOrCreateFolder, uploadToDrive } from '@/lib/drive-utils';
+import {
+  resolveCampaignStorageFolderNames,
+  sanitizeCampaignFolderName,
+} from '@/lib/video/campaign-storage-path';
 import { generateRegressiveVertexVideo, concatVideos, trimAndFormatVideo, applyFullPostProduction } from '@/lib/ai/vertex-veo';
 import { generateOmniVideo, saveOmniBytes, downloadOmniVideo } from '@/lib/ai/gemini-omni';
 
@@ -43,7 +47,9 @@ const generateVideoInputSchema = z.object({
   scenes: z.array(SceneSchema).optional(),
   formato: z.string().optional().default('9:16'),
   marketingName: z.string().optional(),
-    campaignTitle: z.string().optional(),
+  platform: z.string().optional(),
+  campaignTitle: z.string().optional(),
+  funnelDay: z.union([z.number(), z.string()]).optional(),
   audioUrl: z.string().optional(),
   enable_tts: z.boolean().optional(),
   isSmokeTest: z.boolean().optional(),
@@ -60,7 +66,19 @@ export const generateVideoFlow = ai.defineFlow({
     error: z.string().optional()
   })
 }, async (input: any) => {
-  const { jobId, uid, role, adn, scenes, formato, marketingName, audioUrl, enable_tts, isSmokeTest, googleToken } = input;
+  const {
+    jobId,
+    uid,
+    role,
+    adn,
+    scenes,
+    formato,
+    marketingName,
+    audioUrl,
+    enable_tts,
+    isSmokeTest,
+    googleToken,
+  } = input;
   
   validateApiKey();
 
@@ -179,14 +197,21 @@ export const generateVideoFlow = ai.defineFlow({
   // Ensamble con FFmpeg + subida a Drive
   await updateJob(jobId, { progress: 80, stage: 'Subiendo video a Google Drive...' });
 
-  const safeBaseName = (marketingName || 'EvoAssetV2').replace(/[^a-zA-Z0-9]/g, '_');
-  const safeCampaignName = (input.campaignTitle || 'Campañas').replace(/[\\/:*?"<>|]/g, '_');
+  const safeBaseName = sanitizeCampaignFolderName(marketingName, 'EvoAssetV2');
+  const storageFolders = resolveCampaignStorageFolderNames(
+    input.campaignTitle,
+    input.funnelDay,
+    marketingName,
+    input.platform,
+  );
   let resultPayload: Record<string, any> = {};
   if (googleToken) {
-    const rootFolderId = await getOrCreateFolder(googleToken, 'fastoria');
-    const staticCampanasFolderId = await getOrCreateFolder(googleToken, 'Campañas', rootFolderId);
-    const campaignFolderId = await getOrCreateFolder(googleToken, safeCampaignName, staticCampanasFolderId);
-    const pieceFolderId = await getOrCreateFolder(googleToken, safeBaseName, campaignFolderId);
+    const rootFolderId = await getOrCreateFolder(googleToken, storageFolders.site);
+    const staticCampanasFolderId = await getOrCreateFolder(googleToken, storageFolders.campaigns, rootFolderId);
+    const campaignFolderId = await getOrCreateFolder(googleToken, storageFolders.campaign, staticCampanasFolderId);
+    const platformFolderId = await getOrCreateFolder(googleToken, storageFolders.platform, campaignFolderId);
+    const dayFolderId = await getOrCreateFolder(googleToken, storageFolders.day, platformFolderId);
+    const pieceFolderId = await getOrCreateFolder(googleToken, storageFolders.scene, dayFolderId);
     const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
     const mainFile = await uploadToDrive(finalVideoPath, googleToken, `${safeBaseName}_omni_${timestamp}.mp4`, 'video/mp4', pieceFolderId);
     resultPayload = { webViewLink: mainFile.webViewLink, driveId: mainFile.id, downloadUrl: mainFile.webContentLink, folderId: pieceFolderId, campaignFolderId };

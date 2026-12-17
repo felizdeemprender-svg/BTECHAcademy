@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="520" viewBox="0 0 1200 520" role="img" aria-labelledby="title desc">
+  <title id="title">Ejemplo simulado de identidad del programa</title>
+  <desc id="desc">Formulario ficticio con biografía académica, contacto y marca del curso.</desc>
+  <rect width="1200" height="520" rx="24" fill="#f7f5fc"/>
+  <text x="42" y="50" fill="#241b57" font-family="Arial,sans-serif" font-size="24" font-weight="700">Asistente de curso · Identidad del Programa</text>
+  <rect x="42" y="82" width="1116" height="360" rx="18" fill="#fff" stroke="#d9d3ef" stroke-width="2"/>
+  <g font-family="Arial,sans-serif">
+    <text x="72" y="122" fill="#3b2d86" font-size="12" font-weight="700">BIOGRAFÍA ACADÉMICA</text>
+    <rect x="72" y="136" width="500" height="86" rx="8" fill="#fff" stroke="#d9d5e5"/>
+    <text x="92" y="166" fill="#29243b" font-size="12">Docente de comunicación y ventas.</text>
+    <text x="92" y="188" fill="#29243b" font-size="12">Acompaña a profesionales independientes.</text>
+    <text x="72" y="258" fill="#3b2d86" font-size="12" font-weight="700">CONTACTO</text>
+    <rect x="72" y="272" width="500" height="44" rx="8" fill="#fff" stroke="#d9d5e5"/>
+    <text x="92" y="300" fill="#625d70" font-size="12">correo.demo@example.test</text>
+    <text x="624" y="122" fill="#3b2d86" font-size="12" font-weight="700">MARCA</text>
+    <rect x="624" y="136" width="504" height="86" rx="8" fill="#f8f6ff" stroke="#ded8ed"/>
+    <circle cx="660" cy="179" r="16" fill="#3b2d86"/>
+    <text x="694" y="175" fill="#241b57" font-size="13" font-weight="700">Marca Demo</text>
+    <text x="694" y="196" fill="#625d70" font-size="11">Color principal #3B2D86</text>
+    <rect x="624" y="272" width="210" height="42" rx="9" fill="#fff" stroke="#d9d5e5"/>
+    <text x="729" y="298" fill="#3b2d86" font-size="11" font-weight="700" text-anchor="middle">Seleccionar marca</text>
+    <rect x="72" y="354" width="245" height="42" rx="9" fill="#3b2d86"/>
+    <text x="194" y="380" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">Aplicar identidad · no pulsado</text>
+    <text x="342" y="380" fill="#6c6680" font-size="11">También puedes saltar si la pantalla lo permite.</text>
+  </g>
+  <text x="42" y="478" fill="#6c6680" font-family="Arial,sans-serif" font-size="11">Datos de demostración. La identidad no se guardó.</text>
+</svg>

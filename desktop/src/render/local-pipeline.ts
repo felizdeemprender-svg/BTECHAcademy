@@ -5,6 +5,11 @@ import { execFile } from 'child_process';
 import { promisify } from 'util';
 import { renderFullVideo, type EngineRequest, type EngineSlice } from '../../../src/lib/video/engine';
 import { preprocessSceneVoice } from '../../../src/lib/video/audio-preprocess';
+import {
+  resolveCampaignDriveFolderChain,
+  resolveCampaignStorageFolderNames,
+  sanitizeCampaignFolderName,
+} from '../../../src/lib/video/campaign-storage-path';
 import { InfographicCaptureSession } from './infographic-capturer';
 import { getOrCreateDriveFolder, uploadMp4ToDrive } from './drive-uploader';
 
@@ -54,6 +59,8 @@ export interface LocalRenderPayload {
   platform?: string;
   marketingName: string;
   campaignTitle?: string;
+  funnelDay?: number | string;
+  storageFolderPath?: string[];
   googleToken: string;
   scenes: DesktopSceneInput[];
 }
@@ -435,12 +442,30 @@ export async function runLocalRenderPipeline(
 
     const renderResult = await renderFullVideo(engineReq);
 
-    // 4. Subir directamente a Google Drive del tutor (Master Video o Carrusel multi-clip)
+    // 4. Subir directamente a Google Drive del tutor siguiendo la jerarquía provista por la web
     onProgress(86, 'Subiendo MP4 final a tu Google Drive...');
-    const rootFolderId = await getOrCreateDriveFolder(payload.googleToken, 'Fastoria Studio');
-    const campaignFolderName = (payload.campaignTitle || 'Campañas').replace(/[\\/:*?"<>|]/g, '_').slice(0, 60);
-    const targetFolderId = await getOrCreateDriveFolder(payload.googleToken, campaignFolderName, rootFolderId);
-    const safeBaseName = (payload.marketingName || 'Video_Fastoria').replace(/[\\/:*?"<>|]/g, '_');
+    const providedChain = Array.isArray(payload.storageFolderPath)
+      ? payload.storageFolderPath
+          .map((seg) => sanitizeCampaignFolderName(seg, ''))
+          .filter(Boolean)
+      : [];
+    const folderChain =
+      providedChain.length > 0
+        ? providedChain
+        : resolveCampaignDriveFolderChain(
+            resolveCampaignStorageFolderNames(
+              payload.campaignTitle,
+              payload.funnelDay,
+              payload.marketingName,
+              payload.platform,
+              payload.renderOrigin || process.env.FASTORIA_APP_URL,
+            ),
+          );
+    let targetFolderId: string | undefined;
+    for (const folderName of folderChain) {
+      targetFolderId = await getOrCreateDriveFolder(payload.googleToken, folderName, targetFolderId);
+    }
+    const safeBaseName = sanitizeCampaignFolderName(payload.marketingName, 'Video_Fastoria');
 
     if (typeof renderResult === 'string') {
       const driveRes = await uploadMp4ToDrive(renderResult, `${safeBaseName}.mp4`, payload.googleToken, targetFolderId);

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="540" viewBox="0 0 1200 540" role="img" aria-labelledby="title desc">
+  <title id="title">Ejemplo simulado del panel de landings</title>
+  <desc id="desc">Lista ficticia de páginas de venta con estado y acciones de revisión.</desc>
+  <rect width="1200" height="540" rx="24" fill="#f7f5fc"/>
+  <text x="42" y="50" fill="#241b57" font-family="Arial,sans-serif" font-size="24" font-weight="700">Landings de Venta · páginas Demo</text>
+  <rect x="42" y="78" width="1116" height="420" rx="18" fill="#fff" stroke="#d9d3ef" stroke-width="2"/>
+  <g font-family="Arial,sans-serif">
+    <rect x="72" y="112" width="480" height="42" rx="8" fill="#fff" stroke="#d9d5e5"/>
+    <text x="90" y="139" fill="#8a8495" font-size="13">Buscar por curso o producto</text>
+    <rect x="572" y="112" width="216" height="42" rx="8" fill="#f7f5fc" stroke="#d9d5e5"/>
+    <text x="592" y="139" fill="#514b66" font-size="13">Estado: Todos</text>
+    <rect x="72" y="180" width="1056" height="44" rx="8" fill="#f0edf8"/>
+    <text x="92" y="208" fill="#3b2d86" font-size="12" font-weight="700">PRODUCTO / LANDING</text>
+    <text x="635" y="208" fill="#3b2d86" font-size="12" font-weight="700">ESTADO</text>
+    <text x="824" y="208" fill="#3b2d86" font-size="12" font-weight="700">ACCIONES</text>
+    <text x="92" y="264" fill="#241b57" font-size="13" font-weight="700">Comunicación que vende · Landing Demo</text>
+    <rect x="635" y="242" width="124" height="28" rx="14" fill="#fff7ed"/>
+    <text x="654" y="261" fill="#9a5b0a" font-size="11" font-weight="700">Pendiente</text>
+    <text x="824" y="263" fill="#3b2d86" font-size="12">Editar · Vista previa · ⋯</text>
+    <line x1="72" y1="293" x2="1128" y2="293" stroke="#e7e3ef"/>
+    <text x="92" y="337" fill="#241b57" font-size="13" font-weight="700">Estrategia digital · Landing Demo</text>
+    <rect x="635" y="315" width="124" height="28" rx="14" fill="#eef7f1"/>
+    <text x="654" y="334" fill="#276749" font-size="11" font-weight="700">Activa</text>
+    <text x="824" y="336" fill="#3b2d86" font-size="12">Copiar enlace · Editar · ⋯</text>
+    <line x1="72" y1="366" x2="1128" y2="366" stroke="#e7e3ef"/>
+    <text x="92" y="411" fill="#241b57" font-size="13" font-weight="700">Mentoría de ventas · Landing Demo</text>
+    <rect x="635" y="389" width="124" height="28" rx="14" fill="#f1eef8"/>
+    <text x="654" y="408" fill="#514b66" font-size="11" font-weight="700">En revisión</text>
+    <text x="824" y="410" fill="#3b2d86" font-size="12">Revisar · ⋯</text>
+    <text x="72" y="462" fill="#6c6680" font-size="11">Confirma el estado antes de activar o compartir un enlace.</text>
+  </g>
+</svg>

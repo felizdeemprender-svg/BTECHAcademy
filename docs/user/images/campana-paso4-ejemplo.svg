@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="540" viewBox="0 0 1200 540" role="img" aria-labelledby="title desc">
+  <title id="title">Ejemplo simulado de campaña, paso 4</title>
+  <desc id="desc">Configuración ficticia de infografías, mezcla inteligente y Reel de tres escenas.</desc>
+  <rect width="1200" height="540" rx="24" fill="#f7f5fc"/>
+  <text x="42" y="48" fill="#241b57" font-family="Arial,sans-serif" font-size="24" font-weight="700">Estrategia Primero · 4. Infografías Animadas</text>
+  <rect x="42" y="76" width="1116" height="414" rx="20" fill="#fff" stroke="#d9d3ef" stroke-width="2"/>
+  <g font-family="Arial,sans-serif">
+    <text x="72" y="118" fill="#3b2d86" font-size="13" font-weight="700">PARTICIPACIÓN DE INFOGRAFÍAS</text>
+    <rect x="72" y="140" width="310" height="66" rx="12" fill="#f7f5fc" stroke="#3b2d86" stroke-width="2"/>
+    <text x="94" y="168" fill="#241b57" font-size="14" font-weight="700">Mezcla Inteligente ✓</text>
+    <text x="94" y="189" fill="#625d70" font-size="12">Combina videos e infografías.</text>
+    <rect x="402" y="140" width="310" height="66" rx="12" fill="#fff" stroke="#d9d5e5"/>
+    <text x="424" y="168" fill="#4d4761" font-size="14" font-weight="700">Prioridad Infografías</text>
+    <text x="424" y="189" fill="#8a8495" font-size="12">Alternativa no seleccionada.</text>
+    <text x="72" y="250" fill="#514b66" font-size="13" font-weight="700">CONTINUIDAD NARRATIVA · REEL</text>
+    <g>
+      <rect x="72" y="266" width="86" height="62" rx="10" fill="#fff" stroke="#d9d5e5"/>
+      <text x="115" y="292" text-anchor="middle" fill="#241b57" font-size="19" font-weight="700">1</text>
+      <text x="115" y="316" text-anchor="middle" fill="#625d70" font-size="11">Gancho</text>
+      <rect x="170" y="266" width="86" height="62" rx="10" fill="#fff" stroke="#d9d5e5"/>
+      <text x="213" y="292" text-anchor="middle" fill="#241b57" font-size="19" font-weight="700">2</text>
+      <text x="213" y="316" text-anchor="middle" fill="#625d70" font-size="11">Desarrollo</text>
+      <rect x="268" y="266" width="86" height="62" rx="10" fill="#f8f6ff" stroke="#3b2d86" stroke-width="2"/>
+      <text x="311" y="292" text-anchor="middle" fill="#241b57" font-size="19" font-weight="700">3</text>
+      <text x="311" y="316" text-anchor="middle" fill="#3b2d86" font-size="11" font-weight="700">CTA</text>
+    </g>
+    <text x="72" y="363" fill="#514b66" font-size="13" font-weight="700">ESTILO VISUAL ÚNICO</text>
+    <rect x="72" y="376" width="310" height="54" rx="10" fill="#f7f5fc" stroke="#3b2d86" stroke-width="2"/>
+    <text x="94" y="409" fill="#241b57" font-size="14" font-weight="700">Editorial · Marca Demo</text>
+    <rect x="432" y="150" width="410" height="280" rx="20" fill="#171526" stroke="#08070e" stroke-width="6"/>
+    <rect x="450" y="170" width="374" height="238" rx="12" fill="#fbf7f2"/>
+    <rect x="475" y="190" width="324" height="45" rx="8" fill="#3b2d86"/>
+    <text x="637" y="219" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">ESCENA 1 · ¿Tu mensaje se entiende?</text>
+    <text x="475" y="267" fill="#241b57" font-size="13" font-weight="700">ESCENA 2 · Explica el beneficio con</text>
+    <text x="475" y="289" fill="#241b57" font-size="13" font-weight="700">un ejemplo concreto.</text>
+    <rect x="475" y="327" width="324" height="48" rx="8" fill="#d97706"/>
+    <text x="637" y="357" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">ESCENA 3 · Conoce el programa</text>
+    <text x="876" y="206" fill="#241b57" font-size="13" font-weight="700">Previsualización</text>
+    <text x="876" y="232" fill="#625d70" font-size="12">3 escenas sugeridas</text>
+    <text x="876" y="254" fill="#625d70" font-size="12">Un estilo compartido</text>
+    <text x="876" y="276" fill="#625d70" font-size="12">Cierre solo en la última</text>
+  </g>
+  <text x="42" y="516" fill="#6c6680" font-family="Arial,sans-serif" font-size="12">Ejemplo de configuración. No se generaron infografías ni se activó una campaña.</text>
+</svg>

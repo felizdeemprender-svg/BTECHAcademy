@@ -37,6 +37,7 @@ describe('API Route /api/ai/generate-image', () => {
         keywords: 'Panadería de Masa Madre, fermentación, masa madre',
         contextHint: 'Temática: fermentación | Módulos: 1. Madre activa; 2. Horneado',
         channel: 'thumbnails',
+        imageStyle: 'cartoon',
       }),
     });
 
@@ -54,6 +55,7 @@ describe('API Route /api/ai/generate-image', () => {
         keywords: 'Panadería de Masa Madre, fermentación, masa madre',
         contextHint: 'Temática: fermentación | Módulos: 1. Madre activa; 2. Horneado',
         channel: 'thumbnails',
+        imageStyle: 'cartoon',
       }),
     );
     expect(fetchSpy).not.toHaveBeenCalled();
@@ -95,6 +97,39 @@ describe('API Route /api/ai/generate-image', () => {
     expect(json.imageDataUrl).toBe('data:image/jpeg;base64,ZmFrZS1pbWFnZS1iYXNlNjQ=');
   });
 
+  it('respeta el estilo de imagen seleccionado y evita imponer fotografía en una ilustración', async () => {
+    let capturedBody: any = null;
+    vi.spyOn(global, 'fetch').mockImplementationOnce(async (_url, init) => {
+      capturedBody = JSON.parse(init?.body as string);
+      return {
+        ok: true,
+        json: async () => ({
+          candidates: [{ content: { parts: [{ inlineData: { data: 'aWxsdXN0cmF0aW9u' } }] } }],
+        }),
+      } as any;
+    });
+
+    const req = new NextRequest('http://localhost:9002/api/ai/generate-image', {
+      method: 'POST',
+      body: JSON.stringify({
+        prompt: 'A learner building confidence',
+        imageStyle: 'cartoon',
+        channel: 'social',
+        adnId: '01_CINEMA',
+        engine: 'premium',
+      }),
+    });
+
+    const res = await POST(req);
+    const prompt = capturedBody?.contents?.[0]?.parts?.[0]?.text;
+    expect(res.status).toBe(200);
+    expect(prompt).toContain('Modern expressive cartoon illustration');
+    expect(prompt).toContain('no photorealism');
+    expect(prompt.toLowerCase()).not.toContain('photography');
+    expect(prompt.toLowerCase()).not.toContain('movie still');
+    expect(prompt).not.toContain('High-end photography');
+  });
+
   it('usa fallback neutro sin sesgo corporativo si Gemini falla en mode === "prompt_only"', async () => {
     mockGenerateImagePromptFlow.mockRejectedValueOnce(new Error('Gemini quota exceeded'));
 
@@ -111,7 +146,8 @@ describe('API Route /api/ai/generate-image', () => {
     const json = await res.json();
 
     expect(res.status).toBe(200);
-    expect(json.generatedPrompt).toContain('Editorial photography representing "Huerta Orgánica Urbana"');
+    expect(json.generatedPrompt).toContain('Photorealistic image, natural professional lighting');
+    expect(json.generatedPrompt).toContain('representing "Huerta Orgánica Urbana"');
     expect(json.generatedPrompt.toLowerCase()).not.toContain('business');
     expect(json.generatedPrompt.toLowerCase()).not.toContain('office');
   });
@@ -140,7 +176,7 @@ describe('API Route /api/ai/generate-image', () => {
     const res = await POST(req);
     expect(res.status).toBe(200);
     const sentText = capturedBody?.contents?.[0]?.parts?.[0]?.text;
-    expect(sentText).toContain('Visual Style:');
+    expect(sentText).toContain('ADN mood, palette and lighting:');
     expect(sentText).toContain('Warm natural sunlight');
     expect(sentText).toContain('organic tones');
   });

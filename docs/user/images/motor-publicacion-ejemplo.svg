@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="540" viewBox="0 0 1200 540" role="img" aria-labelledby="title desc">
+  <title id="title">Ejemplo simulado de configuración de Meta Unified</title>
+  <desc id="desc">Formulario ficticio con API Key, ID de cuenta y modo sandbox. No se guardó ni validó.</desc>
+  <rect width="1200" height="540" rx="24" fill="#f7f5fc"/>
+  <text x="42" y="50" fill="#241b57" font-family="Arial,sans-serif" font-size="24" font-weight="700">Motores de Publicación · conectar un canal</text>
+  <rect x="42" y="78" width="1116" height="420" rx="18" fill="#fff" stroke="#d9d3ef" stroke-width="2"/>
+  <g font-family="Arial,sans-serif">
+    <text x="72" y="122" fill="#514b66" font-size="12" font-weight="700">MOTOR</text>
+    <rect x="72" y="136" width="500" height="44" rx="8" fill="#f7f5fc" stroke="#d9d5e5"/>
+    <text x="92" y="164" fill="#241b57" font-size="13" font-weight="700">Meta Unified (FB/IG) · Meta</text>
+    <text x="72" y="220" fill="#514b66" font-size="12" font-weight="700">API KEY</text>
+    <rect x="72" y="234" width="500" height="44" rx="8" fill="#fff" stroke="#d9d5e5"/>
+    <text x="92" y="262" fill="#8a8495" font-size="13">•••••••••••• · valor ficticio</text>
+    <text x="72" y="318" fill="#514b66" font-size="12" font-weight="700">ACCOUNT ID</text>
+    <rect x="72" y="332" width="240" height="44" rx="8" fill="#fff" stroke="#d9d5e5"/>
+    <text x="92" y="360" fill="#29243b" font-size="13">1234567890 · demo</text>
+    <text x="338" y="318" fill="#514b66" font-size="12" font-weight="700">MODO</text>
+    <rect x="338" y="332" width="234" height="44" rx="8" fill="#f7f5fc" stroke="#d9d5e5"/>
+    <text x="358" y="360" fill="#29243b" font-size="13">Sandbox</text>
+    <rect x="72" y="409" width="212" height="38" rx="9" fill="#fff" stroke="#3b2d86"/>
+    <text x="178" y="433" fill="#3b2d86" font-size="12" font-weight="700" text-anchor="middle">Test Connection</text>
+    <rect x="302" y="409" width="190" height="38" rx="9" fill="#3b2d86"/>
+    <text x="397" y="433" fill="#fff" font-size="12" font-weight="700" text-anchor="middle">Guardar credenciales</text>
+    <text x="72" y="472" fill="#6c6680" font-size="11">Los botones no se pulsaron. No se validó ni guardó la conexión.</text>
+    <rect x="630" y="136" width="498" height="311" rx="14" fill="#f8f6ff" stroke="#ded8ed"/>
+    <circle cx="680" cy="190" r="22" fill="#eeeaf8"/>
+    <path d="M670 190h20M680 180v20" stroke="#3b2d86" stroke-width="3" stroke-linecap="round"/>
+    <text x="720" y="185" fill="#241b57" font-size="15" font-weight="700">Antes de guardar</text>
+    <text x="660" y="236" fill="#49445a" font-size="12">• Elige el motor que vas a configurar.</text>
+    <text x="660" y="266" fill="#49445a" font-size="12">• Usa la API Key y el Account ID correctos.</text>
+    <text x="660" y="296" fill="#49445a" font-size="12">• Usa el modo de prueba si corresponde.</text>
+    <text x="660" y="326" fill="#49445a" font-size="12">• No compartas credenciales en capturas.</text>
+    <text x="660" y="394" fill="#6c6680" font-size="11">El valor de la clave es decorativo y no sirve.</text>
+  </g>
+</svg>

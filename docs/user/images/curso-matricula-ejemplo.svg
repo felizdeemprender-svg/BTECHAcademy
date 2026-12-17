@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="500" viewBox="0 0 1200 500" role="img" aria-labelledby="title desc">
+  <title id="title">Ejemplo simulado del paso de matrícula</title>
+  <desc id="desc">Formulario ficticio para añadir un alumno y seleccionar cortesía o facturable sin inscribirlo.</desc>
+  <rect width="1200" height="500" rx="24" fill="#f7f5fc"/>
+  <text x="42" y="50" fill="#241b57" font-family="Arial,sans-serif" font-size="24" font-weight="700">Asistente de curso · Matrícula</text>
+  <rect x="42" y="78" width="1116" height="350" rx="18" fill="#fff" stroke="#d9d3ef" stroke-width="2"/>
+  <g font-family="Arial,sans-serif">
+    <text x="72" y="122" fill="#3b2d86" font-size="12" font-weight="700">AGREGAR ALUMNO</text>
+    <text x="72" y="161" fill="#514b66" font-size="11" font-weight="700">CORREO ELECTRÓNICO</text>
+    <rect x="72" y="174" width="620" height="44" rx="8" fill="#fff" stroke="#d9d5e5"/>
+    <text x="92" y="202" fill="#29243b" font-size="12">alumno.demo@example.test</text>
+    <text x="72" y="256" fill="#514b66" font-size="11" font-weight="700">TIPO DE INSCRIPCIÓN</text>
+    <rect x="72" y="270" width="280" height="66" rx="10" fill="#f8f6ff" stroke="#3b2d86" stroke-width="2"/>
+    <circle cx="98" cy="303" r="8" fill="#3b2d86"/>
+    <text x="119" y="299" fill="#241b57" font-size="12" font-weight="700">Cortesía</text>
+    <text x="119" y="320" fill="#625d70" font-size="10">Consume capacidad del plan.</text>
+    <rect x="372" y="270" width="280" height="66" rx="10" fill="#fff" stroke="#d9d5e5"/>
+    <circle cx="398" cy="303" r="8" fill="#fff" stroke="#a9a3b4"/>
+    <text x="419" y="299" fill="#241b57" font-size="12" font-weight="700">Facturable</text>
+    <text x="419" y="320" fill="#625d70" font-size="10">Aplica según la configuración.</text>
+    <rect x="735" y="174" width="190" height="44" rx="9" fill="#3b2d86"/>
+    <text x="830" y="202" fill="#fff" font-size="12" font-weight="700" text-anchor="middle">Inscribir · no pulsado</text>
+    <rect x="735" y="250" width="380" height="86" rx="10" fill="#fff7ed"/>
+    <text x="757" y="281" fill="#80510e" font-size="12" font-weight="700">Antes de confirmar</text>
+    <text x="757" y="306" fill="#625d70" font-size="11">Revisa el correo y el tipo de inscripción.</text>
+  </g>
+  <text x="42" y="466" fill="#6c6680" font-family="Arial,sans-serif" font-size="11">Ejemplo ficticio. No se inscribió a ningún alumno.</text>
+</svg>

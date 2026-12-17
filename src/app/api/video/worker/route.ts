@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { GenerateVideoUseCase } from '@/domain/video/use-cases/generate-video-use-case';
 import { FirestoreVideoJobRepository } from '@/data/firestore/video-job-repo';
 import { workerPayloadSchema } from './schema';
+import { isCampaignInfographicPiece } from '@/lib/marketing/campaign-piece-format';
 
 export const maxDuration = 300;
 
@@ -299,7 +300,7 @@ ENFOQUE / MENTOR: ${aboutMentor || 'Feliz de Emprender: Expertos en guiar a prof
           // Procesar una pieza individual (infografia o video) sin mutar Firestore concurrentemente
           const processSinglePiece = async (i: number): Promise<boolean> => {
             const social = socials[i];
-            const isInfographicPiece = social.production_notes?.video_engine === 'infographic';
+            const isInfographicPiece = isCampaignInfographicPiece(social);
             const funnelPhase = social.funnelPhase || funnelPhaseMap[social.id] || 'Concientizacion General';
             const campaignLanguage = payload.language || spData.language || landingDocData?.language || social.language || 'es-AR';
             console.log(`[VideoWorker] Redactando script para ${social.platform} - ${social.marketingName} (Fase: ${funnelPhase}, Idioma: ${campaignLanguage})...`);
@@ -311,7 +312,7 @@ ENFOQUE / MENTOR: ${aboutMentor || 'Feliz de Emprender: Expertos en guiar a prof
                 const { getAppBaseUrl } = await import('@/lib/app-url');
                 const targetLandingId =
                   social.landingId && social.landingId !== 'mentor'
-                    ? String(social.landingId).split('-')[0]
+                    ? String(social.landingId)
                     : targetSpId || spData?.salesPageId || data?.salesPageId || '';
                 const resolvedLandingUrl = targetLandingId
                   ? `${getAppBaseUrl().replace(/\/+$/, '')}/v/${targetLandingId}`
@@ -333,6 +334,12 @@ ENFOQUE / MENTOR: ${aboutMentor || 'Feliz de Emprender: Expertos en guiar a prof
                   archetype: social.production_notes?.infographic_archetype,
                   ...(requestedArchetypes ? { sceneArchetypes: requestedArchetypes } : {}),
                   sceneCount: requestedSceneCount,
+                  pieceContext: [
+                    social.marketingName ? `Pieza: ${social.marketingName}.` : '',
+                    social.funnelDay ? `Día de campaña: ${social.funnelDay}.` : '',
+                    `Fase del embudo: ${funnelPhase}.`,
+                    social.funnelAction ? `Objetivo de la acción: ${social.funnelAction}.` : '',
+                  ].filter(Boolean).join(' '),
                   language: campaignLanguage,
                   landingUrl: resolvedLandingUrl,
                   tutorId: uid || data?.mentorId || 'system',
@@ -382,6 +389,7 @@ ENFOQUE / MENTOR: ${aboutMentor || 'Feliz de Emprender: Expertos en guiar a prof
                             uid,
                             role,
                             aspectRatio: infoAspect,
+                            imageStyle: sharedImgStyleKey,
                           });
                           const bgRaw = bgBase64.split(',')[1] || bgBase64;
                           const bgFile = `campaigns/${campaignId}/ai_images/info_bg_${Date.now()}_${Math.random().toString(36).substring(7)}.png`;
@@ -413,6 +421,7 @@ ENFOQUE / MENTOR: ${aboutMentor || 'Feliz de Emprender: Expertos en guiar a prof
                               uid,
                               role,
                               aspectRatio: '16:9',
+                              imageStyle: sharedImgStyleKey,
                             });
                             const heroRaw = heroBase64.split(',')[1] || heroBase64;
                             const heroFile = `campaigns/${campaignId}/ai_images/info_hero_${idx}_${Date.now()}_${Math.random().toString(36).substring(7)}.png`;
@@ -506,6 +515,7 @@ ENFOQUE / MENTOR: ${aboutMentor || 'Feliz de Emprender: Expertos en guiar a prof
 
                 // 1. Escenas de video (Generación paralela por pieza para evitar timeouts)
                 const pieceAdnId = social.adnId || social.production_notes?.adnId;
+                const pieceImageStyle = social.production_notes?.image_style;
                 if (aiContent.scenes && Array.isArray(aiContent.scenes)) {
                   await Promise.all(aiContent.scenes.map(async (scene: any) => {
                     if (scene.media_hint && !scene.imageUrl) {
@@ -520,7 +530,8 @@ ENFOQUE / MENTOR: ${aboutMentor || 'Feliz de Emprender: Expertos en guiar a prof
                           uid,
                           role,
                           aspectRatio,
-                          adnId: pieceAdnId
+                          adnId: pieceAdnId,
+                          imageStyle: pieceImageStyle,
                         });
                         
                         const base64Data = base64Str.split(',')[1] || base64Str;
@@ -549,7 +560,8 @@ ENFOQUE / MENTOR: ${aboutMentor || 'Feliz de Emprender: Expertos en guiar a prof
                           uid,
                           role,
                           aspectRatio,
-                          adnId: pieceAdnId
+                          adnId: pieceAdnId,
+                          imageStyle: pieceImageStyle,
                         });
                         
                         const base64Data = base64Str.split(',')[1] || base64Str;
@@ -630,7 +642,7 @@ ENFOQUE / MENTOR: ${aboutMentor || 'Feliz de Emprender: Expertos en guiar a prof
               try {
                 const { checkSufficientCredits } = await import('@/lib/payments/credits');
                 const estimatedBatchCost = batchIndices.reduce((sum, idx) => {
-                  const isInfo = socials[idx]?.production_notes?.video_engine === 'infographic';
+                  const isInfo = isCampaignInfographicPiece(socials[idx]);
                   return sum + (isInfo ? (autoGenerateImages ? 0.09 : 0.005) : (autoGenerateImages ? 0.15 : 0.01));
                 }, 0);
                 const creditStatus = await checkSufficientCredits(uid, estimatedBatchCost, role || 'mentor');

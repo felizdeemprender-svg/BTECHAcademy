@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="500" viewBox="0 0 1200 500" role="img" aria-labelledby="title desc">
+  <title id="title">Mapa ilustrativo de herramientas del manual</title>
+  <desc id="desc">Resumen de aprendizaje, acompañamiento, marketing y configuración para tutores y mentores.</desc>
+  <rect width="1200" height="500" rx="24" fill="#f7f5fc"/>
+  <text x="42" y="52" fill="#241b57" font-family="Arial,sans-serif" font-size="24" font-weight="700">Tu trabajo en Feliz de Emprender</text>
+  <text x="42" y="80" fill="#6c6680" font-family="Arial,sans-serif" font-size="13">El manual organiza las tareas en cuatro áreas principales.</text>
+  <g font-family="Arial,sans-serif">
+    <rect x="42" y="126" width="250" height="250" rx="18" fill="#fff" stroke="#d9d3ef" stroke-width="2"/>
+    <circle cx="167" cy="188" r="34" fill="#eeeaf8"/>
+    <text x="167" y="196" fill="#3b2d86" font-size="20" font-weight="700" text-anchor="middle">01</text>
+    <text x="167" y="258" fill="#241b57" font-size="17" font-weight="700" text-anchor="middle">Enseñar</text>
+    <text x="167" y="291" fill="#625d70" font-size="12" text-anchor="middle">Cursos · clases</text>
+    <text x="167" y="313" fill="#625d70" font-size="12" text-anchor="middle">evaluaciones</text>
+    <rect x="326" y="126" width="250" height="250" rx="18" fill="#fff" stroke="#d9d3ef" stroke-width="2"/>
+    <circle cx="451" cy="188" r="34" fill="#eef7f1"/>
+    <text x="451" y="196" fill="#276749" font-size="20" font-weight="700" text-anchor="middle">02</text>
+    <text x="451" y="258" fill="#241b57" font-size="17" font-weight="700" text-anchor="middle">Acompañar</text>
+    <text x="451" y="291" fill="#625d70" font-size="12" text-anchor="middle">Alumnos · mentorías</text>
+    <text x="451" y="313" fill="#625d70" font-size="12" text-anchor="middle">tareas · desafíos</text>
+    <rect x="610" y="126" width="250" height="250" rx="18" fill="#fff" stroke="#d9d3ef" stroke-width="2"/>
+    <circle cx="735" cy="188" r="34" fill="#fff7ed"/>
+    <text x="735" y="196" fill="#9a5b0a" font-size="20" font-weight="700" text-anchor="middle">03</text>
+    <text x="735" y="258" fill="#241b57" font-size="17" font-weight="700" text-anchor="middle">Promocionar</text>
+    <text x="735" y="291" fill="#625d70" font-size="12" text-anchor="middle">Landings · campañas</text>
+    <text x="735" y="313" fill="#625d70" font-size="12" text-anchor="middle">infografías · métricas</text>
+    <rect x="894" y="126" width="264" height="250" rx="18" fill="#fff" stroke="#d9d3ef" stroke-width="2"/>
+    <circle cx="1026" cy="188" r="34" fill="#f1eef8"/>
+    <text x="1026" y="196" fill="#514b66" font-size="20" font-weight="700" text-anchor="middle">04</text>
+    <text x="1026" y="258" fill="#241b57" font-size="17" font-weight="700" text-anchor="middle">Configurar</text>
+    <text x="1026" y="291" fill="#625d70" font-size="12" text-anchor="middle">Evo · canales</text>
+    <text x="1026" y="313" fill="#625d70" font-size="12" text-anchor="middle">cuenta · publicación</text>
+  </g>
+  <text x="42" y="435" fill="#6c6680" font-family="Arial,sans-serif" font-size="12">Las opciones disponibles dependen del rol, los permisos y el plan.</text>
+</svg>
