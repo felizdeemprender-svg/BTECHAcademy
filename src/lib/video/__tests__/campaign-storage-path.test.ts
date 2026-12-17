@@ -4,6 +4,7 @@ import {
   buildCampaignStorageObjectPath,
   resolveCampaignDayFolderName,
   resolveCampaignPlatformFolderName,
+  resolveCampaignSiteFolderName,
   resolveCampaignStorageFolderNames,
   sanitizeCampaignFolderName,
 } from '../campaign-storage-path';
@@ -33,16 +34,28 @@ describe('campaign video storage path helpers', () => {
     expect(resolveCampaignPlatformFolderName(undefined, 'Video sin red')).toBe('General');
   });
 
-  it('construye la ruta compartida fastoria/Campañas/campaña/red social/día/escena/video', () => {
+  it('resuelve la carpeta raíz según entorno (producción, testing y desarrollo)', () => {
+    expect(resolveCampaignSiteFolderName('https://fastoria.com.ar')).toBe('fastoria');
+    expect(resolveCampaignSiteFolderName('https://btechacademy-test--feliz-de-emprender.us-central1.hosted.app')).toBe(
+      'fastoria_test',
+    );
+    expect(resolveCampaignSiteFolderName('http://localhost:9002')).toBe('fastoria dev');
+    expect(resolveCampaignSiteFolderName('btechacademy-8b329')).toBe('fastoria');
+    expect(resolveCampaignSiteFolderName('feliz-de-emprender')).toBe('fastoria_test');
+    expect(resolveCampaignSiteFolderName('development')).toBe('fastoria dev');
+  });
+
+  it('construye la ruta compartida <app>/Campañas/campaña/red social/día/escena/video', () => {
     const folders = resolveCampaignStorageFolderNames(
       'Lanzamiento / Primavera',
       2,
       'Día 2: Cierre (instagram - reel)',
       'instagram',
+      'https://btechacademy-test--feliz-de-emprender.us-central1.hosted.app',
     );
 
     expect(folders).toEqual({
-      site: 'fastoria',
+      site: 'fastoria_test',
       campaigns: 'Campañas',
       campaign: 'Lanzamiento _ Primavera',
       platform: 'Instagram',
@@ -50,7 +63,7 @@ describe('campaign video storage path helpers', () => {
       scene: 'Escena - Día 2_ Cierre (instagram - reel)',
     });
     expect(buildCampaignStorageObjectPath(folders, 'reel-final.mp4')).toBe(
-      'fastoria/Campañas/Lanzamiento _ Primavera/Instagram/Día 2/Escena - Día 2_ Cierre (instagram - reel)/reel-final.mp4',
+      'fastoria_test/Campañas/Lanzamiento _ Primavera/Instagram/Día 2/Escena - Día 2_ Cierre (instagram - reel)/reel-final.mp4',
     );
   });
 });

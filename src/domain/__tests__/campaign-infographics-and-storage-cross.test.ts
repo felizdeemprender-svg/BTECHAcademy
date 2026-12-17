@@ -226,6 +226,7 @@ describe('Cross-Test: Campaña (Perfiles, Landings únicas, Reels infográficos,
       2,
       'Día 2: Validación Social (instagram - reel)',
       'instagram',
+      'https://fastoria.com.ar',
     );
     expect(folders).toEqual({
       site: 'fastoria',
@@ -237,6 +238,18 @@ describe('Cross-Test: Campaña (Perfiles, Landings únicas, Reels infográficos,
     });
     expect(buildCampaignStorageObjectPath(folders, 'reel-final.mp4')).toBe(
       'fastoria/Campañas/Campaña Develando la Pasión 2026/Instagram/Día 2/Escena - Día 2_ Validación Social (instagram - reel)/reel-final.mp4',
+    );
+
+    const testingFolders = resolveCampaignStorageFolderNames(
+      updated?.title,
+      2,
+      'Día 2: Validación Social (instagram - reel)',
+      'instagram',
+      'https://btechacademy-test--feliz-de-emprender.us-central1.hosted.app',
+    );
+    expect(testingFolders.site).toBe('fastoria_test');
+    expect(resolveCampaignStorageFolderNames(updated?.title, 2, 'Pieza', 'instagram', 'http://localhost:9002').site).toBe(
+      'fastoria dev',
     );
   });
 });

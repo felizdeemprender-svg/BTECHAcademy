@@ -70,18 +70,96 @@ export function resolveCampaignDayFolderName(
   return `Día ${now.toISOString().slice(0, 10)}`;
 }
 
+function matchEnvironmentFolderFromText(raw: string): string | null {
+  const normalized = raw.trim().toLowerCase();
+  if (!normalized) return null;
+
+  if (
+    normalized.includes('localhost') ||
+    normalized.includes('127.0.0.1') ||
+    normalized === 'dev' ||
+    normalized === 'development' ||
+    normalized === 'local'
+  ) {
+    return 'fastoria dev';
+  }
+
+  if (
+    normalized.includes('btechacademy-test') ||
+    normalized.includes('feliz-de-emprender') ||
+    normalized === 'test' ||
+    normalized === 'testing'
+  ) {
+    return 'fastoria_test';
+  }
+
+  if (
+    normalized.includes('fastoria.com.ar') ||
+    normalized.includes('btechacademy-pro') ||
+    normalized.includes('btechacademy-8b329') ||
+    normalized === 'prod' ||
+    normalized === 'production'
+  ) {
+    return 'fastoria';
+  }
+
+  return null;
+}
+
+export function resolveCampaignSiteFolderName(environmentOrOrigin?: unknown): string {
+  if (typeof environmentOrOrigin === 'string') {
+    const explicitMatch = matchEnvironmentFolderFromText(environmentOrOrigin);
+    if (explicitMatch) return explicitMatch;
+  }
+
+  const urlCandidates = [
+    process.env.FASTORIA_APP_URL,
+    process.env.NEXT_PUBLIC_APP_URL,
+    process.env.APP_URL,
+  ];
+  for (const candidate of urlCandidates) {
+    if (typeof candidate === 'string') {
+      const match = matchEnvironmentFolderFromText(candidate);
+      if (match) return match;
+    }
+  }
+
+  if (process.env.NODE_ENV === 'development') {
+    return 'fastoria dev';
+  }
+
+  const projectId = (
+    process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID ||
+    process.env.GOOGLE_CLOUD_PROJECT ||
+    process.env.GCLOUD_PROJECT ||
+    ''
+  ).trim();
+  const projectMatch = matchEnvironmentFolderFromText(projectId);
+  if (projectMatch) return projectMatch;
+
+  return 'fastoria';
+}
+
 export function resolveCampaignStorageFolderNames(
   campaignTitle: unknown,
   funnelDay: number | string | undefined,
   marketingName: string | undefined,
   platformOrNow: unknown = undefined,
-  now: Date = new Date(),
+  nowOrEnv: Date | unknown = new Date(),
+  environmentOrOrigin?: unknown,
 ): CampaignStorageFolderNames {
-  const effectiveNow = platformOrNow instanceof Date ? platformOrNow : now;
+  const effectiveNow =
+    platformOrNow instanceof Date
+      ? platformOrNow
+      : nowOrEnv instanceof Date
+        ? nowOrEnv
+        : new Date();
   const explicitPlatform = platformOrNow instanceof Date ? undefined : platformOrNow;
+  const explicitEnv =
+    nowOrEnv instanceof Date ? environmentOrOrigin : (nowOrEnv ?? environmentOrOrigin);
   const sceneName = sanitizeCampaignFolderName(marketingName, 'Video');
   return {
-    site: 'fastoria',
+    site: resolveCampaignSiteFolderName(explicitEnv),
     campaigns: 'Campañas',
     campaign: sanitizeCampaignFolderName(campaignTitle, 'Campaña'),
     platform: resolveCampaignPlatformFolderName(explicitPlatform, marketingName),

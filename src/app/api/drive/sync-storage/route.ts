@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAdminAuth, adminStorage } from '@/firebase/admin';
 import { uploadToDrive, getOrCreateFolder } from '@/lib/drive-utils';
+import { resolveCampaignSiteFolderName } from '@/lib/video/campaign-storage-path';
 import os from 'os';
 import fs from 'fs';
 import path from 'path';
@@ -30,7 +31,7 @@ export async function POST(req: NextRequest) {
     console.log(`[DriveSync] Iniciando migración de Storage a Drive para: ${marketingName}`);
 
     const safeBaseName = (marketingName || 'EvoAssetV2').replace(/[^a-zA-Z0-9]/g, '_');
-    const rootFolderId = await getOrCreateFolder(googleToken, 'Fastoria');
+    const rootFolderId = await getOrCreateFolder(googleToken, resolveCampaignSiteFolderName());
     const campaignFolderId = await getOrCreateFolder(googleToken, `Pack_${safeBaseName}`, rootFolderId);
 
     const urls = storageUrl.split(',').map((u: string) => u.trim()).filter(Boolean);

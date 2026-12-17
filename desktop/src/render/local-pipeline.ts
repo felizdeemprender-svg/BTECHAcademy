@@ -447,6 +447,7 @@ export async function runLocalRenderPipeline(
       payload.funnelDay,
       payload.marketingName,
       payload.platform,
+      payload.renderOrigin || process.env.FASTORIA_APP_URL,
     );
     const rootFolderId = await getOrCreateDriveFolder(payload.googleToken, storageFolders.site);
     const campaignsFolderId = await getOrCreateDriveFolder(payload.googleToken, storageFolders.campaigns, rootFolderId);
