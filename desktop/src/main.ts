@@ -25,6 +25,30 @@ function resolveDefaultAppUrl(): string {
 
 const DEFAULT_APP_URL = resolveDefaultAppUrl();
 
+// Aislar userData/caché de Chromium por entorno para evitar colisiones (0x5) entre Dev, Testing y Producción
+function configureIsolatedUserData() {
+  const lower = DEFAULT_APP_URL.toLowerCase();
+  if (lower.includes('localhost') || lower.includes('127.0.0.1')) {
+    app.setPath('userData', path.join(app.getPath('appData'), 'Fastoria Studio Dev'));
+  } else if (lower.includes('btechacademy-test') || lower.includes('feliz-de-emprender')) {
+    app.setPath('userData', path.join(app.getPath('appData'), 'Fastoria Studio Testing'));
+  }
+}
+
+configureIsolatedUserData();
+
+const gotSingleInstanceLock = app.requestSingleInstanceLock();
+if (!gotSingleInstanceLock) {
+  app.quit();
+} else {
+  app.on('second-instance', () => {
+    if (mainWindow) {
+      if (mainWindow.isMinimized()) mainWindow.restore();
+      mainWindow.focus();
+    }
+  });
+}
+
 let mainWindow: BrowserWindow | null = null;
 const activeJobs = new Map<string, AbortController>();
 
@@ -463,6 +487,7 @@ function setupDownloadHandler() {
 }
 
 app.whenReady().then(() => {
+  if (!gotSingleInstanceLock) return;
   setupDownloadHandler();
   registerIpcHandlers();
   createMainWindow();
