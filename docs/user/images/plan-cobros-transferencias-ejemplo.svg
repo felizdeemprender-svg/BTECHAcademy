@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="500" viewBox="0 0 1200 500" role="img" aria-labelledby="title desc">
+  <title id="title">Ejemplo simulado de plan, cobros y transferencias</title>
+  <desc id="desc">Resumen ilustrativo de capacidad de cuenta, datos de cobro y operaciones sin información financiera real.</desc>
+  <rect width="1200" height="500" rx="24" fill="#f7f5fc"/>
+  <text x="42" y="50" fill="#241b57" font-family="Arial,sans-serif" font-size="24" font-weight="700">Plan, cobros y transferencias</text>
+  <g font-family="Arial,sans-serif">
+    <rect x="42" y="88" width="340" height="276" rx="16" fill="#fff" stroke="#d9d3ef" stroke-width="2"/>
+    <text x="68" y="129" fill="#3b2d86" font-size="12" font-weight="700">MI PLAN Y FACTURACIÓN</text>
+    <text x="68" y="177" fill="#241b57" font-size="20" font-weight="700">Plan Demo</text>
+    <text x="68" y="210" fill="#625d70" font-size="12">Capacidad ilustrativa</text>
+    <rect x="68" y="232" width="288" height="12" rx="6" fill="#eeeaf8"/>
+    <rect x="68" y="232" width="174" height="12" rx="6" fill="#3b2d86"/>
+    <text x="68" y="275" fill="#625d70" font-size="11">Consulta límites y condiciones</text>
+    <text x="68" y="295" fill="#625d70" font-size="11">antes de actualizar tu suscripción.</text>
+    <rect x="68" y="318" width="148" height="28" rx="14" fill="#f1eef8"/>
+    <text x="142" y="337" fill="#514b66" font-size="10" font-weight="700" text-anchor="middle">Solo demostración</text>
+    <rect x="430" y="88" width="340" height="276" rx="16" fill="#fff7ed" stroke="#efcfaa" stroke-width="2"/>
+    <text x="456" y="129" fill="#80510e" font-size="12" font-weight="700">MÉTODOS DE COBRO</text>
+    <rect x="456" y="153" width="288" height="52" rx="9" fill="#fff" stroke="#efcfaa"/>
+    <text x="476" y="184" fill="#49445a" font-size="12">Datos de cobro · no configurados</text>
+    <text x="456" y="244" fill="#625d70" font-size="11">Los campos disponibles dependen del</text>
+    <text x="456" y="265" fill="#625d70" font-size="11">país, la moneda y el tipo de perfil.</text>
+    <rect x="456" y="300" width="188" height="38" rx="8" fill="#fff" stroke="#d9d5e5"/>
+    <text x="550" y="324" fill="#3b2d86" font-size="11" font-weight="700" text-anchor="middle">Revisar métodos</text>
+    <rect x="818" y="88" width="340" height="276" rx="16" fill="#eef7f1" stroke="#c8e3d1" stroke-width="2"/>
+    <text x="844" y="129" fill="#276749" font-size="12" font-weight="700">TRANSFERENCIAS</text>
+    <text x="844" y="178" fill="#241b57" font-size="15" font-weight="700">Operaciones disponibles</text>
+    <rect x="844" y="202" width="288" height="48" rx="8" fill="#fff" stroke="#c8e3d1"/>
+    <text x="864" y="231" fill="#625d70" font-size="11">Sin operaciones en el ejemplo</text>
+    <text x="844" y="286" fill="#625d70" font-size="11">Consulta el estado desde tu cuenta.</text>
+  </g>
+  <text x="42" y="430" fill="#6c6680" font-family="Arial,sans-serif" font-size="11">No se ingresaron datos financieros ni se realizaron pagos.</text>
+</svg>

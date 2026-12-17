@@ -130,6 +130,7 @@ const modernCleanBrands: StyleBrand[] = [
 ];
 
 export const modernCleanStyle: LandingStyle = {
+  defaultImageStyle: 'realistic',
   id: 'modern-clean',
   name: 'Modern Clean',
   description: 'Minimalismo moderno: fondo claro, tipografía sans, mucho aire y CTA limpio.',

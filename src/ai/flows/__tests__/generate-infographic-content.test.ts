@@ -199,4 +199,88 @@ describe('generateInfographicContent (Genkit + Auditoría de créditos)', () => 
       }),
     ).rejects.toThrow('SALDO_INSUFICIENTE');
   });
+
+  it('conserva landingUrl en las escenas aunque la IA devuelva su propio landingUrl en la 2da+ pieza', async () => {
+    generateWithAuditingMock.mockResolvedValue({
+      text: JSON.stringify({
+        hook: 'Pieza 2 de validación social',
+        caption: 'Mirá cómo funciona nuestro método.',
+        scenes: [
+          {
+            archetype: 'stat_impact',
+            durationSec: 6,
+            hook: 'Pieza 2 de validación social',
+            landingUrl: 'https://otro-dominio-alucinado.example/x',
+            statValue: '+210%',
+            statNumericEnd: 210,
+            statDonutPercent: 84,
+            statSeries: [25, 45, 70, 95],
+            cta: 'Sumate ahora',
+          },
+        ],
+      }),
+    });
+
+    const out = await generateInfographicContent({
+      courseTitle: 'Develando la Pasión',
+      funnelPhase: 'Validación Social',
+      landingContext: 'Programa completo sobre propósito laboral',
+      landingUrl: 'https://fastoria.com.ar/v/wLbAZoeRufJurbT7npk7',
+      sceneCount: 1,
+      language: 'es-AR',
+      tutorId: 'tutor-1',
+      tutorRole: 'mentor',
+    });
+
+    expect(out.scenes[0].landingUrl).toBe('https://fastoria.com.ar/v/wLbAZoeRufJurbT7npk7');
+    expect(out.caption).toContain('https://fastoria.com.ar/v/wLbAZoeRufJurbT7npk7');
+  });
+
+  it('permite regenerar una única escena intermedia preservando storyContext, role body sin CTA y landingUrl', async () => {
+    generateWithAuditingMock.mockResolvedValue({
+      text: JSON.stringify({
+        hook: 'Comparativa real del método',
+        caption: 'Accedé al sistema.',
+        scenes: [
+          {
+            archetype: 'comparison_table',
+            durationSec: 6,
+            hook: 'Comparativa real del método',
+            tableHeaders: ['Área', 'Sin guía', 'Con método'],
+            tableRows: [
+              { metric: 'Foco', leftValue: 'Disperso', rightValue: 'Claro' },
+              { metric: 'Ritmo', leftValue: 'Lento', rightValue: 'Constante' },
+            ],
+            cta: 'Este CTA no debe quedar en body',
+          },
+        ],
+      }),
+    });
+
+    const out = await generateInfographicContent({
+      courseTitle: 'Develando la Pasión',
+      archetype: 'comparison_table',
+      sceneArchetypes: ['comparison_table'],
+      sceneRole: 'body',
+      sceneIndex: 2,
+      sceneTotal: 3,
+      storyContext: 'Escena 1/3 (hook): "Por qué te estancás"\nEscena 3/3 (cta): "Entrá al programa"',
+      landingContext: 'Landing oficial de Develando la Pasión',
+      landingUrl: 'https://fastoria.com.ar/v/wLbAZoeRufJurbT7npk7',
+      sceneCount: 1,
+      language: 'es-AR',
+      tutorId: 'tutor-1',
+      tutorRole: 'mentor',
+    });
+
+    expect(out.scenes).toHaveLength(1);
+    expect(out.scenes[0].sceneRole).toBe('body');
+    expect(out.scenes[0].sceneIndex).toBe(2);
+    expect(out.scenes[0].sceneTotal).toBe(3);
+    expect(out.scenes[0].cta).toBe('');
+    expect(out.scenes[0].landingUrl).toBe('https://fastoria.com.ar/v/wLbAZoeRufJurbT7npk7');
+    const [genOpts] = generateWithAuditingMock.mock.calls[0];
+    expect(genOpts.prompt).toContain('Escena 1/3 (hook)');
+    expect(genOpts.prompt).toContain('https://fastoria.com.ar/v/wLbAZoeRufJurbT7npk7');
+  });
 });

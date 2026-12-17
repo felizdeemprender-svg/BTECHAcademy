@@ -11,6 +11,7 @@ import {
   removeCampaign,
   setCampaignAutoPilot,
   updateCampaignStrategy,
+  updateCampaignTitle,
 } from '../update-campaign';
 
 const strategy = {
@@ -103,5 +104,26 @@ describe('setCampaignAutoPilot / removeCampaign', () => {
     const b = await removeCampaign(repo, 'x');
     if (isErr(a)) expect(a.error.code).toBe('NOT_FOUND');
     if (isErr(b)) expect(b.error.code).toBe('NOT_FOUND');
+  });
+});
+
+describe('updateCampaignTitle', () => {
+  it('actualiza el título haciendo trim cuando la campaña existe', async () => {
+    const repo = new FakeRepo([campaign()]);
+    const res = await updateCampaignTitle(repo, { id: 'c1', title: '  Lanzamiento Octubre  ' });
+    expect(isOk(res)).toBe(true);
+    expect(repo.updates).toEqual([{ id: 'c1', patch: { title: 'Lanzamiento Octubre' } }]);
+  });
+
+  it('id o título vacío → VALIDATION, inexistente → NOT_FOUND', async () => {
+    const repo = new FakeRepo([campaign()]);
+    const emptyId = await updateCampaignTitle(repo, { id: ' ', title: 'Nuevo título' });
+    const emptyTitle = await updateCampaignTitle(repo, { id: 'c1', title: '   ' });
+    const missing = await updateCampaignTitle(repo, { id: 'inexistente', title: 'Nuevo título' });
+
+    if (isErr(emptyId)) expect(emptyId.error.code).toBe('VALIDATION');
+    if (isErr(emptyTitle)) expect(emptyTitle.error.code).toBe('VALIDATION');
+    if (isErr(missing)) expect(missing.error.code).toBe('NOT_FOUND');
+    expect(repo.updates).toHaveLength(0);
   });
 });

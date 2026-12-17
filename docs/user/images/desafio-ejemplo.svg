@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="560" viewBox="0 0 1200 560" role="img" aria-labelledby="title desc">
+  <title id="title">Ejemplo simulado de un desafío de mentoría</title>
+  <desc id="desc">Título, consigna, criterios de evaluación y modo de asignación ficticios. No se asignó a alumnos.</desc>
+  <rect width="1200" height="560" rx="24" fill="#f7f5fc"/>
+  <text x="42" y="48" fill="#241b57" font-family="Arial,sans-serif" font-size="24" font-weight="700">Gestión de Desafíos · ejemplo de formulario</text>
+  <rect x="42" y="76" width="1116" height="432" rx="20" fill="#fff" stroke="#d9d3ef" stroke-width="2"/>
+  <g font-family="Arial,sans-serif">
+    <text x="72" y="118" fill="#3b2d86" font-size="13" font-weight="700">NUEVO DESAFÍO · DATOS DE DEMOSTRACIÓN</text>
+    <text x="72" y="158" fill="#514b66" font-size="13" font-weight="700">Título del Desafío</text>
+    <rect x="72" y="170" width="500" height="44" rx="8" fill="#fff" stroke="#d9d5e5"/>
+    <text x="88" y="198" fill="#29243b" font-size="14">Presenta tu propuesta en 60 segundos</text>
+    <text x="72" y="246" fill="#514b66" font-size="13" font-weight="700">Consigna Pedagógica</text>
+    <rect x="72" y="258" width="500" height="90" rx="8" fill="#fff" stroke="#d9d5e5"/>
+    <text x="88" y="284" fill="#29243b" font-size="13">Graba o escribe una explicación breve.</text>
+    <text x="88" y="307" fill="#29243b" font-size="13">Describe a quién ayudas, qué problema</text>
+    <text x="88" y="330" fill="#29243b" font-size="13">resuelves y cuál es el siguiente paso.</text>
+    <text x="72" y="386" fill="#514b66" font-size="13" font-weight="700">Criterios de Evaluación IA</text>
+    <rect x="72" y="398" width="500" height="52" rx="8" fill="#f8f6ff" stroke="#d9d3ef"/>
+    <text x="88" y="420" fill="#625d70" font-size="12">Claridad · enfoque en el cliente · llamada a la acción</text>
+    <text x="88" y="439" fill="#625d70" font-size="11">Adjunto PDF requerido: No</text>
+    <text x="616" y="158" fill="#514b66" font-size="13" font-weight="700">Modo de asignación</text>
+    <rect x="616" y="170" width="230" height="54" rx="10" fill="#f7f5fc" stroke="#3b2d86" stroke-width="2"/>
+    <text x="731" y="203" text-anchor="middle" fill="#241b57" font-size="13" font-weight="700">Por curso ✓</text>
+    <rect x="862" y="170" width="252" height="54" rx="10" fill="#fff" stroke="#d9d5e5"/>
+    <text x="988" y="203" text-anchor="middle" fill="#625d70" font-size="13">Global</text>
+    <text x="616" y="260" fill="#514b66" font-size="13" font-weight="700">Curso seleccionado</text>
+    <rect x="616" y="272" width="498" height="48" rx="8" fill="#fff" stroke="#d9d5e5"/>
+    <text x="634" y="302" fill="#29243b" font-size="13">Curso Demo: Comunicación que vende</text>
+    <text x="616" y="356" fill="#514b66" font-size="13" font-weight="700">Selección de alumnos</text>
+    <rect x="616" y="368" width="498" height="52" rx="8" fill="#f8f6ff" stroke="#e0dce9"/>
+    <text x="634" y="390" fill="#625d70" font-size="12">Ejemplo: elegir destinatarios desde la lista.</text>
+    <text x="634" y="408" fill="#625d70" font-size="11">No se seleccionaron alumnos ni se envió el desafío.</text>
+    <rect x="616" y="438" width="498" height="42" rx="8" fill="#d9d5e5"/>
+    <text x="865" y="465" text-anchor="middle" fill="#6c6680" font-size="12" font-weight="700">Asignar Desafío · no pulsado</text>
+  </g>
+  <text x="42" y="535" fill="#6c6680" font-family="Arial,sans-serif" font-size="12">Todos los nombres y criterios son ficticios. El desafío no se creó ni se asignó.</text>
+</svg>

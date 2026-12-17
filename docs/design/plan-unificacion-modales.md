@@ -1,7 +1,7 @@
 # Plan de Unificación Visual y Log de Look & Feel
 
-Estado: **Lote 1 + Bloque D (D.1 y D.2) + Infografías Animadas con Brands DTCG y Estilos Visuales**  
-Última actualización: 2026-12-10
+Estado: **Lote 1 + Bloque D (D.1 y D.2) + Infografías Animadas + Acabado de Imagen IA configurable por estilo y ADN**  
+Última actualización: 2026-12-17
 
 ---
 
@@ -46,6 +46,11 @@ Estado: **Lote 1 + Bloque D (D.1 y D.2) + Infografías Animadas con Brands DTCG 
 - Soporte adaptativo multi-formato para los 4 formatos de salida (`9:16` 1080×1920, `4:5` 1080×1350, `1:1` 1080×1080 con grillas cuadradas y `16:9` 1920×1080 panorámico en 2 columnas) en `InfographicFrame` / `InfographicContentShell`, los 7 arquetipos, preview de Paso 4, `InfographicPieceStylePanel`, `SocialLivePreview`, `TemplateEditor` y Fastoria Desktop (`infographic-capturer.ts` + `local-pipeline.ts`).
 - Evolución a arquitectura de pieza continua: Paso 4 dedicado de **Infografías Animadas** en `src/app/marketing/build/page.tsx` (1 estilo único + Brands del tutor leídos desde `profile.profile.brands` y `profile.profile.branding.logoUrl` + Reels continuos de 1 a 5 escenas con roles `hook -> body -> cta` + preview vivo), panel global por pieza `InfographicPieceStylePanel` (estilo, Brand, logo y fondo compartido para todas las escenas) y regeneración automática con IA al cambiar de variante respetando el hilo narrativo.
 
+### Acabado de imagen IA compartido para campañas, estilos e infografías
+- Extraídas las cuatro opciones de acabado a `src/domain/images/image-style.ts` y `src/components/images/ImageStyleSelector.tsx`; el selector común `ImageEditor` y los paneles de infografía comparten las mismas opciones.
+- Los estilos de landing guardan `defaultImageStyle`; cada manifiesto ADN admite `default_image_style`. La campaña hereda el valor sugerido, permite cambiarlo en el paso de identidad y conserva un selector independiente para afinar infografías.
+- El acabado elegido se transmite al generador de prompts y al worker de imágenes. La dirección del ADN conserva su paleta y atmósfera sin forzar fotografía cuando se eligió ilustración, 3D o editorial.
+
 ---
 
 ## Próximos pasos potenciales
@@ -53,6 +58,9 @@ Estado: **Lote 1 + Bloque D (D.1 y D.2) + Infografías Animadas con Brands DTCG 
 ### D.3 Home comercial (opcional — validar dirección visual con producto antes de tocar)
 1. `src/app/page.tsx` (16 ocurrencias residuales)
 2. `src/components/landing/FastoriaPricing.tsx` (10 ocurrencias residuales)
+
+### Evolución opcional de presets visuales
+- Evaluar si cada Brand dentro de un estilo necesita su propio acabado de imagen, además del valor predeterminado compartido por estilo.
 
 ### Cola larga de micro-ajustes residuales
 - Resto de archivos secundarios con 1–4 ocurrencias aisladas de `transition-all` o radios legacy en componentes de baja frecuencia (atender oportunistamente al tocar cada módulo).

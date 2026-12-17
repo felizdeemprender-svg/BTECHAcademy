@@ -55,6 +55,16 @@ describe('Dominio Infografías Animadas (src/domain/infographics/types.ts)', () 
     expect(statSpec.statSeries?.length ?? 0).toBeGreaterThanOrEqual(5);
   });
 
+  it('conserva la URL de landing asociada al contenido regenerado de una infografía', () => {
+    const landingUrl = 'https://fastoria.com.ar/v/landing-1';
+    const parsed = InfographicSceneSpecSchema.parse({
+      ...createDefaultInfographicSpec('hero_spotlight'),
+      landingUrl,
+    });
+
+    expect(parsed.landingUrl).toBe(landingUrl);
+  });
+
   it('codifica y decodifica payloads base64url preservando tabla, imágenes, logo y estilo visual', () => {
     const spec = createDefaultInfographicSpec('comparison_table', {
       hook: 'De diseñar sin rumbo a vender con método',

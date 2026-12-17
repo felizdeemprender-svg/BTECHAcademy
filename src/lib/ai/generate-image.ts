@@ -1,6 +1,12 @@
 import { generateImagePromptFlow } from '@/ai/flows/generate-image-prompt';
 import fs from 'fs';
 import path from 'path';
+import {
+  IMAGE_VISUAL_STYLE_META,
+  resolveImageMoodDirective,
+  resolveImageVisualStyle,
+  type ImageVisualStyle,
+} from '@/domain/images/image-style';
 
 function getAdnVisualDirective(adnId?: string): string {
   if (!adnId) return '';
@@ -25,13 +31,27 @@ export async function generateImage(params: {
   role?: string;
   aspectRatio?: '1:1' | '9:16' | '16:9';
   adnId?: string;
+  imageStyle?: ImageVisualStyle;
 }): Promise<string> {
-  const { prompt, keywords, courseTitle, contextHint, engine, channel, uid, role, aspectRatio, adnId } = params;
+  const {
+    prompt,
+    keywords,
+    courseTitle,
+    contextHint,
+    engine,
+    channel,
+    uid,
+    role,
+    aspectRatio,
+    adnId,
+    imageStyle: requestedImageStyle,
+  } = params;
+  const imageStyle = resolveImageVisualStyle(requestedImageStyle);
   const finalKeywords = keywords || courseTitle || 'education, learning';
   const hasCustomPrompt = typeof prompt === 'string' && prompt.trim().length > 0;
   let finalPrompt = hasCustomPrompt
     ? prompt.trim()
-    : `Editorial photography representing "${courseTitle || finalKeywords}", natural cinematic lighting, shallow depth of field`;
+    : `${IMAGE_VISUAL_STYLE_META[imageStyle].promptHint} representing "${courseTitle || finalKeywords}"`;
 
   if (!hasCustomPrompt && (keywords || contextHint || courseTitle)) {
     try {
@@ -40,6 +60,7 @@ export async function generateImage(params: {
         contextHint: contextHint || '',
         courseTitle: courseTitle || keywords || '',
         channel: channel || 'video',
+        imageStyle,
         uid: uid,
         role: role
       });
@@ -51,10 +72,13 @@ export async function generateImage(params: {
   const apiKey = process.env.GOOGLE_GENAI_API_KEY;
   if (!apiKey) throw new Error('No GOOGLE_GENAI_API_KEY');
 
-  const adnDirective = getAdnVisualDirective(adnId);
-  const directiveSuffix = adnDirective ? `. Visual Style: ${adnDirective}` : '';
+  const adnDirective = resolveImageMoodDirective(getAdnVisualDirective(adnId), imageStyle);
+  const imageStyleHint = IMAGE_VISUAL_STYLE_META[imageStyle].promptHint;
+  const directiveSuffix = adnDirective
+    ? ` ADN mood, palette and lighting: ${adnDirective}. Keep the selected image medium as the priority.`
+    : '';
 
-  const promptPremium = `${finalPrompt.trim()}${directiveSuffix}. Professional photography, cinematic lighting, no text, no words. Aspect Ratio: ${aspectRatio || '1:1'}.`;
+  const promptPremium = `${finalPrompt.trim()}. Image medium: ${imageStyleHint}.${directiveSuffix} No text, words, letters or watermarks. Aspect Ratio: ${aspectRatio || '1:1'}.`;
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image:generateContent?key=${apiKey}`;
 
   const reqBody = {

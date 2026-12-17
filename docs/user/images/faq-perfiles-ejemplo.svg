@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="420" viewBox="0 0 1000 420" role="img" aria-labelledby="title desc">
+  <title id="title">Ejemplo visual para seleccionar varios perfiles</title>
+  <desc id="desc">Dos perfiles ficticios se combinan con una descripción en el público objetivo.</desc>
+  <rect width="1000" height="420" rx="22" fill="#f7f5fc"/>
+  <text x="36" y="48" fill="#241b57" font-family="Arial,sans-serif" font-size="22" font-weight="700">¿Puedo elegir varios perfiles?</text>
+  <g font-family="Arial,sans-serif">
+    <rect x="36" y="82" width="280" height="96" rx="13" fill="#f0edf8" stroke="#3b2d86" stroke-width="2"/>
+    <rect x="58" y="105" width="20" height="20" rx="4" fill="#3b2d86"/>
+    <path d="m62 115 5 5 8-10" fill="none" stroke="#fff" stroke-width="2"/>
+    <text x="92" y="116" fill="#241b57" font-size="13" font-weight="700">Emprendedores</text>
+    <text x="92" y="143" fill="#625d70" font-size="11">Perfil seleccionado</text>
+    <rect x="342" y="82" width="280" height="96" rx="13" fill="#f0edf8" stroke="#3b2d86" stroke-width="2"/>
+    <rect x="364" y="105" width="20" height="20" rx="4" fill="#3b2d86"/>
+    <path d="m368 115 5 5 8-10" fill="none" stroke="#fff" stroke-width="2"/>
+    <text x="398" y="116" fill="#241b57" font-size="13" font-weight="700">Profesionales freelance</text>
+    <text x="398" y="143" fill="#625d70" font-size="11">Perfil seleccionado</text>
+    <path d="M658 130h50" stroke="#8a8495" stroke-width="2"/>
+    <path d="m699 122 9 8-9 8" fill="none" stroke="#8a8495" stroke-width="2"/>
+    <rect x="730" y="82" width="234" height="96" rx="13" fill="#eef7f1" stroke="#c8e3d1" stroke-width="2"/>
+    <text x="847" y="116" fill="#276749" font-size="13" font-weight="700" text-anchor="middle">Público combinado</text>
+    <text x="847" y="143" fill="#625d70" font-size="11" text-anchor="middle">Perfiles + descripción</text>
+    <rect x="36" y="211" width="928" height="116" rx="13" fill="#fff" stroke="#d9d3ef"/>
+    <text x="60" y="244" fill="#3b2d86" font-size="11" font-weight="700">PÚBLICO OBJETIVO</text>
+    <text x="60" y="276" fill="#49445a" font-size="12">Profesionales independientes que quieren comunicar mejor su propuesta</text>
+    <text x="60" y="299" fill="#49445a" font-size="12">y atraer clientes. · descripción ficticia</text>
+  </g>
+  <text x="36" y="372" fill="#6c6680" font-family="Arial,sans-serif" font-size="11">Revisa el texto final antes de generar la estrategia.</text>
+</svg>

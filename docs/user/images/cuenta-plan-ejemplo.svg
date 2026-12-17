@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="540" viewBox="0 0 1200 540" role="img" aria-labelledby="title desc">
+  <title id="title">Ejemplo simulado de cuenta y plan</title>
+  <desc id="desc">Resumen ficticio de perfil, capacidad del plan y métodos de cobro.</desc>
+  <rect width="1200" height="540" rx="24" fill="#f7f5fc"/>
+  <text x="42" y="50" fill="#241b57" font-family="Arial,sans-serif" font-size="24" font-weight="700">Gestión de Cuenta · resumen de ejemplo</text>
+  <rect x="42" y="78" width="1116" height="420" rx="18" fill="#fff" stroke="#d9d3ef" stroke-width="2"/>
+  <g font-family="Arial,sans-serif">
+    <rect x="72" y="112" width="340" height="330" rx="14" fill="#f7f5fc" stroke="#e0dce9"/>
+    <circle cx="242" cy="167" r="38" fill="#eeeaf8"/>
+    <text x="242" y="175" fill="#3b2d86" font-size="20" font-weight="700" text-anchor="middle">TD</text>
+    <text x="242" y="229" fill="#241b57" font-size="17" font-weight="700" text-anchor="middle">Tutor Demo</text>
+    <text x="242" y="255" fill="#625d70" font-size="12" text-anchor="middle">tutor.demo@example.test</text>
+    <rect x="110" y="287" width="264" height="42" rx="9" fill="#fff" stroke="#d9d5e5"/>
+    <text x="130" y="314" fill="#3b2d86" font-size="12">Mi Perfil</text>
+    <rect x="110" y="341" width="264" height="42" rx="9" fill="#fff" stroke="#d9d5e5"/>
+    <text x="130" y="368" fill="#3b2d86" font-size="12">Avatares de Marca</text>
+    <rect x="450" y="112" width="678" height="150" rx="14" fill="#f8f6ff" stroke="#ded8ed"/>
+    <text x="478" y="149" fill="#3b2d86" font-size="12" font-weight="700">MI PLAN Y FACTURACIÓN</text>
+    <text x="478" y="187" fill="#241b57" font-size="19" font-weight="700">Plan Demo</text>
+    <text x="478" y="216" fill="#625d70" font-size="12">Capacidad de ejemplo · consulta los límites de tu cuenta.</text>
+    <rect x="450" y="286" width="324" height="156" rx="14" fill="#fff7ed" stroke="#efcfaa"/>
+    <text x="474" y="322" fill="#80510e" font-size="12" font-weight="700">MÉTODOS DE COBRO</text>
+    <text x="474" y="359" fill="#49445a" font-size="13">Configura los datos disponibles</text>
+    <text x="474" y="390" fill="#6c6680" font-size="11">No se ingresaron datos financieros</text>
+    <rect x="798" y="286" width="330" height="156" rx="14" fill="#eef7f1" stroke="#c8e3d1"/>
+    <text x="822" y="322" fill="#276749" font-size="12" font-weight="700">TRANSFERENCIAS</text>
+    <text x="822" y="359" fill="#49445a" font-size="13">Consulta las operaciones disponibles</text>
+    <text x="822" y="390" fill="#6c6680" font-size="11">Vista ilustrativa · sin transacciones reales</text>
+  </g>
+</svg>

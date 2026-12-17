@@ -130,6 +130,7 @@ const luxurySerifBrands: StyleBrand[] = [
 ];
 
 export const luxurySerifStyle: LandingStyle = {
+  defaultImageStyle: 'editorial',
   id: 'luxury-serif',
   name: 'Luxury Serif',
   description: 'Lujo editorial: tipografía serif display, oro y crema, aire de alta gama.',

@@ -59,6 +59,11 @@ import {
   resolveDefaultReelSequence,
   resolveInfographicBrandFromSystem,
 } from '@/domain/infographics/types';
+import { ImageStyleSelector } from '@/components/images/ImageStyleSelector';
+import {
+  resolveImageVisualStyle,
+  type ImageVisualStyle,
+} from '@/domain/images/image-style';
 import { getLandingStyle, LANDING_STYLES } from '@/lib/landing-styles';
 import { InfographicStage } from '@/components/infographics/InfographicStage';
 import type { CoordinationOutput } from '@/ai/flows/generate-coordination-plan';
@@ -76,6 +81,20 @@ import { format } from 'date-fns';
 import { Palette, Eye } from 'lucide-react';
 import { SocialLivePreview } from '@/app/marketing/pages/build/components/SocialLivePreview';
 import { getSystemVideoPalettes, SYSTEM_SUGGESTED_BRANDS, VideoBrandPalette, cleanCssColor } from '@/lib/video/brand-palettes';
+import {
+  composeTargetAudience,
+  toggleAudienceSegment,
+  type AudienceSegment,
+} from '@/lib/marketing/audience-segments';
+import {
+  getCampaignSocialSlotKey,
+  getCampaignProductionMarker,
+  isCampaignInfographicPiece,
+  resolveCampaignPieceFormat,
+  resolveCampaignSocialAssetType,
+  resolveCampaignSocialProductionModes,
+} from '@/lib/marketing/campaign-piece-format';
+import { filterCampaignSelectableLandings } from '@/lib/marketing/campaign-landing-options';
 import { ADN_CATALOG, ADN_FALLBACK_IMAGES } from './constants';
 
 /* ─────────────────── Constants ─────────────────── */
@@ -156,10 +175,12 @@ function OrchestratorContent() {
   const [infographicBrandName, setInfographicBrandName] = useState<string>('');
   const [infographicReelScenes, setInfographicReelScenes] = useState<number>(3);
   const [infographicImageStyle, setInfographicImageStyle] = useState<InfographicImageStyle>('realistic');
+  const [campaignImageStyle, setCampaignImageStyle] = useState<ImageVisualStyle>('realistic');
   const [previewInfoVariant, setPreviewInfoVariant] = useState<InfographicArchetype>('hero_spotlight');
   const [previewInfoAspect, setPreviewInfoAspect] = useState<InfographicAspectRatio>('9:16');
   const [previewInfoStageIdx, setPreviewInfoStageIdx] = useState<number>(0);
-  const [strategicSegments, setStrategicSegments] = useState(STRATEGIC_SEGMENTS);
+  const [strategicSegments, setStrategicSegments] = useState<AudienceSegment[]>(STRATEGIC_SEGMENTS);
+  const [selectedAudienceSegmentIds, setSelectedAudienceSegmentIds] = useState<string[]>([]);
   const [isGeneratingSegments, setIsGeneratingSegments] = useState(false);
   /* ── State: Step 3 — Identidad Visual, ADN y Marcas ── */
   const [masterAdns, setMasterAdns] = useState<Record<string, any>>({});
@@ -193,17 +214,20 @@ function OrchestratorContent() {
   });
 
   const courses = useMemo(() => {
-    if (!rawPages) return [];
-    // Mostrar SOLAMENTE las Landings V2 puras ('landing_page' y 'funnel')
-    // Excluir 'campaign_pack' (V1 legacy) y 'campaign_videos' (videos generados)
-    return [...rawPages]
-      .filter((p: any) => (p.type === 'landing_page' || p.type === 'funnel') && !p.referidoId)
-      .sort((a: any, b: any) => (a.title || '').localeCompare(b.title || ''));
+    return filterCampaignSelectableLandings(rawPages as any[]);
   }, [rawPages]);
 
   const selectedCourse = useMemo(() => {
     return courses?.find((c: any) => c.id === selectedCourseId);
   }, [courses, selectedCourseId]);
+  const combinedTargetAudience = useMemo(
+    () => composeTargetAudience(targetAudience, strategicSegments, selectedAudienceSegmentIds),
+    [targetAudience, strategicSegments, selectedAudienceSegmentIds],
+  );
+
+  useEffect(() => {
+    setSelectedAudienceSegmentIds([]);
+  }, [selectedCourseId]);
 
   /* ── Auto-fill when course is selected ── */
   useEffect(() => {
@@ -213,8 +237,10 @@ function OrchestratorContent() {
       if (selectedCourse.language) {
         setLanguage(selectedCourse.language as SupportedLanguage);
       }
-      if ((selectedCourse as any).styleId && LANDING_STYLES.some((st) => st.id === (selectedCourse as any).styleId)) {
-        setInfographicStyleId((selectedCourse as any).styleId);
+      const courseStyle = LANDING_STYLES.find((st) => st.id === (selectedCourse as any).styleId);
+      if (courseStyle) {
+        setInfographicStyleId(courseStyle.id);
+        setInfographicImageStyle(courseStyle.defaultImageStyle || 'realistic');
       }
       
       // Auto-generar segmentos estratégicos con IA
@@ -291,6 +317,15 @@ function OrchestratorContent() {
 
   const activeAdn = useMemo(() => {
     return masterAdns[selectedAdnId] || ADN_CATALOG.find(a => a.id === selectedAdnId) || null;
+  }, [masterAdns, selectedAdnId]);
+
+  useEffect(() => {
+    const defaultImageStyle = resolveImageVisualStyle(
+      masterAdns[selectedAdnId]?.default_image_style ||
+        ADN_CATALOG.find((item) => item.id === selectedAdnId)?.defaultImageStyle,
+    );
+    setCampaignImageStyle(defaultImageStyle);
+    setInfographicImageStyle(defaultImageStyle);
   }, [masterAdns, selectedAdnId]);
 
   const handleSelectPalette = (palette: VideoBrandPalette) => {
@@ -452,7 +487,7 @@ function OrchestratorContent() {
     if (coordinationPlan) {
       setCoordinationPlan(null);
     }
-  }, [videosPerPlatform, campaignTitle, strategy, duration, targetAudience]);
+  }, [videosPerPlatform, campaignTitle, strategy, duration, combinedTargetAudience]);
 
   /* ── Step 2: Generate coordination plan ── */
   const handleGeneratePlan = async () => {
@@ -465,7 +500,7 @@ function OrchestratorContent() {
         campaignTitle,
         strategyType: strategy,
         durationDays: duration,
-        targetAudience: targetAudience || 'Audiencia General',
+        targetAudience: combinedTargetAudience || 'Audiencia General',
         activePlatforms,
         availableVideos
       }, await getToken());
@@ -505,29 +540,24 @@ function OrchestratorContent() {
       let skeletonCounter = 0;
       let infographicCounter = 0;
       const usedInfographicVariants = new Set<string>();
-      const videoSkeletons = coordinationPlan.timeline.flatMap((event, idx) => {
-        if (!event.socialSchedule) return [];
+      const productionModesBySlot = resolveCampaignSocialProductionModes(
+        coordinationPlan.timeline,
+        infographicsMode,
+      );
+      const videoSkeletons = coordinationPlan.timeline.flatMap((event, eventIndex) => {
+        if (!event.channels?.includes('Social') || !event.socialSchedule) return [];
         return Object.entries(event.socialSchedule).flatMap(([platform, scheduleData]) => {
           const posts = Array.isArray(scheduleData) ? scheduleData : [scheduleData];
           return posts.map((post, postIndex) => {
             const currentPieceIdx = skeletonCounter++;
             const autoVoiceForPiece = resolveDefaultVoiceForLanguage(language, currentPieceIdx);
-            const formatLow = (post.format || '').toLowerCase();
-            let assetType = 'story';
-            if (platform === 'youtube') assetType = 'landscape';
-            else if (platform === 'linkedin') assetType = (formatLow === 'document' || formatLow === 'carousel') ? 'carousel' : 'square';
-            else if (formatLow === 'carousel') assetType = 'carousel';
-            else if (formatLow === 'feed' || formatLow === 'post') assetType = 'portrait_post';
-
-            const supportsInfographic =
-              assetType === 'story' || assetType === 'short_video' || assetType === 'portrait_post';
-            const explicitMode = (post as any).productionMode as 'video' | 'infographic' | undefined;
-            const useInfographic =
-              supportsInfographic &&
-              (explicitMode
-                ? explicitMode === 'infographic'
-                : infographicsMode === 'priority' ||
-                  (infographicsMode === 'auto' && currentPieceIdx % 2 === 1));
+            const assetType = resolveCampaignSocialAssetType(platform, post.format);
+            const productionMarker = getCampaignProductionMarker(
+              productionModesBySlot[getCampaignSocialSlotKey(eventIndex, platform, postIndex)] || 'video',
+            );
+            const useInfographic = productionMarker.productionMode === 'infographic';
+            const pieceFormat = resolveCampaignPieceFormat(post.format, useInfographic);
+            const formatLow = pieceFormat.toLowerCase();
             let autoArchetype: ReturnType<typeof resolveDefaultArchetypeForPhase> | undefined = undefined;
             if (useInfographic) {
               const infoIdx = infographicCounter++;
@@ -566,6 +596,7 @@ function OrchestratorContent() {
 
             return {
               platform: platform,
+              productionMode: productionMarker.productionMode,
               type: assetType,
               language: language,
               adnId: selectedAdnId,
@@ -579,7 +610,7 @@ function OrchestratorContent() {
               funnelPhase: event.phase,
               funnelDay: event.day,
               funnelAction: event.action,
-              format: post.format,
+              format: pieceFormat,
               videoName: post.videoName,
               time: post.time,
               ...(useInfographic && sampleImageUrl ? { productImageUrl: sampleImageUrl } : {}),
@@ -592,6 +623,7 @@ function OrchestratorContent() {
               },
               production_notes: {
                 ...(useInfographic ? {} : { adnId: selectedAdnId }),
+                image_style: campaignImageStyle,
                 paletteId: selectedPaletteId,
                 brandColors: {
                   primary: brandPrimary,
@@ -602,7 +634,7 @@ function OrchestratorContent() {
                 enable_tts: !useInfographic,
                 voice_id: autoVoiceForPiece,
                 language: language,
-                video_engine: useInfographic ? 'infographic' : 'ffmpeg',
+                video_engine: productionMarker.videoEngine,
                 ...(autoArchetype
                   ? {
                       infographic_archetype: autoArchetype,
@@ -622,6 +654,12 @@ function OrchestratorContent() {
           });
         });
       });
+      const infographicCount = videoSkeletons.filter(isCampaignInfographicPiece).length;
+      if (infographicsMode !== 'off' && infographicCount === 0) {
+        throw new Error(
+          'El cronograma no produjo ninguna pieza infográfica. Revisá que haya publicaciones sociales compatibles y que no estén marcadas como Video.',
+        );
+      }
 
       // Guardar la estrategia en la colección de campañas (publishCampaign)
       const publishRes = await publishCampaign({
@@ -654,7 +692,7 @@ function OrchestratorContent() {
           campaignId: realCampaignId, // Enviamos el ID correcto de la campaña
           assets: { socials: videoSkeletons, language: language },
           videosPerPlatform,
-          targetAudience,
+          targetAudience: combinedTargetAudience,
           campaignMission,
           coordinationPlan: {
             ...coordinationPlan,
@@ -669,7 +707,10 @@ function OrchestratorContent() {
         console.warn('Draft-videos trigger warning:', await autoRes.text());
       }
 
-      toast({ title: 'Producción Iniciada', description: 'Los guiones están en producción y podrás revisar los borradores en breve.' });
+      toast({
+        title: 'Producción Iniciada',
+        description: `${infographicCount} ${infographicCount === 1 ? 'infografía' : 'infografías'} y ${videoSkeletons.length - infographicCount} ${videoSkeletons.length - infographicCount === 1 ? 'video' : 'videos'} en producción.`,
+      });
       router.push('/marketing/campaigns');
     } catch (e) {
       toast({ variant: 'destructive', title: 'Error al iniciar producción', description: e instanceof Error ? e.message : undefined });
@@ -777,9 +818,26 @@ function OrchestratorContent() {
                               <div className={cn("w-3.5 h-3.5 rounded-full flex-shrink-0 border-2 transition-[background-color,border-color] duration-150 ease-out", selectedCourseId === c.id ? "border-primary bg-primary" : "border-muted-foreground/30 bg-transparent")} />
                               <span className="font-bold text-sm truncate">{c.title}</span>
                             </div>
-                            <Badge variant="outline" className="text-[10px] h-5 py-0 flex-shrink-0">
-                              {c.type === 'funnel' ? 'Funnel' : 'Landing Page'}
-                            </Badge>
+                            <div className="flex items-center gap-1.5 flex-shrink-0">
+                              <Badge
+                                variant="outline"
+                                className={cn(
+                                  'text-[10px] h-5 py-0 capitalize',
+                                  c.effectiveStatus === 'activa'
+                                    ? 'border-success/40 text-success bg-success/10'
+                                    : 'text-muted-foreground',
+                                )}
+                              >
+                                {c.effectiveStatus === 'activa'
+                                  ? 'Activa'
+                                  : c.effectiveStatus === 'programada'
+                                    ? 'Programada'
+                                    : 'Pendiente'}
+                              </Badge>
+                              <Badge variant="outline" className="text-[10px] h-5 py-0">
+                                {c.type === 'funnel' ? 'Funnel' : 'Landing Page'}
+                              </Badge>
+                            </div>
                           </div>
                         ))}
                       </div>
@@ -791,10 +849,13 @@ function OrchestratorContent() {
                 <div className="space-y-2">
                   <Label className="text-[10px] font-black uppercase text-muted-foreground ml-1">Público Objetivo</Label>
                   <Textarea
-                    value={targetAudience}
-                    onChange={e => setTargetAudience(e.target.value)}
+                    value={combinedTargetAudience}
+                    onChange={e => {
+                      setTargetAudience(e.target.value);
+                      setSelectedAudienceSegmentIds([]);
+                    }}
                     placeholder="Ej: Emprendedores digitales principiantes que quieren escalar su negocio..."
-                    className="h-20 rounded-xl bg-secondary/10 border-border/50 px-4 py-3 text-sm font-medium"
+                    className="min-h-28 rounded-xl bg-secondary/10 border-border/50 px-4 py-3 text-sm font-medium"
                   />
                   {/* Quick audience chips */}
                   <div className="flex flex-wrap gap-2 mt-2 min-h-[28px] items-center">
@@ -803,18 +864,36 @@ function OrchestratorContent() {
                         <Loader2 className="h-3 w-3 animate-spin" /> Analizando perfiles ideales...
                       </span>
                     ) : (
-                      strategicSegments.slice(0, 6).map(seg => (
-                        <Badge
-                          key={seg.id}
-                          variant="secondary"
-                          className="cursor-pointer hover:bg-primary hover:text-white transition-colors h-7 px-3 rounded-lg text-[9px] font-bold"
-                          onClick={() => setTargetAudience(seg.label + ': ' + seg.desc)}
-                        >
-                          {seg.label}
-                        </Badge>
-                      ))
+                      strategicSegments.slice(0, 6).map(seg => {
+                        const selected = selectedAudienceSegmentIds.includes(seg.id);
+                        return (
+                          <button
+                            key={seg.id}
+                            type="button"
+                            aria-pressed={selected}
+                            className={cn(
+                              'h-7 px-3 rounded-lg border text-[9px] font-bold transition-colors',
+                              selected
+                                ? 'border-primary bg-primary text-primary-foreground'
+                                : 'border-border bg-secondary text-secondary-foreground hover:bg-primary hover:text-primary-foreground',
+                            )}
+                            onClick={() =>
+                              setSelectedAudienceSegmentIds((current) =>
+                                toggleAudienceSegment(current, seg.id),
+                              )
+                            }
+                          >
+                            {seg.label}
+                          </button>
+                        );
+                      })
                     )}
                   </div>
+                  {!isGeneratingSegments && (
+                    <p className="text-[10px] text-muted-foreground">
+                      Puedes seleccionar uno o varios perfiles; se combinarán con la descripción del público.
+                    </p>
+                  )}
                 </div>
 
                 {/* Campaign Mission */}
@@ -1070,7 +1149,7 @@ function OrchestratorContent() {
                   <Palette className="h-5 w-5 text-primary" /> 3. Identidad Visual, ADN y Modismo
                 </CardTitle>
                 <CardDescription>
-                  Configura el estilo cinematográfico rector, la paleta de colores y el dialecto cultural que usarán todos los guiones y videos de tu campaña.
+                  Configura el ADN visual, el acabado de las imágenes, la paleta de colores y el dialecto de tu campaña.
                 </CardDescription>
               </CardHeader>
               <CardContent className="p-8 space-y-8">
@@ -1123,6 +1202,22 @@ function OrchestratorContent() {
                             </div>
                           );
                         })}
+                      </div>
+                      <div className="space-y-2 border-t border-border/60 pt-4">
+                        <Label className="text-[10px] font-black uppercase text-muted-foreground">
+                          Estilo predeterminado para imágenes de campaña
+                        </Label>
+                        <ImageStyleSelector
+                          value={campaignImageStyle}
+                          onValueChange={(value) => {
+                            setCampaignImageStyle(value);
+                            setInfographicImageStyle(value);
+                          }}
+                          className="w-full"
+                        />
+                        <p className="text-[10px] text-muted-foreground">
+                          Parte del acabado sugerido por el ADN seleccionado. Podés cambiarlo para esta campaña.
+                        </p>
                       </div>
                     </div>
 
@@ -1520,7 +1615,10 @@ function OrchestratorContent() {
                                   <button
                                     key={st.id}
                                     type="button"
-                                    onClick={() => setInfographicStyleId(st.id)}
+                                    onClick={() => {
+                                      setInfographicStyleId(st.id);
+                                      setInfographicImageStyle(st.defaultImageStyle || campaignImageStyle);
+                                    }}
                                     className={cn(
                                       'p-2.5 rounded-lg border text-left transition-colors cursor-pointer space-y-1.5',
                                       isChosen ? 'border-primary bg-primary/10' : 'border-border bg-card hover:border-primary/40',

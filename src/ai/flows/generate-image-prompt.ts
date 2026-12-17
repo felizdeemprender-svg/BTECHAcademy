@@ -1,11 +1,17 @@
 import { ai } from '../genkit';
 import { z } from 'zod';
+import {
+  IMAGE_VISUAL_STYLE_META,
+  ImageVisualStyleSchema,
+  resolveImageVisualStyle,
+} from '@/domain/images/image-style';
 
 export const generateImagePromptInputSchema = z.object({
   keywords: z.string().optional(),
   contextHint: z.string().optional(),
   courseTitle: z.string().optional(),
   channel: z.string().optional(),
+  imageStyle: ImageVisualStyleSchema.optional(),
   uid: z.string().optional(),
   role: z.string().optional()
 });
@@ -15,7 +21,15 @@ export const generateImagePromptFlow = ai.defineFlow({
   inputSchema: generateImagePromptInputSchema,
   outputSchema: z.string(),
 }, async (input: any) => {
-  const { keywords = '', contextHint = '', courseTitle = '', channel = 'video' } = input;
+  const {
+    keywords = '',
+    contextHint = '',
+    courseTitle = '',
+    channel = 'video',
+    imageStyle: requestedImageStyle,
+  } = input;
+  const imageStyle = resolveImageVisualStyle(requestedImageStyle);
+  const imageStyleHint = IMAGE_VISUAL_STYLE_META[imageStyle].promptHint;
 
   const isHorizontal = channel === 'landing' || channel === 'thumbnails';
   const formatContext = channel === 'thumbnails'
@@ -29,6 +43,7 @@ export const generateImagePromptFlow = ai.defineFlow({
     Your task is to create a HIGH-QUALITY image generation prompt in ENGLISH.
 
     ${formatContext}
+    REQUIRED IMAGE MEDIUM: ${imageStyleHint}. The selected medium takes priority over photographic language in other visual directions.
 
     PRIORITY ORDER FOR THE IMAGE CONCEPT:
     1. FIRST PRIORITY — Subject matter & authentic aesthetic:
@@ -37,7 +52,7 @@ export const generateImagePromptFlow = ai.defineFlow({
          * If holistic, spiritual, wellness, psychology, or personal growth: warm, organic, sensory, natural textures, serene or soulful mood, golden hour or soft natural light. NEVER use sterile corporate offices or suits.
          * If technology, engineering, coding, or electronics: authentic hardware, glowing circuits, modern lab or maker setup, crisp cinematic lighting.
          * If arts, crafts, gastronomy, or practical trades: hands-on action, rich tactile materials, artisan workshop, close-up detail.
-         * If business, marketing, or leadership: editorial contemporary portrait or dynamic creative studio, avoiding generic stock-photo clichés.
+         * If business, marketing, or leadership: a contemporary portrait or dynamic creative studio, avoiding generic stock clichés.
     
     2. SECOND PRIORITY — Description, script, or emotional context:
        - Context / Script: "${keywords || 'N/A'}"
@@ -46,7 +61,7 @@ export const generateImagePromptFlow = ai.defineFlow({
     STRICT RULES:
     1. Write ONLY the final English prompt. No greetings, no explanations, no quotation marks.
     2. DO NOT default to corporate office scenes, business suits, or generic boardrooms unless the topic is strictly corporate finance.
-    3. Include specific details on subject, environment, lighting, color palette, and camera framing (e.g. shallow depth of field, editorial photography).
+    3. Include specific details on subject, environment, lighting, color palette, and composition. Match the required image medium and avoid photography language for non-photographic styles.
     4. ABSOLUTELY NO text, no words, no letters, no typography, no watermarks in the image.
     5. Keep it under 55 words.
 

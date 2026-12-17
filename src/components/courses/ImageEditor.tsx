@@ -21,6 +21,11 @@ import {
 import Image from 'next/image';
 import { useAuth } from '@/components/auth-context';
 import { cn } from '@/lib/utils';
+import { ImageStyleSelector } from '@/components/images/ImageStyleSelector';
+import {
+  resolveImageVisualStyle,
+  type ImageVisualStyle,
+} from '@/domain/images/image-style';
 
 interface ImageEditorProps {
   url: string;
@@ -38,6 +43,9 @@ interface ImageEditorProps {
   onPromptChange?: (prompt: string) => void;
   adnId?: string;
   styleId?: string;
+  imageStyle?: ImageVisualStyle;
+  onImageStyleChange?: (style: ImageVisualStyle) => void;
+  showImageStyleSelector?: boolean;
 }
 
 export function ImageEditor({ 
@@ -55,7 +63,10 @@ export function ImageEditor({
   promptValue,
   onPromptChange,
   adnId,
-  styleId
+  styleId,
+  imageStyle: imageStyleProp = 'realistic',
+  onImageStyleChange,
+  showImageStyleSelector = true,
 }: ImageEditorProps) {
   const { profile } = useAuth();
   const { storage } = useFirebase();
@@ -64,6 +75,7 @@ export function ImageEditor({
   const [suggestingPrompt, setSuggestingPrompt] = useState(false);
   const [showPromptEditor, setShowPromptEditor] = useState(false);
   const [customPrompt, setCustomPrompt] = useState(promptValue || '');
+  const [imageStyle, setImageStyle] = useState<ImageVisualStyle>(resolveImageVisualStyle(imageStyleProp));
   const [imgError, setImgError] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
@@ -77,6 +89,10 @@ export function ImageEditor({
       setCustomPrompt(promptValue);
     }
   }, [promptValue]);
+
+  useEffect(() => {
+    setImageStyle(resolveImageVisualStyle(imageStyleProp));
+  }, [imageStyleProp]);
 
   const baseStorageFolder = storageFolder || `courses/${courseId}/${channel}`;
 
@@ -118,7 +134,8 @@ export function ImageEditor({
           uid: profile?.uid,
           role: profile?.role,
           adnId,
-          styleId
+          styleId,
+          imageStyle,
         }),
       });
       const data = await res.json();
@@ -153,7 +170,8 @@ export function ImageEditor({
           uid: profile?.uid,
           role: profile?.role,
           adnId,
-          styleId
+          styleId,
+          imageStyle,
         }),
       });
 
@@ -324,6 +342,19 @@ export function ImageEditor({
               Generar Imagen con este Prompt
             </Button>
           </div>
+        </div>
+      )}
+      {showImageStyleSelector && (
+        <div className="flex items-center justify-between gap-3">
+          <Label className="text-xs font-medium text-muted-foreground">Estilo de imagen IA</Label>
+          <ImageStyleSelector
+            value={imageStyle}
+            onValueChange={(nextStyle) => {
+              setImageStyle(nextStyle);
+              onImageStyleChange?.(nextStyle);
+            }}
+            className="h-9 w-[220px] text-xs"
+          />
         </div>
       )}
       {generatingAi && (

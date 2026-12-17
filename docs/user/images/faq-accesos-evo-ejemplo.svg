@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="420" viewBox="0 0 1000 420" role="img" aria-labelledby="title desc">
+  <title id="title">Comprobación visual de acceso a Evo y automatizaciones</title>
+  <desc id="desc">Lista de roles, permisos y titular de empresa para revisar cuando una opción no aparece.</desc>
+  <rect width="1000" height="420" rx="22" fill="#f7f5fc"/>
+  <text x="36" y="48" fill="#241b57" font-family="Arial,sans-serif" font-size="22" font-weight="700">¿Por qué no puedo abrir Evo o Automatizaciones?</text>
+  <g font-family="Arial,sans-serif">
+    <rect x="36" y="86" width="928" height="226" rx="15" fill="#fff" stroke="#d9d3ef" stroke-width="2"/>
+    <circle cx="80" cy="135" r="18" fill="#eeeaf8"/><text x="80" y="141" fill="#3b2d86" font-size="12" font-weight="700" text-anchor="middle">1</text>
+    <text x="116" y="140" fill="#241b57" font-size="13" font-weight="700">Confirma tu rol</text>
+    <text x="380" y="140" fill="#625d70" font-size="11">Tutor, mentor o administrador</text>
+    <circle cx="80" cy="190" r="18" fill="#eef7f1"/><text x="80" y="196" fill="#276749" font-size="12" font-weight="700" text-anchor="middle">2</text>
+    <text x="116" y="195" fill="#241b57" font-size="13" font-weight="700">Revisa el permiso</text>
+    <text x="380" y="195" fill="#625d70" font-size="11">automations_access para automatizaciones</text>
+    <circle cx="80" cy="245" r="18" fill="#fff7ed"/><text x="80" y="251" fill="#9a5b0a" font-size="12" font-weight="700" text-anchor="middle">3</text>
+    <text x="116" y="250" fill="#241b57" font-size="13" font-weight="700">Consulta al titular</text>
+    <text x="380" y="250" fill="#625d70" font-size="11">La empresa administra algunas opciones delegadas</text>
+    <rect x="36" y="338" width="928" height="38" rx="10" fill="#f1eef8"/>
+    <text x="58" y="362" fill="#514b66" font-size="11">No compartas contraseñas para solicitar acceso. Pide que revisen tus permisos.</text>
+  </g>
+</svg>

@@ -25,6 +25,8 @@ import {
   resolveInfographicBrandFromSystem,
   resolveNarrativeRolesForSequence,
 } from '@/domain/infographics/types';
+import type { InfographicArchetype } from '@/domain/infographics/types';
+import type { InfographicSceneArchetypeOverride } from '@/lib/marketing/infographic-reel';
 
 interface SceneNarrativeEditorProps {
   asset: any;
@@ -38,7 +40,13 @@ interface SceneNarrativeEditorProps {
   updateAsset: (channel: 'socials', variantIdx: number, field: string, value: any, subIndex?: number) => void;
   onPersistSocial?: (patch: Record<string, any>) => void;
   isGeneratingBreakdown: string | null;
-  onGenerateBreakdown: (variant: any, index: number, channel: 'socials') => void;
+  onGenerateBreakdown: (
+    variant: any,
+    index: number,
+    channel: 'socials',
+    selectedLandingIndex?: number,
+    sceneArchetypeOverride?: InfographicSceneArchetypeOverride,
+  ) => void | Promise<void>;
 }
 
 /**
@@ -342,12 +350,24 @@ export function SceneNarrativeEditor({
                   funnelPhase={s.phase || s.marketingName}
                   language={s.language || s.production_notes?.language || 'es-AR'}
                   landingUrl={landingUrl}
+                  landingContext={[course?.title, course?.subtitle, course?.description].filter(Boolean).join(' — ')}
+                  targetAudience={course?.targetAudience}
                   mentorUrl={mentorUrl}
                   usePieceLevelStyle={isInfographicEngine}
                   sceneRole={effectiveRole}
                   sceneIndex={i + 1}
                   sceneTotal={items.length}
                   storyContext={siblingStoryContext}
+                  onRegeneratePiece={
+                    isInfographicEngine
+                      ? (archetype: InfographicArchetype) =>
+                          onGenerateBreakdown(s, sIdx, 'socials', -1, {
+                            sceneIndex: i + 1,
+                            archetype,
+                          })
+                      : undefined
+                  }
+                  isPieceGenerating={isInfographicEngine && isGeneratingThis}
                   lockedCampaignStyleId={lockedCampaignStyleId}
                   onPieceCopyGenerated={({ hook, caption }) => {
                     if (hook) updateAsset('socials', sIdx, 'hook', hook);

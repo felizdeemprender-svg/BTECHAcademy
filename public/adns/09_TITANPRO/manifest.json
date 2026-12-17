@@ -13,5 +13,6 @@
       "loudnorm"
     ]
   },
-  "visual_directive": "Monumental high-end commercial advertising, bold architectural scale, dramatic low-angle power lighting, crisp premium finish"
+  "visual_directive": "Monumental high-end commercial advertising, bold architectural scale, dramatic low-angle power lighting, crisp premium finish",
+  "default_image_style": "3d"
 }

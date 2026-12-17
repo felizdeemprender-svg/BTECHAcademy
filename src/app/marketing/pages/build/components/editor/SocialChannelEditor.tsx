@@ -70,6 +70,7 @@ import {
   resolveInfographicBrandFromSystem,
   resolveNarrativeRolesForSequence,
 } from '@/domain/infographics/types';
+import type { InfographicSceneArchetypeOverride } from '@/lib/marketing/infographic-reel';
 import { getLandingStyle, LANDING_STYLES } from '@/lib/landing-styles';
 import { isFastoriaDesktopAvailable } from '@/lib/desktop/desktop-bridge';
 import {
@@ -97,7 +98,13 @@ interface SocialChannelEditorProps {
   renderedVideos: Record<number, string | null>;
   jobProgress: Record<number, { progress: number; stage: string }>;
   isGeneratingBreakdown: string | null;
-  handleGenerateBreakdown: (variant: any, index: number, channel: 'emails' | 'socials' | 'ads', selectedLandingIndex?: number) => Promise<void>;
+  handleGenerateBreakdown: (
+    variant: any,
+    index: number,
+    channel: 'emails' | 'socials' | 'ads',
+    selectedLandingIndex?: number,
+    sceneArchetypeOverride?: InfographicSceneArchetypeOverride,
+  ) => Promise<void>;
   handleGenerateVideo: (s: any, sIdx: number) => Promise<void>;
   handleBatchGenerateLocal?: (includeAlreadyRendered?: boolean) => Promise<void>;
   batchLocalProgress?: { current: number; total: number; currentName: string } | null;

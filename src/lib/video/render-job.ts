@@ -5,6 +5,11 @@ import os from 'os';
 import { uploadToDrive, getOrCreateFolder } from '@/lib/drive-utils';
 import { renderFullVideo, EngineRequest, EngineSlice } from '@/lib/video/engine';
 import { adminDb } from '@/firebase/admin';
+import {
+  buildCampaignStorageObjectPath,
+  resolveCampaignStorageFolderNames,
+  sanitizeCampaignFolderName,
+} from '@/lib/video/campaign-storage-path';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // TIPOS
@@ -40,6 +45,7 @@ export interface RenderRequest {
   platform?: string;
   marketingName?: string;
   campaignTitle?: string;
+  funnelDay?: number | string;
   isSmokeTest?: boolean;
   salesPageId?: string;
   // datos del tutor para cobro y tracking
@@ -334,8 +340,13 @@ export async function runRenderJob(jobId: string, body: RenderRequest) {
     // ── PASO 5: Subir a Google Drive / Firebase Storage ─────────────────────
     await updateJob(jobId, { progress: 80, stage: 'Subiendo video a Google Drive...' });
 
-    const safeBaseName = (marketingName || 'EvoAssetV2').replace(/[\\/:*?"<>|]/g, '_');
-    const safeCampaignName = (body.campaignTitle || 'Campañas').replace(/[\\/:*?"<>|]/g, '_');
+    const safeBaseName = sanitizeCampaignFolderName(marketingName, 'EvoAssetV2');
+    const storageFolders = resolveCampaignStorageFolderNames(
+      body.campaignTitle,
+      body.funnelDay,
+      marketingName,
+      body.platform,
+    );
     let resultPayload: Record<string, any> = {};
 
     if (typeof renderResult === 'string') {
@@ -346,10 +357,12 @@ export async function runRenderJob(jobId: string, body: RenderRequest) {
       if (googleToken) {
         console.log(`>>> [DEBUG DRIVE] Google Token presente. Iniciando subida a Drive...`);
         try {
-          const rootFolderId = await getOrCreateFolder(googleToken, 'fastoria');
-          const staticCampanasFolderId = await getOrCreateFolder(googleToken, 'Campañas', rootFolderId);
-          const campaignFolderId = await getOrCreateFolder(googleToken, safeCampaignName, staticCampanasFolderId);
-          const pieceFolderId = await getOrCreateFolder(googleToken, safeBaseName, campaignFolderId);
+          const rootFolderId = await getOrCreateFolder(googleToken, storageFolders.site);
+          const staticCampanasFolderId = await getOrCreateFolder(googleToken, storageFolders.campaigns, rootFolderId);
+          const campaignFolderId = await getOrCreateFolder(googleToken, storageFolders.campaign, staticCampanasFolderId);
+          const platformFolderId = await getOrCreateFolder(googleToken, storageFolders.platform, campaignFolderId);
+          const dayFolderId = await getOrCreateFolder(googleToken, storageFolders.day, platformFolderId);
+          const pieceFolderId = await getOrCreateFolder(googleToken, storageFolders.scene, dayFolderId);
           
           const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
           const mainFile = await uploadToDrive(renderResult, googleToken, `${safeBaseName}_${timestamp}.mp4`, 'video/mp4', pieceFolderId);
@@ -371,7 +384,10 @@ export async function runRenderJob(jobId: string, body: RenderRequest) {
         console.log(`>>> [DEBUG STORAGE] Subiendo video a Firebase Storage...`);
         try {
           const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-          const storageDestination = `videos/${jobId}/${safeBaseName}_${timestamp}.mp4`;
+          const storageDestination = buildCampaignStorageObjectPath(
+            storageFolders,
+            `${safeBaseName}_${timestamp}.mp4`,
+          );
           const storageUrl = await uploadToFirebaseStorage(renderResult, storageDestination);
           driveLink = storageUrl;
           downloadUrl = storageUrl;
@@ -397,10 +413,12 @@ export async function runRenderJob(jobId: string, body: RenderRequest) {
 
       if (googleToken) {
         try {
-          rootFolderId = await getOrCreateFolder(googleToken, 'fastoria');
-          const staticCampanasFolderId = await getOrCreateFolder(googleToken, 'Campañas', rootFolderId);
-          const campaignFolderId = await getOrCreateFolder(googleToken, safeCampaignName, staticCampanasFolderId);
-          pieceFolderId = await getOrCreateFolder(googleToken, safeBaseName, campaignFolderId);
+          const rootFolderId = await getOrCreateFolder(googleToken, storageFolders.site);
+          const staticCampanasFolderId = await getOrCreateFolder(googleToken, storageFolders.campaigns, rootFolderId);
+          const campaignFolderId = await getOrCreateFolder(googleToken, storageFolders.campaign, staticCampanasFolderId);
+          const platformFolderId = await getOrCreateFolder(googleToken, storageFolders.platform, campaignFolderId);
+          const dayFolderId = await getOrCreateFolder(googleToken, storageFolders.day, platformFolderId);
+          pieceFolderId = await getOrCreateFolder(googleToken, storageFolders.scene, dayFolderId);
         } catch (e) {
           console.warn('[GoogleDrive] Falló estructuración de carpetas para slices:', e);
         }
@@ -426,7 +444,10 @@ export async function runRenderJob(jobId: string, body: RenderRequest) {
 
         if (!isSliceDrive) {
           try {
-            const storageDestination = `videos/${jobId}/slices/${safeBaseName}_Slice_${sIdx + 1}_${slice.segment}.mp4`;
+            const storageDestination = buildCampaignStorageObjectPath(
+              storageFolders,
+              `${safeBaseName}_Slice_${sIdx + 1}_${slice.segment}.mp4`,
+            );
             sliceLink = await uploadToFirebaseStorage(slice.path, storageDestination);
             sliceDriveId = storageDestination;
           } catch (storageErr: any) {

@@ -17,5 +17,6 @@
       "unsharp"
     ]
   },
-  "visual_directive": "Minimalist Scandinavian aesthetic, neutral muted palette, honest documentary photojournalism, natural diffused window light, unpretentious calm"
+  "visual_directive": "Minimalist Scandinavian aesthetic, neutral muted palette, honest documentary photojournalism, natural diffused window light, unpretentious calm",
+  "default_image_style": "editorial"
 }

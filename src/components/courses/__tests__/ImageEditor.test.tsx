@@ -37,6 +37,7 @@ describe('ImageEditor (selector común de imágenes)', () => {
     );
 
     expect(html).toContain('Imagen del Pilar 01');
+    expect(html).toContain('Estilo de imagen IA');
     expect(html).toContain('https://cdn.example.com/pillar-1.jpg');
     expect(html).toContain('Descargar imagen a tu computadora');
     expect(html).toContain('Configurar y editar el prompt visual de IA');

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-labelledby="title desc">
+  <title id="title">Mapa de lectura del manual</title>
+  <desc id="desc">Ruta visual desde el acceso y navegación hasta cursos, marketing, configuración y ayuda.</desc>
+  <rect width="1200" height="420" rx="24" fill="#f7f5fc"/>
+  <text x="42" y="52" fill="#241b57" font-family="Arial,sans-serif" font-size="24" font-weight="700">Mapa de lectura</text>
+  <text x="42" y="80" fill="#6c6680" font-family="Arial,sans-serif" font-size="12">Sigue la ruta completa o abre directamente el apartado que necesitas.</text>
+  <g font-family="Arial,sans-serif">
+    <rect x="42" y="112" width="248" height="92" rx="14" fill="#eeeaf8" stroke="#d9d3ef" stroke-width="2"/>
+    <text x="66" y="148" fill="#3b2d86" font-size="12" font-weight="700">EMPEZAR</text>
+    <text x="66" y="177" fill="#241b57" font-size="13">Introducción · acceso · menú</text>
+    <path d="M296 158h42" stroke="#8a8495" stroke-width="2"/><path d="m329 150 9 8-9 8" fill="none" stroke="#8a8495" stroke-width="2"/>
+    <rect x="348" y="112" width="248" height="92" rx="14" fill="#eef7f1" stroke="#c8e3d1" stroke-width="2"/>
+    <text x="372" y="148" fill="#276749" font-size="12" font-weight="700">ENSEÑAR Y ACOMPAÑAR</text>
+    <text x="372" y="177" fill="#241b57" font-size="13">Cursos · alumnos · mentorías</text>
+    <path d="M602 158h42" stroke="#8a8495" stroke-width="2"/><path d="m635 150 9 8-9 8" fill="none" stroke="#8a8495" stroke-width="2"/>
+    <rect x="654" y="112" width="248" height="92" rx="14" fill="#fff7ed" stroke="#efcfaa" stroke-width="2"/>
+    <text x="678" y="148" fill="#9a5b0a" font-size="12" font-weight="700">PROMOCIONAR</text>
+    <text x="678" y="177" fill="#241b57" font-size="13">Landings · campañas</text>
+    <path d="M908 158h42" stroke="#8a8495" stroke-width="2"/><path d="m941 150 9 8-9 8" fill="none" stroke="#8a8495" stroke-width="2"/>
+    <rect x="960" y="112" width="198" height="92" rx="14" fill="#f1eef8" stroke="#ded8ed" stroke-width="2"/>
+    <text x="984" y="148" fill="#514b66" font-size="12" font-weight="700">CONFIGURAR</text>
+    <text x="984" y="177" fill="#241b57" font-size="13">Evo · cuenta</text>
+    <rect x="42" y="240" width="520" height="92" rx="14" fill="#fff" stroke="#d9d3ef" stroke-width="2"/>
+    <text x="66" y="276" fill="#3b2d86" font-size="12" font-weight="700">RESOLVER DUDAS</text>
+    <text x="66" y="305" fill="#241b57" font-size="13">Solución de problemas · preguntas frecuentes</text>
+    <rect x="586" y="240" width="572" height="92" rx="14" fill="#fff" stroke="#d9d3ef" stroke-width="2"/>
+    <text x="610" y="276" fill="#3b2d86" font-size="12" font-weight="700">CONSULTAR</text>
+    <text x="610" y="305" fill="#241b57" font-size="13">Glosario de términos y nombres de la plataforma</text>
+  </g>
+</svg>

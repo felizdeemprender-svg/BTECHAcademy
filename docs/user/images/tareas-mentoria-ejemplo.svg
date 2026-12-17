@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="560" viewBox="0 0 1200 560" role="img" aria-labelledby="title desc">
+  <title id="title">Ejemplo simulado de asignación y revisión de tareas</title>
+  <desc id="desc">Tarea ficticia de mentoría con instrucciones, fecha y estados de avance.</desc>
+  <rect width="1200" height="560" rx="24" fill="#f7f5fc"/>
+  <text x="42" y="50" fill="#241b57" font-family="Arial,sans-serif" font-size="24" font-weight="700">Mentorías · tareas del grupo Demo</text>
+  <rect x="42" y="78" width="1116" height="430" rx="18" fill="#fff" stroke="#d9d3ef" stroke-width="2"/>
+  <g font-family="Arial,sans-serif">
+    <text x="72" y="122" fill="#3b2d86" font-size="13" font-weight="700">TAREA ASIGNADA</text>
+    <text x="72" y="158" fill="#241b57" font-size="18" font-weight="700">Define tu propuesta de valor</text>
+    <text x="72" y="185" fill="#625d70" font-size="13">Describe a quién ayudas, qué problema resuelves y cuál es el resultado.</text>
+    <text x="72" y="230" fill="#514b66" font-size="12" font-weight="700">FECHA DE ENTREGA</text>
+    <rect x="72" y="244" width="230" height="40" rx="8" fill="#fff" stroke="#d9d5e5"/>
+    <text x="91" y="270" fill="#29243b" font-size="13">31/03/2027</text>
+    <text x="342" y="230" fill="#514b66" font-size="12" font-weight="700">ASIGNACIÓN</text>
+    <rect x="342" y="244" width="280" height="40" rx="8" fill="#f7f5fc" stroke="#d9d5e5"/>
+    <text x="361" y="270" fill="#29243b" font-size="13">Grupo Demo · 6 alumnos</text>
+    <rect x="72" y="318" width="1056" height="42" rx="8" fill="#f0edf8"/>
+    <text x="92" y="345" fill="#3b2d86" font-size="12" font-weight="700">ALUMNO</text>
+    <text x="550" y="345" fill="#3b2d86" font-size="12" font-weight="700">ESTADO</text>
+    <text x="808" y="345" fill="#3b2d86" font-size="12" font-weight="700">RESPUESTA</text>
+    <text x="92" y="393" fill="#241b57" font-size="13">Sofía Demo</text>
+    <rect x="550" y="371" width="132" height="28" rx="14" fill="#eef7f1"/>
+    <text x="572" y="390" fill="#276749" font-size="11" font-weight="700">Completada</text>
+    <text x="808" y="391" fill="#3b2d86" font-size="12">Revisar respuesta</text>
+    <line x1="72" y1="414" x2="1128" y2="414" stroke="#e7e3ef"/>
+    <text x="92" y="453" fill="#241b57" font-size="13">Mateo Demo</text>
+    <rect x="550" y="431" width="132" height="28" rx="14" fill="#fff7ed"/>
+    <text x="572" y="450" fill="#9a5b0a" font-size="11" font-weight="700">En progreso</text>
+    <text x="808" y="451" fill="#8a8495" font-size="12">Aún sin respuesta</text>
+  </g>
+  <text x="72" y="488" fill="#6c6680" font-family="Arial,sans-serif" font-size="11">Datos ficticios. La tarea no se asignó a alumnos.</text>
+</svg>

@@ -146,6 +146,7 @@ const techB2bBrands: StyleBrand[] = [
 ];
 
 export const techB2bStyle: LandingStyle = {
+  defaultImageStyle: '3d',
   id: 'tech-b2b',
   name: 'Tech B2B',
   description: 'B2B SaaS técnico: cifras, screenshots y lenguaje de producto para decisiones racionales.',

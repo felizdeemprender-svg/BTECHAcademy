@@ -17,5 +17,6 @@
       "unsharp"
     ]
   },
-  "visual_directive": "Warm natural sunlight filtering in, earthy serene organic tones, peaceful contemplative atmosphere, mindful holistic textures, soft daylight, cinematic 35mm film"
+  "visual_directive": "Warm natural sunlight filtering in, earthy serene organic tones, peaceful contemplative atmosphere, mindful holistic textures, soft daylight, cinematic 35mm film",
+  "default_image_style": "editorial"
 }

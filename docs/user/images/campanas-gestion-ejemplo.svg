@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="560" viewBox="0 0 1200 560" role="img" aria-labelledby="title desc">
+  <title id="title">Ejemplo simulado de revisión de campañas</title>
+  <desc id="desc">Campaña ficticia con estado, cronograma, fábrica de contenidos y métricas de ejemplo.</desc>
+  <rect width="1200" height="560" rx="24" fill="#f7f5fc"/>
+  <text x="42" y="50" fill="#241b57" font-family="Arial,sans-serif" font-size="24" font-weight="700">Mis Campañas · seguimiento de una campaña Demo</text>
+  <rect x="42" y="78" width="1116" height="430" rx="18" fill="#fff" stroke="#d9d3ef" stroke-width="2"/>
+  <g font-family="Arial,sans-serif">
+    <text x="72" y="121" fill="#241b57" font-size="18" font-weight="700">Lanzamiento Demo: Comunicación que vende</text>
+    <rect x="72" y="141" width="148" height="30" rx="15" fill="#fff7ed"/>
+    <text x="95" y="161" fill="#9a5b0a" font-size="11" font-weight="700">En despliegue</text>
+    <text x="72" y="207" fill="#625d70" font-size="12">Landing Demo · 7 días · Instagram y LinkedIn</text>
+    <rect x="72" y="229" width="1056" height="82" rx="12" fill="#f8f6ff" stroke="#e0dce9"/>
+    <text x="96" y="260" fill="#3b2d86" font-size="12" font-weight="700">CRONOGRAMA</text>
+    <text x="96" y="286" fill="#49445a" font-size="13">Día 1 · Concientización</text>
+    <text x="384" y="286" fill="#49445a" font-size="13">Día 4 · Autoridad</text>
+    <text x="668" y="286" fill="#49445a" font-size="13">Día 7 · Conversión</text>
+    <rect x="72" y="335" width="320" height="74" rx="10" fill="#fff" stroke="#d9d3ef"/>
+    <text x="92" y="365" fill="#241b57" font-size="13" font-weight="700">Fábrica de Contenidos</text>
+    <text x="92" y="389" fill="#625d70" font-size="11">Revisar guiones y escenas</text>
+    <rect x="414" y="335" width="320" height="74" rx="10" fill="#fff" stroke="#d9d3ef"/>
+    <text x="434" y="365" fill="#241b57" font-size="13" font-weight="700">Centro de Mando</text>
+    <text x="434" y="389" fill="#625d70" font-size="11">Consultar el estado de producción</text>
+    <rect x="756" y="335" width="372" height="74" rx="10" fill="#fff" stroke="#d9d3ef"/>
+    <text x="776" y="365" fill="#241b57" font-size="13" font-weight="700">Track de Campañas</text>
+    <text x="776" y="389" fill="#625d70" font-size="11">Revisar métricas disponibles</text>
+    <text x="72" y="458" fill="#6c6680" font-size="11">Vista ilustrativa. No se generaron piezas ni se activó una campaña.</text>
+  </g>
+</svg>

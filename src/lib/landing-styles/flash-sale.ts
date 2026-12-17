@@ -130,6 +130,7 @@ const flashSaleBrands: StyleBrand[] = [
 ];
 
 export const flashSaleStyle: LandingStyle = {
+  defaultImageStyle: 'cartoon',
   id: 'flash-sale',
   name: 'Flash Sale',
   description: 'Oferta por tiempo limitado. Alto contraste, urgencia visual, CTAs pill con sombra dura y countdown real.',

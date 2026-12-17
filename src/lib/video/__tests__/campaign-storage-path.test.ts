@@ -1,0 +1,56 @@
+import { describe, expect, it } from 'vitest';
+
+import {
+  buildCampaignStorageObjectPath,
+  resolveCampaignDayFolderName,
+  resolveCampaignPlatformFolderName,
+  resolveCampaignStorageFolderNames,
+  sanitizeCampaignFolderName,
+} from '../campaign-storage-path';
+
+describe('campaign video storage path helpers', () => {
+  it('sanitiza nombres de carpeta y aplica fallback a nombres vacíos', () => {
+    expect(sanitizeCampaignFolderName('Lanzamiento / Primavera', 'Campaña')).toBe('Lanzamiento _ Primavera');
+    expect(sanitizeCampaignFolderName('  ', 'Campaña')).toBe('Campaña');
+  });
+
+  it('usa el día del cronograma o lo extrae del nombre de la pieza', () => {
+    expect(resolveCampaignDayFolderName(3, 'Día 1: Awareness')).toBe('Día 3');
+    expect(resolveCampaignDayFolderName(undefined, 'Día 4: Cierre')).toBe('Día 4');
+  });
+
+  it('usa una carpeta de fecha cuando la pieza no tiene día de campaña', () => {
+    expect(resolveCampaignDayFolderName(undefined, 'Video suelto', new Date('2026-12-16T12:00:00.000Z'))).toBe(
+      'Día 2026-12-16',
+    );
+  });
+
+  it('resuelve la carpeta de red social desde platform, marketingName o fallback General', () => {
+    expect(resolveCampaignPlatformFolderName('instagram', 'Pieza')).toBe('Instagram');
+    expect(resolveCampaignPlatformFolderName('tiktok')).toBe('TikTok');
+    expect(resolveCampaignPlatformFolderName('twitter')).toBe('X');
+    expect(resolveCampaignPlatformFolderName(undefined, 'Día 2: Valor (youtube - video)')).toBe('YouTube');
+    expect(resolveCampaignPlatformFolderName(undefined, 'Video sin red')).toBe('General');
+  });
+
+  it('construye la ruta compartida fastoria/Campañas/campaña/red social/día/escena/video', () => {
+    const folders = resolveCampaignStorageFolderNames(
+      'Lanzamiento / Primavera',
+      2,
+      'Día 2: Cierre (instagram - reel)',
+      'instagram',
+    );
+
+    expect(folders).toEqual({
+      site: 'fastoria',
+      campaigns: 'Campañas',
+      campaign: 'Lanzamiento _ Primavera',
+      platform: 'Instagram',
+      day: 'Día 2',
+      scene: 'Escena - Día 2_ Cierre (instagram - reel)',
+    });
+    expect(buildCampaignStorageObjectPath(folders, 'reel-final.mp4')).toBe(
+      'fastoria/Campañas/Lanzamiento _ Primavera/Instagram/Día 2/Escena - Día 2_ Cierre (instagram - reel)/reel-final.mp4',
+    );
+  });
+});

@@ -84,6 +84,7 @@ export interface DesktopRenderPayload {
   platform?: string;
   marketingName: string;
   campaignTitle?: string;
+  funnelDay?: number | string;
   googleToken: string;
   scenes: DesktopSceneInput[];
 }

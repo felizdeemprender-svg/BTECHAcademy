@@ -23,13 +23,13 @@ import {
   InfographicArchetype,
   InfographicAspectRatio,
   InfographicBrandTokens,
-  InfographicImageStyle,
   InfographicSceneRole,
   InfographicSceneSpec,
   resolveInfographicBrandFromSystem,
 } from '@/domain/infographics/types';
 import { getLandingStyle, LANDING_STYLES, type StyleBrand } from '@/lib/landing-styles';
 import { ImageEditor } from '@/components/courses/ImageEditor';
+import { ImageStyleSelector } from '@/components/images/ImageStyleSelector';
 import { useAuth } from '@/components/auth-context';
 import { useToast } from '@/hooks/use-toast';
 
@@ -42,6 +42,8 @@ interface InfographicSceneEditorProps {
   funnelPhase?: string;
   language?: string;
   landingUrl?: string;
+  landingContext?: string;
+  targetAudience?: string;
   mentorUrl?: string;
   /** Cuando true, Estilo/Brand/Logo/Fondo viven en el panel superior único de la pieza. */
   usePieceLevelStyle?: boolean;
@@ -50,6 +52,9 @@ interface InfographicSceneEditorProps {
   sceneTotal?: number;
   /** Resumen de las escenas vecinas para mantener continuidad narrativa al regenerar una escena. */
   storyContext?: string;
+  /** Regenera la secuencia narrativa completa, conservando opcionalmente la variante elegida. */
+  onRegeneratePiece?: (archetype: InfographicArchetype) => void | Promise<void>;
+  isPieceGenerating?: boolean;
   /** Cuando la campaña fijó un único estilo visual, se bloquea o muestra el estilo de campaña. */
   lockedCampaignStyleId?: string | null;
   onChange: (nextSpec: InfographicSceneSpec) => void;
@@ -66,12 +71,16 @@ export function InfographicSceneEditor({
   funnelPhase,
   language = 'es-AR',
   landingUrl,
+  landingContext,
+  targetAudience,
   mentorUrl,
   usePieceLevelStyle = false,
   sceneRole,
   sceneIndex,
   sceneTotal,
   storyContext,
+  onRegeneratePiece,
+  isPieceGenerating = false,
   lockedCampaignStyleId,
   onChange,
   onBrandChange,
@@ -127,6 +136,8 @@ export function InfographicSceneEditor({
           storyContext,
           sceneCount: 1,
           language,
+          ...(targetAudience ? { targetAudience } : {}),
+          ...(landingContext ? { landingContext } : {}),
           ...(landingUrl ? { landingUrl } : {}),
           ...(mentorUrl ? { mentorUrl } : {}),
         }),
@@ -143,6 +154,7 @@ export function InfographicSceneEditor({
           sceneRole: effectiveRole,
           sceneIndex: effectiveTotal > 1 ? effectiveIndex : undefined,
           sceneTotal: effectiveTotal > 1 ? effectiveTotal : undefined,
+          landingUrl: generated.landingUrl || landingUrl || spec.landingUrl,
           backgroundImageUrl: spec.backgroundImageUrl,
           backgroundOverlayOpacity: spec.backgroundOverlayOpacity,
           heroImageUrl: spec.heroImageUrl,
@@ -187,8 +199,11 @@ export function InfographicSceneEditor({
       cta: isIntermediateScene ? '' : spec.cta,
     });
     onChange(fresh);
-    // Regenerar contenido automáticamente con IA para que la nueva variante tenga datos reales y continuidad
-    void regenerateSceneWithAI(nextArch, true);
+    if (onRegeneratePiece && effectiveTotal <= 1) {
+      void onRegeneratePiece(nextArch);
+    } else {
+      void regenerateSceneWithAI(nextArch, true);
+    }
   };
 
   const handleStyleChange = (nextStyleId: string) => {
@@ -214,7 +229,13 @@ export function InfographicSceneEditor({
     onBrandChange(nextBrand);
   };
 
-  const handleAutogenerateAI = () => regenerateSceneWithAI(spec.archetype, false);
+  const handleAutogenerateAI = () => {
+    if (onRegeneratePiece && effectiveTotal <= 1) {
+      void onRegeneratePiece(spec.archetype);
+      return;
+    }
+    void regenerateSceneWithAI(spec.archetype, false);
+  };
 
   const openFullPreview = () => {
     const encoded = encodeInfographicPayload({ spec, brand, aspectRatio });
@@ -292,10 +313,29 @@ export function InfographicSceneEditor({
             <ExternalLink className="h-3.5 w-3.5" />
             Abrir 1080p
           </Button>
-          <Button type="button" size="sm" className="h-8 text-[11px] font-semibold gap-1.5" onClick={handleAutogenerateAI} disabled={isGenerating}>
-            {isGenerating ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
-            {isGenerating ? 'Adaptando con IA...' : 'Redactar escena con IA'}
+          <Button type="button" size="sm" className="h-8 text-[11px] font-semibold gap-1.5" onClick={handleAutogenerateAI} disabled={isGenerating || isPieceGenerating}>
+            {isGenerating || isPieceGenerating ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
+            {isGenerating
+              ? 'Adaptando escena con IA...'
+              : effectiveTotal > 1
+                ? 'Redactar esta escena con IA'
+                : isPieceGenerating
+                  ? 'Regenerando con IA...'
+                  : 'Redactar escena con IA'}
           </Button>
+          {onRegeneratePiece && effectiveTotal > 1 && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="h-8 text-[11px] font-semibold gap-1.5"
+              onClick={() => void onRegeneratePiece(spec.archetype)}
+              disabled={isGenerating || isPieceGenerating}
+            >
+              {isPieceGenerating ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
+              {isPieceGenerating ? 'Regenerando Reel...' : 'Regenerar Reel completo'}
+            </Button>
+          )}
         </div>
       </div>
 
@@ -440,23 +480,11 @@ export function InfographicSceneEditor({
             {usePieceLevelStyle ? 'Imagen Protagonista de esta escena' : 'Imágenes (Fondo y Visual Protagonista)'}
           </Label>
           {!usePieceLevelStyle && (
-          <Select
-            value={spec.imageStyle || 'realistic'}
-            onValueChange={(v) => patch({ imageStyle: v as InfographicImageStyle })}
-          >
-            <SelectTrigger className="h-8 w-[200px] text-[11px] bg-background">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {(Object.entries(INFOGRAPHIC_IMAGE_STYLE_META) as [InfographicImageStyle, { label: string }][]).map(
-                ([key, meta]) => (
-                  <SelectItem key={key} value={key} className="text-xs">
-                    Estilo IA: {meta.label}
-                  </SelectItem>
-                ),
-              )}
-            </SelectContent>
-          </Select>
+            <ImageStyleSelector
+              value={spec.imageStyle || 'realistic'}
+              onValueChange={(imageStyle) => patch({ imageStyle })}
+              className="h-8 w-[200px] text-[11px] bg-background"
+            />
           )}
         </div>
 
@@ -483,6 +511,8 @@ export function InfographicSceneEditor({
               channel="social"
               courseId={courseId}
               courseTitle={courseTitle}
+              imageStyle={spec.imageStyle || 'realistic'}
+              showImageStyleSelector={false}
               keywords={spec.hook}
               description={spec.hook}
               aiPromptHint={`Fondo atmosférico para infografía sobre "${courseTitle || spec.hook}". ${imageStyleMeta.promptHint}. ${brandVisualCue} Evitar texto incrustado y mantener composición limpia para lectura de tipografía encima.`}
@@ -530,6 +560,8 @@ export function InfographicSceneEditor({
                 channel="social"
                 courseId={courseId}
                 courseTitle={courseTitle}
+                imageStyle={spec.imageStyle || 'realistic'}
+                showImageStyleSelector={false}
                 keywords={spec.cardTitle || spec.hook}
                 description={spec.hook}
                 aiPromptHint={`Imagen protagonista principal sobre "${courseTitle || spec.hook}". ${imageStyleMeta.promptHint}. ${brandVisualCue} Integrar iluminación y tonos armónicos con el Brand para acoplarse al logo de la marca.`}

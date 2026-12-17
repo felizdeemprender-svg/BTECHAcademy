@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="560" viewBox="0 0 1200 560" role="img" aria-labelledby="title desc">
+  <title id="title">Ejemplo simulado del panel de inicio</title>
+  <desc id="desc">Panel ficticio con accesos rápidos y actividad académica. Los datos no pertenecen a una cuenta real.</desc>
+  <rect width="1200" height="560" rx="24" fill="#f7f5fc"/>
+  <rect x="36" y="34" width="1128" height="492" rx="20" fill="#fff" stroke="#d9d3ef" stroke-width="2"/>
+  <rect x="36" y="34" width="235" height="492" rx="20" fill="#30256f"/>
+  <text x="66" y="82" fill="#fff" font-family="Arial,sans-serif" font-size="20" font-weight="700">Feliz de Emprender</text>
+  <text x="66" y="132" fill="#d9d3ef" font-family="Arial,sans-serif" font-size="13" font-weight="700">MENÚ PRINCIPAL</text>
+  <g font-family="Arial,sans-serif" font-size="14">
+    <rect x="54" y="151" width="198" height="40" rx="9" fill="#4a3c8d"/>
+    <text x="73" y="177" fill="#fff" font-weight="700">Inicio</text>
+    <text x="73" y="224" fill="#eeeaf8">Cursos</text>
+    <text x="73" y="266" fill="#eeeaf8">Alumnos</text>
+    <text x="73" y="308" fill="#eeeaf8">Mentorías</text>
+    <text x="73" y="350" fill="#eeeaf8">Landings de Venta</text>
+    <text x="73" y="392" fill="#eeeaf8">Mis Campañas</text>
+    <text x="73" y="475" fill="#d9d3ef" font-size="11">Vista ilustrativa · cuenta Demo</text>
+  </g>
+  <g font-family="Arial,sans-serif">
+    <text x="306" y="82" fill="#241b57" font-size="24" font-weight="700">Inicio</text>
+    <text x="306" y="108" fill="#6c6680" font-size="13">Resumen de actividad para una cuenta de tutor</text>
+    <rect x="306" y="137" width="250" height="118" rx="14" fill="#f4f1fb" stroke="#e0dce9"/>
+    <text x="328" y="171" fill="#625d70" font-size="12" font-weight="700">CURSOS ACTIVOS</text>
+    <text x="328" y="218" fill="#3b2d86" font-size="32" font-weight="700">3</text>
+    <rect x="575" y="137" width="250" height="118" rx="14" fill="#fff7ed" stroke="#efcfaa"/>
+    <text x="597" y="171" fill="#80510e" font-size="12" font-weight="700">ALUMNOS</text>
+    <text x="597" y="218" fill="#b45309" font-size="32" font-weight="700">24</text>
+    <rect x="844" y="137" width="282" height="118" rx="14" fill="#eef7f1" stroke="#c8e3d1"/>
+    <text x="866" y="171" fill="#276749" font-size="12" font-weight="700">TAREAS PENDIENTES</text>
+    <text x="866" y="218" fill="#2f855a" font-size="32" font-weight="700">5</text>
+    <rect x="306" y="280" width="820" height="185" rx="14" fill="#fff" stroke="#d9d3ef"/>
+    <text x="330" y="316" fill="#241b57" font-size="15" font-weight="700">Actividad reciente</text>
+    <circle cx="340" cy="354" r="6" fill="#3b2d86"/>
+    <text x="360" y="359" fill="#49445a" font-size="13">Curso Demo · clase revisada</text>
+    <circle cx="340" cy="394" r="6" fill="#d97706"/>
+    <text x="360" y="399" fill="#49445a" font-size="13">Mentoría Demo · próxima sesión: 24/03</text>
+    <circle cx="340" cy="434" r="6" fill="#2f855a"/>
+    <text x="360" y="439" fill="#49445a" font-size="13">Landing Demo · pendiente de revisión</text>
+  </g>
+</svg>

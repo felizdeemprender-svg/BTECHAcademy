@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="540" viewBox="0 0 1200 540" role="img" aria-labelledby="title desc">
+  <title id="title">Guía visual para revisar una campaña sin infografías</title>
+  <desc id="desc">Secuencia de comprobaciones antes de contactar soporte. No ejecuta acciones en la campaña.</desc>
+  <rect width="1200" height="540" rx="24" fill="#f7f5fc"/>
+  <text x="42" y="50" fill="#241b57" font-family="Arial,sans-serif" font-size="24" font-weight="700">Solución de problemas · no aparecen infografías</text>
+  <rect x="42" y="78" width="1116" height="420" rx="18" fill="#fff" stroke="#d9d3ef" stroke-width="2"/>
+  <g font-family="Arial,sans-serif">
+    <rect x="76" y="132" width="218" height="118" rx="14" fill="#f7f5fc" stroke="#d9d3ef"/>
+    <text x="185" y="169" fill="#3b2d86" font-size="12" font-weight="700" text-anchor="middle">1 · MODO</text>
+    <text x="185" y="198" fill="#241b57" font-size="13" font-weight="700" text-anchor="middle">¿Está activado?</text>
+    <text x="185" y="225" fill="#625d70" font-size="11" text-anchor="middle">No debe estar en Off.</text>
+    <path d="M303 191h40" stroke="#8a8495" stroke-width="2"/>
+    <path d="m335 183 9 8-9 8" fill="none" stroke="#8a8495" stroke-width="2"/>
+    <rect x="352" y="132" width="218" height="118" rx="14" fill="#fff7ed" stroke="#efcfaa"/>
+    <text x="461" y="169" fill="#9a5b0a" font-size="12" font-weight="700" text-anchor="middle">2 · CRONOGRAMA</text>
+    <text x="461" y="198" fill="#241b57" font-size="13" font-weight="700" text-anchor="middle">¿Hay publicaciones?</text>
+    <text x="461" y="225" fill="#625d70" font-size="11" text-anchor="middle">Revisa redes y fechas.</text>
+    <path d="M579 191h40" stroke="#8a8495" stroke-width="2"/>
+    <path d="m611 183 9 8-9 8" fill="none" stroke="#8a8495" stroke-width="2"/>
+    <rect x="628" y="132" width="218" height="118" rx="14" fill="#eef7f1" stroke="#c8e3d1"/>
+    <text x="737" y="169" fill="#276749" font-size="12" font-weight="700" text-anchor="middle">3 · VISTA PREVIA</text>
+    <text x="737" y="198" fill="#241b57" font-size="13" font-weight="700" text-anchor="middle">¿Qué indica?</text>
+    <text x="737" y="225" fill="#625d70" font-size="11" text-anchor="middle">Lee avisos y estados.</text>
+    <path d="M855 191h40" stroke="#8a8495" stroke-width="2"/>
+    <path d="m887 183 9 8-9 8" fill="none" stroke="#8a8495" stroke-width="2"/>
+    <rect x="904" y="132" width="218" height="118" rx="14" fill="#f1eef8" stroke="#ded8ed"/>
+    <text x="1013" y="169" fill="#514b66" font-size="12" font-weight="700" text-anchor="middle">4 · SOPORTE</text>
+    <text x="1013" y="198" fill="#241b57" font-size="13" font-weight="700" text-anchor="middle">¿Sigue el problema?</text>
+    <text x="1013" y="225" fill="#625d70" font-size="11" text-anchor="middle">Anota ruta y error.</text>
+    <rect x="76" y="297" width="1046" height="116" rx="14" fill="#f8f6ff" stroke="#e0dce9"/>
+    <text x="102" y="335" fill="#3b2d86" font-size="13" font-weight="700">Antes de solicitar ayuda</text>
+    <text x="102" y="367" fill="#49445a" font-size="12">Registra la campaña, el modo de producción, los días afectados y el mensaje de error.</text>
+    <text x="102" y="391" fill="#49445a" font-size="12">No compartas contraseñas, tokens ni datos privados en capturas.</text>
+  </g>
+</svg>

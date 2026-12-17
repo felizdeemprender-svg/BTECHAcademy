@@ -45,6 +45,7 @@ const dharmaColorProposals: ColorPalette[] = [
 ];
 
 export const dharmaStyle: LandingStyle = {
+  defaultImageStyle: 'editorial',
   id: 'dharma',
   name: 'Dharma',
   description: 'Estilo Premium para ofertas High-Ticket',

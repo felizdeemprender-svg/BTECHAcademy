@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { ADN_CATALOG, ADN_FALLBACK_IMAGES } from '../constants';
 import { SUPPORTED_LANGUAGES, SupportedLanguage } from '@/lib/languages';
 import { getSystemVideoPalettes, SYSTEM_SUGGESTED_BRANDS } from '@/lib/video/brand-palettes';
+import { ImageVisualStyleSchema } from '@/domain/images/image-style';
 
 describe('Campaña - Paso 3: Identidad Visual, ADN y Modismo', () => {
   it('debe contener los 8 estilos ADN del catálogo con metadata completa y sin emojis', () => {
@@ -14,6 +15,7 @@ describe('Campaña - Paso 3: Identidad Visual, ADN y Modismo', () => {
       expect(found?.name).toBeTruthy();
       expect(found?.tag).toBeTruthy();
       expect(found?.desc).toBeTruthy();
+      expect(ImageVisualStyleSchema.options).toContain(found?.defaultImageStyle);
       
       // Verificación estricta de CERO EMOJIS
       const emojiRegex = /[\p{Extended_Pictographic}]/gu;
